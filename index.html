@@ -414,7 +414,7 @@
         .hoy-prog div { height: 100%; background: linear-gradient(90deg, #46c3b6, #2f9e8f); border-radius: 99px; transition: width .6s; }
         .hoy-prog-txt { font-size: .75rem; color: #5a6b85; margin: 4px 0 10px; text-align: right; }
         .hoy-cuerpo { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr; gap: 18px; padding-bottom: 24px; align-content: start; }
-        @media (min-width: 900px) { .hoy-cuerpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .hoy-col1 { position: sticky; top: 0; align-self: start; } }
+        @media (min-width: 900px) { .hoy-cuerpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .hoy-col1 { align-self: start; } }
         .hoy-actual { background: linear-gradient(145deg, #124578 0%, #1d5f9e 100%); color: #fff; border-radius: 26px; padding: 22px 24px; box-shadow: 0 14px 30px rgba(18, 69, 120, .22); }
         .hoy-actual.hoy-prox { background: linear-gradient(145deg, #2a7f99 0%, #46c3b6 100%); box-shadow: 0 14px 30px rgba(42, 127, 153, .2); }
         .hoy-en { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #cfe3f7; }
@@ -551,20 +551,21 @@
         .hoy-gal-g .hoy-gal-vacio img { width: 78%; height: auto; aspect-ratio: auto; object-fit: contain; background: none; border-radius: 0; cursor: default; }
         .hoy-gal-g.rx .hoy-gal-vacio img { background: none; object-fit: contain; }
         #hoyModal.hoy-est-D .hoy-gal-vacio img { mix-blend-mode: screen; filter: invert(1) blur(1px) grayscale(1); opacity: .14; }
-        .hoy-gal-vacio span { position: absolute; font-size: .72rem; font-weight: 700; color: #8a97ab; text-align: center; padding: 0 6px; }
+        .hoy-gal-vacio span { position: absolute; font-size: .85rem; font-weight: 700; color: #8a97ab; text-align: center; padding: 0 6px; }
         .hoy-foto-ini { position: relative; overflow: hidden; } .hoy-foto-ini .hoy-logo-dif { position: absolute; width: 86%; opacity: .22; } .hoy-foto-ini span { position: relative; }
         #hoyModal.hoy-est-D .hoy-gal-vacio { background: #16222f; border-color: #2a3a4d; }
         .hoy-gal-n { font-size: .72rem; font-weight: 700; color: #5a6b85; text-transform: uppercase; letter-spacing: .5px; }
         @media (max-width: 600px) { .hoy-top-acc button { padding: 6px 11px; font-size: .78rem; } .hoy-tit b { font-size: 1.15rem; } .hoy-logo { height: 32px; } }
-        .hoy-galeria { margin-bottom: 16px; background: #fff; border-radius: 22px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(18, 69, 120, .07); }
+        .hoy-galeria { margin-top: 16px; background: #fff; border-radius: 22px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(18, 69, 120, .07); }
         .hoy-gal-t { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; font-size: .85rem; color: #124578; }
         .hoy-gal-t button { border: 0; background: transparent; color: #2f9e8f; font-weight: 700; cursor: pointer; }
-        .hoy-gal-g { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-        .hoy-gal-g.rx { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .hoy-gal-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+        .hoy-gal-g.rx { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .hoy-gal-g.rx > img, .hoy-gal-g.rx .hoy-gal-pdf, .hoy-gal-g.rx .hoy-gal-vacio { border-radius: 14px; }
         .hoy-gal-g img, .hoy-gal-pdf { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; cursor: pointer; background: #eef4fa; border: 0; }
         .hoy-gal-g.rx img { aspect-ratio: 16 / 10; background: #0f1923; object-fit: contain; }
         .hoy-gal-pdf { color: #124578; font-weight: 700; font-size: .8rem; } .hoy-gal-pdf small { font-weight: 500; font-size: .65rem; }
-        @media (max-width: 899px) { .hoy-galeria { display: none; } }
+
         #hoyModal.hoy-est-D .hoy-galeria { background: #14202d; } #hoyModal.hoy-est-D .hoy-gal-t { color: #e3eaf2; }
         #hoyVisor { background: rgba(8, 14, 20, .96); padding: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; backdrop-filter: none; color: #e3eaf2; }
         .hv-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; gap: 10px; flex-wrap: wrap; }
@@ -3625,7 +3626,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v135';
+        const DA_VERSION = 'v136';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -10455,7 +10456,7 @@ document.addEventListener('keydown', e => { if(!hoyVis) return; if(e.key === 'Ar
 function hoyGaleria(c){
     const md = hoyMedios(c.paciente), [nombres] = hoyPartes(c.paciente), q = hoyEsc(c.paciente);
     const vacio = (n, txt) => Array.from({ length: n }, (_, k) => `<div class="hoy-gal-vacio">${k === 0 && txt ? `<span>${txt}</span>` : ''}<img src="${PC_LOGO}" alt=""></div>`).join('');
-    const mini = (l, tipo) => { const max = tipo === 'rx' ? 4 : 6, v = l.slice(0, max); return v.map((x, k) => x.pdf ? `<button class="hoy-gal-pdf" onclick="hoyVer(this.dataset.n,'${tipo}',${k})" data-n="${q}">PDF<br><small>${hoyEsc(x.t)}</small></button>` : `<img src="${hoyEsc(x.th)}" alt="${hoyEsc(x.t)}" title="${hoyEsc(x.t)}" onclick="hoyVer(this.dataset.n,'${tipo}',${k})" data-n="${q}">`).join('') + vacio(max - v.length, v.length ? '' : (tipo === 'rx' ? 'Sin radiografías' : 'Sin fotos clínicas')); };
+    const mini = (l, tipo) => { const max = tipo === 'rx' ? 4 : 8, cols = tipo === 'rx' ? 2 : 4, v = l.slice(0, max); const huecos = Math.max(cols, Math.ceil(v.length / cols) * cols) - v.length; return v.map((x, k) => x.pdf ? `<button class="hoy-gal-pdf" onclick="hoyVer(this.dataset.n,'${tipo}',${k})" data-n="${q}">PDF<br><small>${hoyEsc(x.t)}</small></button>` : `<img src="${hoyEsc(x.th)}" alt="${hoyEsc(x.t)}" title="${hoyEsc(x.t)}" onclick="hoyVer(this.dataset.n,'${tipo}',${k})" data-n="${q}">`).join('') + vacio(huecos, v.length ? '' : (tipo === 'rx' ? 'Sin radiografías' : 'Sin fotos clínicas')); };
     return `<div class="hoy-galeria"><div class="hoy-gal-n">${hoyEsc(nombres)} · estudios y fotos</div>
         <div class="hoy-gal-t"><b>Radiografías</b>${md.rx.length ? `<button onclick="hoyVer(this.dataset.n,'rx',0)" data-n="${q}">Ver ${md.rx.length > 1 ? 'las ' + md.rx.length : ''} ›</button>` : ''}</div><div class="hoy-gal-g rx">${mini(md.rx, 'rx')}</div>
         <div class="hoy-gal-t"><b>Fotos clínicas</b>${md.fotos.length ? `<button onclick="hoyVer(this.dataset.n,'fotos',0)" data-n="${q}">Ver ${md.fotos.length} ›</button>` : ''}</div><div class="hoy-gal-g">${mini(md.fotos, 'fotos')}</div>
@@ -10579,10 +10580,17 @@ function hoyTarjeta(c, tipo, disc){
         const faltan = hoyMin(c.horaInicio) - hoyAhoraMin();
         return `<div class="hoy-actual hoy-prox">
             <div class="hoy-en">${faltan > 0 ? 'Próximo paciente · en ' + (faltan >= 60 ? Math.floor(faltan / 60) + ' h ' + (faltan % 60 ? faltan % 60 + ' min' : '') : faltan + ' min') : 'Próximo paciente'}</div>
-            <div class="hoy-hora">${hoyEsc(hora)}</div>
-            <div class="hoy-nom">${hoyEsc(c.paciente)}</div>
-            <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
+            <div class="hoy-cab">
+                ${(() => { const fo = hoyFoto(c.paciente); return fo ? `<img class="hoy-foto" src="${hoyEsc(fo)}" alt="">` : `<div class="hoy-foto hoy-foto-ini"><img class="hoy-logo-dif" src="${PC_LOGO}" alt=""><span>${hoyEsc(wgIniciales(c.paciente).replace(/[.\s]/g, ''))}</span></div>`; })()}
+                <div class="hoy-cab-t">
+                    <div class="hoy-hora">${hoyEsc(hora)}</div>
+                    <div class="hoy-nom">${hoyEsc(c.paciente)}</div>
+                    <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
+                </div>
+            </div>
+            ${hoyProgreso(pacientes[c.paciente])}
             ${hoyInfoClinica(c, true)}
+            ${hoyObsBloque(c, true)}
             <div class="hoy-acc"><button class="hoy-fin" onclick="hoyAtender('${id}')">Atender ahora</button></div>
         </div>`;
     }
@@ -10620,8 +10628,8 @@ function hoyRender(forzar){
     const reloj = d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true });
     let principal = '';
     let resto = siguen;
-    if(actual) principal = hoyTarjeta(actual, 'actual', disc);
-    else if(siguen.length){ principal = hoyTarjeta(siguen[0], 'proximo', disc); resto = siguen.slice(1); }
+    if(actual) principal = hoyTarjeta(actual, 'actual', disc) + hoyGaleria(actual);
+    else if(siguen.length){ principal = hoyTarjeta(siguen[0], 'proximo', disc) + hoyGaleria(siguen[0]); resto = siguen.slice(1); }
     else if(l.length) principal = `<div class="hoy-vacio"><b>¡Listo por hoy!</b><span>Se atendieron ${atendidos} de ${l.length} pacientes.</span></div>`;
     else principal = `<div class="hoy-vacio"><b>Hoy no hay pacientes agendados</b><span>Que tenga un excelente día.</span></div>`;
     m.querySelector('.hoy-panel').innerHTML = `
@@ -10639,7 +10647,6 @@ function hoyRender(forzar){
         <div class="hoy-cuerpo" id="hoyCuerpo">
             <div class="hoy-col1">${principal}</div>
             <div class="hoy-col2">
-                ${actual ? hoyGaleria(actual) : ''}
                 ${resto.length ? `<div class="hoy-lbl">Siguen</div>${resto.map(c => hoyTarjeta(c, 'sigue', disc)).join('')}` : ''}
                 ${pasadas.length ? `<div class="hoy-lbl">Ya pasaron</div>${pasadas.map(c => hoyTarjeta(c, 'pasada', disc)).join('')}` : ''}
             </div>
