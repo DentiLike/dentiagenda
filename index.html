@@ -545,6 +545,19 @@
         #hoyModal.hoy-est-B .hoy-medios button, #hoyModal.hoy-est-C .hoy-medios button { background: #f3f8fc; border-color: #d3deea; color: #124578; }
         #hoyModal.hoy-est-D .hoy-medios button { background: #1a2735; border-color: #2a3a4d; }
         #hoyModal.hoy-est-D .hoy-foto { border-color: #24364a; }
+        /* Más grande y resaltado: progreso y arcos */
+        .hoy-prog-dat { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; }
+        .hoy-prog-dat b { font-size: 1.6rem; font-weight: 800; }
+        .hoy-barra { height: 14px; }
+        .hoy-actual .hoy-pill { font-size: 1.45rem; padding: 8px 16px; border-radius: 16px; border-width: 2px; }
+        .hoy-actual .hoy-pill small { font-size: .75rem; }
+        .hoy-actual .hoy-sig { font-size: 1.05rem; font-weight: 600; }
+        #hoyModal .hoy-actual .hoy-pill { background: #fff; color: #124578; border-color: #fff; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-pill, #hoyModal.hoy-est-C .hoy-actual .hoy-pill { background: #e1f5ee; color: #085041; border-color: #46c3b6; }
+        #hoyModal.hoy-est-D .hoy-actual .hoy-pill { background: #6ee7d8; color: #0f1923; border-color: #6ee7d8; }
+        #hoyModal.hoy-est-A .hoy-actual .hoy-sig, #hoyModal.hoy-est-D .hoy-actual .hoy-sig { color: #fff; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-sig, #hoyModal.hoy-est-C .hoy-actual .hoy-sig { color: #124578; }
+        .hoy-card .hoy-pill { font-size: 1rem; padding: 5px 12px; } .hoy-card .hoy-sig { font-size: .9rem; }
         .hoy-gal-vacio { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; background: #f3f7fb; border: 1px dashed #dbe6f2; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .hoy-gal-g.rx .hoy-gal-vacio { aspect-ratio: 16 / 10; }
         .hoy-gal-vacio img, .hoy-logo-dif { width: 78%; height: auto; opacity: .2; filter: blur(1px) grayscale(.2); mix-blend-mode: multiply; }
@@ -3626,7 +3639,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v136';
+        const DA_VERSION = 'v137';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -10390,12 +10403,16 @@ function hoyEstilo(){ try{ const e = localStorage.getItem('da_hoy_estilo'); retu
 function hoyCambiarEstilo(){ const k = Object.keys(HOY_ESTILOS), e = k[(k.indexOf(hoyEstilo()) + 1) % k.length]; try{ localStorage.setItem('da_hoy_estilo', e); }catch(x){} hoyRender(true); }
 function hoyPartes(n){ const p = String(n || '').trim().split(/\s+/).filter(Boolean); if(p.length < 3) return [p.join(' '), '']; return [p.slice(0, p.length - 2).join(' '), p.slice(-2).join(' ')]; }
 // Avance de ortodoncia para el estilo "Progreso": secuencia de arcos, paso actual y meses desde la colocación
+function hoyBarraProg(pct){
+    pct = Math.max(0, Math.min(100, pct || 0));
+    return `<div class="hoy-progreso"><div class="hoy-prog-dat"><span>Progreso del tratamiento</span><b>${pct}%</b></div><div class="hoy-barra"><i style="width:${pct}%"></i></div></div>`;
+}
 function hoyProgreso(p){
     if(!p) return '';
     if(!p.ortodoncia){
         const pl = (p.plan || []).filter(Boolean); if(!pl.length) return '';
         const h = pl.filter(x => x.hecho).length, pct = Math.round(h * 100 / pl.length);
-        return `<div class="hoy-progreso"><div class="hoy-prog-dat">Plan de tratamiento · ${h} de ${pl.length} hechos · ${pct}%</div><div class="hoy-barra"><i style="width:${pct}%"></i></div></div>`;
+        return hoyBarraProg(pct);
     }
     try{
         const i = infoArcosPaciente(p), sec = i.sec || [];
@@ -10407,8 +10424,7 @@ function hoyProgreso(p){
         const ini = fechas.filter(f => f <= fechaAISO(new Date())).sort()[0];
         const meses = ini ? Math.floor((Date.now() - new Date(ini + 'T12:00:00').getTime()) / (30.44 * 864e5)) + 1 : 0;
         const pct = typeof p.ortoPorcentaje === 'number' ? Math.round(p.ortoPorcentaje) : Math.round((cur + 1) * 100 / sec.length);
-        const pasos = sec.map((x, k) => `<div class="hoy-paso ${k < cur ? 'hecho' : (k === cur ? 'actual' : '')}"><i></i><span>${k === cur ? hoyEsc(x.name || '') : (k === 0 ? 'Inicio' : (k === sec.length - 1 ? 'Final' : '&nbsp;'))}</span></div>`).join('');
-        return `<div class="hoy-progreso"><div class="hoy-prog-dat">${meses ? 'Mes ' + meses + ' de tratamiento · ' : ''}${pct}% del plan de arcos</div><div class="hoy-pasos">${pasos}</div></div>`;
+        return hoyBarraProg(pct);
     }catch(e){ return ''; }
 }
 // Foto del paciente (la del expediente o, si no hay, la de frente sonriendo de la primera cita)
