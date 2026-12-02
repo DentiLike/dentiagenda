@@ -528,46 +528,6 @@
         #hoyModal.hoy-est-D .hoy-card .hoy-chip.on { background: #6ee7d8; border-color: #6ee7d8; color: #0f1923; }
         #hoyModal.hoy-est-D .hoy-card .hoy-obs-tog, #hoyModal.hoy-est-D .hoy-card .hoy-obs { background: #1a2735; border-color: #2a3a4d; color: #b7c3d1; }
         #hoyModal.hoy-est-D .hoy-pasada { background: rgba(22, 34, 47, .55); }
-        /* Foto, progreso, estudios y visor */
-        .hoy-cab { display: flex; gap: 18px; align-items: center; margin-top: 10px; }
-        .hoy-cab-t { flex: 1; min-width: 0; } .hoy-cab .hoy-hora { margin-top: 0; }
-        .hoy-foto { width: 112px; height: 112px; border-radius: 28px; object-fit: cover; flex: none; border: 3px solid rgba(255, 255, 255, .7); box-shadow: 0 8px 20px rgba(18, 69, 120, .18); background: #dce7f1; }
-        .hoy-foto-ini { display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 700; color: #124578; background: #e6f1fb; }
-        @media (max-width: 600px) { .hoy-foto { width: 76px; height: 76px; border-radius: 20px; } .hoy-foto-ini { font-size: 1.5rem; } }
-        .hoy-barra { height: 10px; border-radius: 99px; background: #dce7f1; margin-top: 8px; overflow: hidden; } .hoy-barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #46c3b6, #124578); }
-        .hoy-medios { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-        .hoy-medios button { flex: 1 1 180px; border-radius: 14px; padding: 11px 12px; font-size: .9rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .14); color: inherit; }
-        .hoy-medios button:disabled { opacity: .45; cursor: default; font-weight: 500; }
-        #hoyModal.hoy-est-A .hoy-prog-dat, #hoyModal.hoy-est-D .hoy-prog-dat { color: #6ee7d8; }
-        #hoyModal.hoy-est-A .hoy-paso i, #hoyModal.hoy-est-D .hoy-paso i, #hoyModal.hoy-est-A .hoy-barra, #hoyModal.hoy-est-D .hoy-barra { background: rgba(255, 255, 255, .18); }
-        #hoyModal.hoy-est-A .hoy-paso.hecho i, #hoyModal.hoy-est-D .hoy-paso.hecho i { background: #46c3b6; } #hoyModal.hoy-est-A .hoy-paso.actual i, #hoyModal.hoy-est-D .hoy-paso.actual i { background: #fff; }
-        #hoyModal.hoy-est-A .hoy-paso span, #hoyModal.hoy-est-D .hoy-paso span { color: #b7c9de; } #hoyModal.hoy-est-A .hoy-paso.actual span, #hoyModal.hoy-est-D .hoy-paso.actual span { color: #fff; }
-        #hoyModal.hoy-est-B .hoy-medios button, #hoyModal.hoy-est-C .hoy-medios button { background: #f3f8fc; border-color: #d3deea; color: #124578; }
-        #hoyModal.hoy-est-D .hoy-medios button { background: #1a2735; border-color: #2a3a4d; }
-        #hoyModal.hoy-est-D .hoy-foto { border-color: #24364a; }
-        .hoy-gal-n { font-size: .72rem; font-weight: 700; color: #5a6b85; text-transform: uppercase; letter-spacing: .5px; }
-        @media (max-width: 600px) { .hoy-top-acc button { padding: 6px 11px; font-size: .78rem; } .hoy-tit b { font-size: 1.15rem; } .hoy-logo { height: 32px; } }
-        .hoy-galeria { margin-bottom: 16px; background: #fff; border-radius: 22px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(18, 69, 120, .07); }
-        .hoy-gal-t { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; font-size: .85rem; color: #124578; }
-        .hoy-gal-t button { border: 0; background: transparent; color: #2f9e8f; font-weight: 700; cursor: pointer; }
-        .hoy-gal-g { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-        .hoy-gal-g.rx { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .hoy-gal-g img, .hoy-gal-pdf { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; cursor: pointer; background: #eef4fa; border: 0; }
-        .hoy-gal-g.rx img { aspect-ratio: 16 / 10; background: #0f1923; object-fit: contain; }
-        .hoy-gal-pdf { color: #124578; font-weight: 700; font-size: .8rem; } .hoy-gal-pdf small { font-weight: 500; font-size: .65rem; }
-        @media (max-width: 899px) { .hoy-galeria { display: none; } }
-        #hoyModal.hoy-est-D .hoy-galeria { background: #14202d; } #hoyModal.hoy-est-D .hoy-gal-t { color: #e3eaf2; }
-        #hoyVisor { background: rgba(8, 14, 20, .96); padding: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; backdrop-filter: none; color: #e3eaf2; }
-        .hv-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; gap: 10px; flex-wrap: wrap; }
-        .hv-tabs { display: flex; gap: 6px; } .hv-tabs button, .hv-x, .hv-pie button, .hv-pdf button { border: 1px solid #2a3a4d; background: #1a2735; color: #e3eaf2; border-radius: 99px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
-        .hv-tabs button.on { background: #46c3b6; border-color: #46c3b6; color: #0f1923; }
-        .hv-img { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 0 12px; }
-        .hv-img img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; border-radius: 6px; }
-        .hv-img.zoom { align-items: flex-start; justify-content: flex-start; } .hv-img.zoom img { max-width: none; max-height: none; width: 220%; cursor: zoom-out; }
-        .hv-pdf { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-        .hv-pie { display: flex; align-items: center; gap: 14px; padding: 10px 16px; } .hv-pie div { flex: 1; text-align: center; display: flex; flex-direction: column; } .hv-pie span { font-size: .8rem; color: #8fa3b8; }
-        .hv-pie button { font-size: 1.4rem; padding: 4px 18px; } .hv-pie button:disabled { opacity: .3; }
-        .hv-tiras { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 14px; } .hv-tiras img { height: 56px; border-radius: 8px; opacity: .55; cursor: pointer; border: 2px solid transparent; } .hv-tiras img.on { opacity: 1; border-color: #46c3b6; }
         #hoyModal.hoy-est-D .hoy-obs-ta { background: #0f1923; color: #e3eaf2; border-color: #2a3a4d; }
         #hoyModal.hoy-est-D .hoy-pasada .hoy-h, #hoyModal.hoy-est-D .hoy-pasada .hoy-n { color: #5d6f84; }
         #hoyModal.hoy-est-D .hoy-vacio { background: #14202d; } #hoyModal.hoy-est-D .hoy-vacio b { color: #fff; }
@@ -660,7 +620,6 @@
 
     <!-- Modal Día y Formulario -->
     <div class="modal-overlay" id="hoyModal"><div class="hoy-panel"></div></div>
-    <div class="modal-overlay" id="hoyVisor"></div>
     <div class="modal-overlay" id="dayModalOverlay">
         <div class="modal">
             <div class="modal-header">
@@ -3616,7 +3575,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v134';
+        const DA_VERSION = 'v133';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -10381,12 +10340,7 @@ function hoyCambiarEstilo(){ const k = Object.keys(HOY_ESTILOS), e = k[(k.indexO
 function hoyPartes(n){ const p = String(n || '').trim().split(/\s+/).filter(Boolean); if(p.length < 3) return [p.join(' '), '']; return [p.slice(0, p.length - 2).join(' '), p.slice(-2).join(' ')]; }
 // Avance de ortodoncia para el estilo "Progreso": secuencia de arcos, paso actual y meses desde la colocación
 function hoyProgreso(p){
-    if(!p) return '';
-    if(!p.ortodoncia){
-        const pl = (p.plan || []).filter(Boolean); if(!pl.length) return '';
-        const h = pl.filter(x => x.hecho).length, pct = Math.round(h * 100 / pl.length);
-        return `<div class="hoy-progreso"><div class="hoy-prog-dat">Plan de tratamiento · ${h} de ${pl.length} hechos · ${pct}%</div><div class="hoy-barra"><i style="width:${pct}%"></i></div></div>`;
-    }
+    if(!p || !p.ortodoncia) return '';
     try{
         const i = infoArcosPaciente(p), sec = i.sec || [];
         const cur = Math.max(i.sup.idx, i.inf.idx);
@@ -10400,57 +10354,6 @@ function hoyProgreso(p){
         const pasos = sec.map((x, k) => `<div class="hoy-paso ${k < cur ? 'hecho' : (k === cur ? 'actual' : '')}"><i></i><span>${k === cur ? hoyEsc(x.name || '') : (k === 0 ? 'Inicio' : (k === sec.length - 1 ? 'Final' : '&nbsp;'))}</span></div>`).join('');
         return `<div class="hoy-progreso"><div class="hoy-prog-dat">${meses ? 'Mes ' + meses + ' de tratamiento · ' : ''}${pct}% del plan de arcos</div><div class="hoy-pasos">${pasos}</div></div>`;
     }catch(e){ return ''; }
-}
-// Foto del paciente (la del expediente o, si no hay, la de frente sonriendo de la primera cita)
-function hoyFoto(n){
-    const p = pacientes[n] || {};
-    if(p.foto) return p.foto;
-    try{ const m = pcFotosDe(n, 'ini'), f = m.ext_sonrisa || m.ext_frente; if(f) return f.th || f.url; }catch(e){}
-    return '';
-}
-function hoyMedios(n){
-    const p = pacientes[n] || {};
-    const rx = (Array.isArray(p.estudios) ? p.estudios : []).filter(e => e && e.url).slice().sort((a, b) => (b.fecha || 0) - (a.fecha || 0))
-        .map(e => ({ url: e.url, th: e.url, t: e.nombre || 'Estudio', f: e.fecha ? new Date(e.fecha).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '', pdf: /\.pdf($|\?)/i.test(e.url) || /pdf/i.test(e.nombre || '') }));
-    const fotos = [];
-    try{ ['ini', 'fin'].forEach(et => { const m = pcFotosDe(n, et); PC_SLOTS.forEach(sl => { const x = m[sl.k]; if(x && x.url) fotos.push({ url: x.url, th: x.th || x.url, t: sl.t + (et === 'fin' ? ' (final)' : ''), f: x.t ? new Date(x.t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '' }); }); }); }catch(e){}
-    return { rx, fotos };
-}
-let hoyVis = null;
-function hoyVer(n, tipo, i){
-    const md = hoyMedios(n), lista = tipo === 'rx' ? md.rx : md.fotos;
-    if(!lista.length) return;
-    hoyVis = { n, tipo, lista, i: Math.max(0, Math.min(i || 0, lista.length - 1)), zoom: false };
-    document.getElementById('hoyVisor').style.display = 'flex';
-    hoyVisPintar();
-}
-function hoyVisPintar(){
-    const v = hoyVis, el = document.getElementById('hoyVisor'); if(!v || !el) return;
-    const x = v.lista[v.i], md = hoyMedios(v.n);
-    el.innerHTML = `<div class="hv-top">
-            <div class="hv-tabs">${md.rx.length ? `<button class="${v.tipo === 'rx' ? 'on' : ''}" onclick="hoyVer(hoyVis.n, 'rx', 0)">Radiografías (${md.rx.length})</button>` : ''}${md.fotos.length ? `<button class="${v.tipo === 'fotos' ? 'on' : ''}" onclick="hoyVer(hoyVis.n, 'fotos', 0)">Fotos clínicas (${md.fotos.length})</button>` : ''}</div>
-            <button class="hv-x" onclick="hoyVisCerrar()">Cerrar ✕</button>
-        </div>
-        <div class="hv-img ${v.zoom ? 'zoom' : ''}">${x.pdf ? `<div class="hv-pdf"><b>${hoyEsc(x.t)}</b><button onclick="window.open('${hoyEsc(x.url)}','_blank')">Abrir PDF</button></div>` : `<img src="${hoyEsc(x.url)}" alt="${hoyEsc(x.t)}" onclick="hoyVis.zoom = !hoyVis.zoom; hoyVisPintar()">`}</div>
-        <div class="hv-pie">
-            <button onclick="hoyVisMover(-1)" ${v.i === 0 ? 'disabled' : ''}>‹</button>
-            <div><b>${hoyEsc(x.t)}</b><span>${hoyEsc(x.f)} · ${v.i + 1} de ${v.lista.length}${x.pdf ? '' : ' · toque la imagen para acercar'}</span></div>
-            <button onclick="hoyVisMover(1)" ${v.i >= v.lista.length - 1 ? 'disabled' : ''}>›</button>
-        </div>
-        <div class="hv-tiras">${v.lista.map((y, k) => `<img src="${hoyEsc(y.th)}" class="${k === v.i ? 'on' : ''}" onclick="hoyVis.i = ${k}; hoyVis.zoom = false; hoyVisPintar()" alt="">`).join('')}</div>`;
-}
-function hoyVisMover(d){ if(!hoyVis) return; hoyVis.i = Math.max(0, Math.min(hoyVis.lista.length - 1, hoyVis.i + d)); hoyVis.zoom = false; hoyVisPintar(); }
-function hoyVisCerrar(){ const el = document.getElementById('hoyVisor'); if(el) el.style.display = 'none'; hoyVis = null; }
-document.addEventListener('keydown', e => { if(!hoyVis) return; if(e.key === 'ArrowLeft') hoyVisMover(-1); else if(e.key === 'ArrowRight') hoyVisMover(1); else if(e.key === 'Escape') hoyVisCerrar(); });
-// Galería bajo la tarjeta (en tablet ocupa el espacio libre)
-function hoyGaleria(c){
-    const md = hoyMedios(c.paciente), [nombres] = hoyPartes(c.paciente), q = hoyEsc(c.paciente);
-    if(!md.rx.length && !md.fotos.length) return '';
-    const mini = (l, tipo) => l.slice(0, tipo === 'rx' ? 4 : 6).map((x, k) => x.pdf ? `<button class="hoy-gal-pdf" onclick="hoyVer(this.dataset.n,'${tipo}',${k})" data-n="${q}">PDF<br><small>${hoyEsc(x.t)}</small></button>` : `<img src="${hoyEsc(x.th)}" alt="${hoyEsc(x.t)}" title="${hoyEsc(x.t)}" onclick="hoyVer(this.dataset.n,'${tipo}',${k})" data-n="${q}">`).join('');
-    return `<div class="hoy-galeria"><div class="hoy-gal-n">${hoyEsc(nombres)} · estudios y fotos</div>
-        ${md.rx.length ? `<div class="hoy-gal-t"><b>Radiografías</b><button onclick="hoyVer(this.dataset.n,'rx',0)" data-n="${q}">Ver ${md.rx.length > 1 ? 'las ' + md.rx.length : ''} ›</button></div><div class="hoy-gal-g rx">${mini(md.rx, 'rx')}</div>` : ''}
-        ${md.fotos.length ? `<div class="hoy-gal-t"><b>Fotos clínicas</b><button onclick="hoyVer(this.dataset.n,'fotos',0)" data-n="${q}">Ver ${md.fotos.length} ›</button></div><div class="hoy-gal-g">${mini(md.fotos, 'fotos')}</div>` : ''}
-    </div>`;
 }
 const hoyObsAbiertas = new Set();
 let hoyObsTimer = null;
@@ -10541,20 +10444,11 @@ function hoyTarjeta(c, tipo, disc){
         const nomHtml = est === 'A' || !apellidos ? `<div class="hoy-nom">${hoyEsc(nom)}</div>` : `<div class="hoy-nom">${hoyEsc(nombres)}</div><div class="hoy-ape">${hoyEsc(apellidos)}</div>`;
         return `<div class="hoy-actual">
             <div class="hoy-en"><span class="hoy-latido"></span>En consulta${est === 'D' ? `<span class="hoy-reloj">${hoyEsc(new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true }))}</span>` : ''}</div>
-            <div class="hoy-cab">
-                ${(() => { const fo = hoyFoto(c.paciente); return fo ? `<img class="hoy-foto" src="${hoyEsc(fo)}" alt="">` : `<div class="hoy-foto hoy-foto-ini">${hoyEsc(wgIniciales(c.paciente).replace(/[.\s]/g, ''))}</div>`; })()}
-                <div class="hoy-cab-t">
-                    <div class="hoy-hora">${hoyEsc(hora)}</div>
-                    ${nomHtml}
-                    <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
-                </div>
-            </div>
-            ${hoyProgreso(p)}
+            <div class="hoy-hora">${hoyEsc(hora)}</div>
+            ${nomHtml}
+            <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
+            ${est === 'C' ? hoyProgreso(p) : ''}
             ${hoyInfoClinica(c, true)}
-            ${(() => { const md = hoyMedios(c.paciente), q = hoyEsc(c.paciente); return `<div class="hoy-medios">
-                <button onclick="hoyVer(this.dataset.n,'rx',0)" data-n="${q}" ${md.rx.length ? '' : 'disabled'}>🩻 Radiografías${md.rx.length ? ' (' + md.rx.length + ')' : ' · sin estudios'}</button>
-                <button onclick="hoyVer(this.dataset.n,'fotos',0)" data-n="${q}" ${md.fotos.length ? '' : 'disabled'}>📷 Fotos clínicas${md.fotos.length ? ' (' + md.fotos.length + ')' : ' · sin fotos'}</button>
-            </div>`; })()}
             ${hoyObsBloque(c, true)}
             <div class="hoy-sec">¿Qué se realiza hoy?</div>
             ${hoyChips(c)}
@@ -10630,7 +10524,6 @@ function hoyRender(forzar){
         <div class="hoy-cuerpo" id="hoyCuerpo">
             <div class="hoy-col1">${principal}</div>
             <div class="hoy-col2">
-                ${actual ? hoyGaleria(actual) : ''}
                 ${resto.length ? `<div class="hoy-lbl">Siguen</div>${resto.map(c => hoyTarjeta(c, 'sigue', disc)).join('')}` : ''}
                 ${pasadas.length ? `<div class="hoy-lbl">Ya pasaron</div>${pasadas.map(c => hoyTarjeta(c, 'pasada', disc)).join('')}` : ''}
             </div>
@@ -10645,7 +10538,7 @@ function abrirHoy(){
     clearInterval(hoyTimer);
     hoyTimer = setInterval(() => { const mm = document.getElementById('hoyModal'); if(!mm || mm.style.display === 'none'){ clearInterval(hoyTimer); return; } hoyRender(); }, 30000);
 }
-function cerrarHoy(){ hoyVisCerrar(); const m = document.getElementById('hoyModal'); if(m) m.style.display = 'none'; clearInterval(hoyTimer); hoyObsAbiertas.clear(); }
+function cerrarHoy(){ const m = document.getElementById('hoyModal'); if(m) m.style.display = 'none'; clearInterval(hoyTimer); hoyObsAbiertas.clear(); }
 function hoyCita(id){ return citas.find(x => String(x.id) === String(id)); }
 function hoyElegir(id, t){
     const c = hoyCita(id); if(!c) return;
