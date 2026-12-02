@@ -400,7 +400,139 @@
         .caja-ic { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff; flex: none; }
         .caja-ic.i { background: #38a169; } .caja-ic.g { background: #e53e3e; }
         @media (max-width: 640px){ .caja-tot b { font-size: .95rem; } }
-</style>
+        /* ===== Pacientes de hoy ===== */
+        #hoyModal { padding: 0; background: linear-gradient(160deg, #eef4fa 0%, #e6f6f3 100%); backdrop-filter: none; align-items: stretch; }
+        #hoyModal .hoy-panel { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; height: 100%; padding: 18px 22px 0; box-sizing: border-box; color: #1e2b3c; }
+        .hoy-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .hoy-logo { height: 40px; width: auto; background: #fff; border-radius: 14px; padding: 6px 12px; box-shadow: 0 4px 12px rgba(18, 69, 120, .08); }
+        .hoy-tit { flex: 1; display: flex; flex-direction: column; min-width: 200px; }
+        .hoy-tit b { font-size: 1.35rem; color: #124578; letter-spacing: .2px; }
+        .hoy-tit span { font-size: .85rem; color: #5a6b85; }
+        .hoy-top-acc { display: flex; gap: 8px; }
+        .hoy-top-acc button, .hoy-acc button { border: 1px solid #c9d6e6; background: #fff; color: #124578; border-radius: 999px; padding: 8px 16px; font-size: .85rem; font-weight: 600; cursor: pointer; }
+        .hoy-prog { height: 6px; background: #d9e4ef; border-radius: 99px; margin-top: 14px; overflow: hidden; }
+        .hoy-prog div { height: 100%; background: linear-gradient(90deg, #46c3b6, #2f9e8f); border-radius: 99px; transition: width .6s; }
+        .hoy-prog-txt { font-size: .75rem; color: #5a6b85; margin: 4px 0 10px; text-align: right; }
+        .hoy-cuerpo { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr; gap: 18px; padding-bottom: 24px; align-content: start; }
+        @media (min-width: 900px) { .hoy-cuerpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .hoy-col1 { position: sticky; top: 0; align-self: start; } }
+        .hoy-actual { background: linear-gradient(145deg, #124578 0%, #1d5f9e 100%); color: #fff; border-radius: 26px; padding: 22px 24px; box-shadow: 0 14px 30px rgba(18, 69, 120, .22); }
+        .hoy-actual.hoy-prox { background: linear-gradient(145deg, #2a7f99 0%, #46c3b6 100%); box-shadow: 0 14px 30px rgba(42, 127, 153, .2); }
+        .hoy-en { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #cfe3f7; }
+        .hoy-latido { width: 10px; height: 10px; border-radius: 50%; background: #6ee7d8; box-shadow: 0 0 0 0 rgba(110, 231, 216, .7); animation: hoyLat 1.8s infinite; }
+        @keyframes hoyLat { 70% { box-shadow: 0 0 0 10px rgba(110, 231, 216, 0); } 100% { box-shadow: 0 0 0 0 rgba(110, 231, 216, 0); } }
+        .hoy-hora { font-size: .95rem; color: #d6e4f5; margin-top: 10px; }
+        .hoy-nom { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: 2px 0 6px; }
+        .hoy-mot { font-size: .9rem; color: #d6e4f5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .hoy-badge { background: #fac775; color: #633806; border-radius: 99px; padding: 2px 10px; font-size: .72rem; font-weight: 700; }
+        .hoy-arcos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+        .hoy-pill { display: inline-flex; flex-direction: column; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); border-radius: 14px; padding: 6px 12px; font-size: 1rem; font-weight: 700; }
+        .hoy-pill small { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; opacity: .8; }
+        .hoy-pill-av { background: rgba(250, 199, 117, .25); }
+        .hoy-sig { font-size: .82rem; color: #d6e4f5; }
+        .hoy-sec { margin-top: 16px; font-size: .78rem; font-weight: 700; color: #cfe3f7; text-transform: uppercase; letter-spacing: .5px; }
+        .hoy-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+        .hoy-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d3deea; background: #fff; color: #1e2b3c; border-radius: 99px; padding: 6px 12px; font-size: .8rem; cursor: pointer; }
+        .hoy-chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        .hoy-chip.ag { border-style: dashed; border-color: #46c3b6; }
+        .hoy-chip.on { background: #46c3b6; border-color: #46c3b6; color: #fff; font-weight: 700; }
+        .hoy-chip.on i { background: #fff !important; }
+        .hoy-actual .hoy-chip { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .28); color: #fff; }
+        .hoy-actual .hoy-chip.ag { border-color: #6ee7d8; }
+        .hoy-actual .hoy-chip.on { background: #fff; color: #124578; border-color: #fff; }
+        .hoy-actual .hoy-chip.on i { background: #46c3b6 !important; }
+        .hoy-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .hoy-actual .hoy-acc button { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .3); color: #fff; }
+        .hoy-actual .hoy-acc .hoy-fin { background: #fff; color: #124578; border-color: #fff; margin-left: auto; }
+        .hoy-acc-s { margin-top: 10px; } .hoy-acc-s button { padding: 6px 12px; font-size: .78rem; }
+        .hoy-lbl { font-size: .78rem; font-weight: 700; color: #5a6b85; text-transform: uppercase; letter-spacing: .6px; margin: 4px 0 8px; }
+        .hoy-col2 .hoy-lbl ~ .hoy-lbl { margin-top: 18px; }
+        .hoy-card { background: #fff; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(18, 69, 120, .07); transition: opacity .4s; }
+        .hoy-card .hoy-arcos { margin-top: 8px; }
+        .hoy-card .hoy-pill { background: #eef4fa; border-color: #dbe6f2; color: #124578; font-size: .85rem; padding: 4px 10px; }
+        .hoy-card .hoy-pill-av { background: #fdf2dc; color: #854f0b; border-color: #f6dcaa; }
+        .hoy-card .hoy-sig { color: #5a6b85; }
+        .hoy-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .hoy-h { font-weight: 700; color: #124578; min-width: 74px; font-size: .9rem; }
+        .hoy-n { font-weight: 700; font-size: 1rem; flex: 1 1 150px; }
+        .hoy-sub { font-size: .8rem; color: #5a6b85; margin: 2px 0 0 84px; }
+        .hoy-card .hoy-arcos, .hoy-card .hoy-chips { margin-left: 84px; }
+        @media (max-width: 600px) { .hoy-sub, .hoy-card .hoy-arcos, .hoy-card .hoy-chips { margin-left: 0; } .hoy-nom { font-size: 1.45rem; } }
+        .hoy-ok, .hoy-pen, .hoy-no, .hoy-gris { font-size: .72rem; font-weight: 700; border-radius: 99px; padding: 3px 10px; }
+        .hoy-ok { background: #e1f5ee; color: #085041; } .hoy-pen { background: #faeeda; color: #854f0b; }
+        .hoy-no { background: #fcebeb; color: #a32d2d; } .hoy-gris { background: #eef1f5; color: #5a6b85; }
+        .hoy-pasada { background: rgba(255, 255, 255, .55); box-shadow: none; cursor: pointer; }
+        .hoy-pasada .hoy-h, .hoy-pasada .hoy-n { color: #8a97ab; font-weight: 600; }
+        .hoy-vacio { background: #fff; border-radius: 26px; padding: 34px 24px; text-align: center; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 24px rgba(18, 69, 120, .08); }
+        .hoy-vacio b { font-size: 1.3rem; color: #124578; } .hoy-vacio span { color: #5a6b85; }
+        .hoy-ape { font-size: 1rem; color: inherit; opacity: .8; margin: -2px 0 6px; }
+        .hoy-reloj { margin-left: auto; font-size: 1.6rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: #fff; }
+        .hoy-en { width: 100%; }
+        .hoy-obs-tog { display: block; width: 100%; text-align: left; margin-top: 14px; border: 1px dashed rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .06); color: inherit; border-radius: 14px; padding: 10px 12px; font-size: .8rem; cursor: pointer; opacity: .9; }
+        .hoy-obs { margin-top: 14px; background: rgba(255, 255, 255, .1); border-radius: 14px; padding: 10px 12px; }
+        .hoy-obs-h { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; }
+        .hoy-obs-h button { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; font-size: .78rem; }
+        .hoy-obs-prev { margin-top: 8px; font-size: .85rem; line-height: 1.45; white-space: pre-wrap; }
+        .hoy-obs small, .hoy-obs-lbl { display: block; font-size: .66rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; opacity: .75; margin: 10px 0 4px; }
+        .hoy-obs-prev small { margin-top: 0; }
+        .hoy-obs-ta { width: 100%; box-sizing: border-box; min-height: 70px; border-radius: 12px; border: 1px solid #dbe6f2; padding: 8px 10px; font-family: inherit; font-size: .88rem; resize: vertical; background: #fff; color: #1e2b3c; }
+        .hoy-card .hoy-obs-tog { border-color: #cfdceb; background: #f6f9fc; color: #5a6b85; margin-left: 84px; width: calc(100% - 84px); }
+        .hoy-card .hoy-obs { background: #f6f9fc; color: #1e2b3c; margin-left: 84px; }
+        @media (max-width: 600px) { .hoy-card .hoy-obs-tog, .hoy-card .hoy-obs { margin-left: 0; width: 100%; } }
+        /* Progreso (estilo C) */
+        .hoy-progreso { margin-top: 12px; }
+        .hoy-prog-dat { font-size: .82rem; font-weight: 600; color: #2f9e8f; }
+        .hoy-pasos { display: flex; gap: 4px; margin-top: 8px; }
+        .hoy-paso { flex: 1; text-align: center; min-width: 0; }
+        .hoy-paso i { display: block; height: 8px; border-radius: 99px; background: #dce7f1; }
+        .hoy-paso.hecho i { background: #46c3b6; } .hoy-paso.actual i { background: #124578; }
+        .hoy-paso span { display: block; font-size: .66rem; color: #8a97ab; margin-top: 4px; white-space: nowrap; overflow: visible; }
+        .hoy-paso.actual span { color: #124578; font-weight: 700; }
+        /* Estilos B (claro) y C (progreso): tarjeta blanca y cálida */
+        #hoyModal.hoy-est-B .hoy-actual, #hoyModal.hoy-est-C .hoy-actual { background: #fff; color: #1e2b3c; border: 1px solid #dce7f1; box-shadow: 0 14px 30px rgba(18, 69, 120, .08); }
+        #hoyModal.hoy-est-B .hoy-actual.hoy-prox, #hoyModal.hoy-est-C .hoy-actual.hoy-prox { background: #f3fbf9; border-color: #c9ece5; }
+        #hoyModal.hoy-est-B .hoy-en, #hoyModal.hoy-est-C .hoy-en { color: #2f9e8f; }
+        #hoyModal.hoy-est-B .hoy-nom, #hoyModal.hoy-est-C .hoy-nom { color: #124578; font-size: 2rem; }
+        #hoyModal.hoy-est-B .hoy-hora, #hoyModal.hoy-est-C .hoy-hora, #hoyModal.hoy-est-B .hoy-mot, #hoyModal.hoy-est-C .hoy-mot, #hoyModal.hoy-est-B .hoy-sig, #hoyModal.hoy-est-C .hoy-sig, #hoyModal.hoy-est-B .hoy-ape, #hoyModal.hoy-est-C .hoy-ape { color: #5a6b85; opacity: 1; }
+        #hoyModal.hoy-est-B .hoy-sec, #hoyModal.hoy-est-C .hoy-sec { color: #5a6b85; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-pill, #hoyModal.hoy-est-C .hoy-actual .hoy-pill { background: #eef4fa; border-color: #dbe6f2; color: #124578; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-chip, #hoyModal.hoy-est-C .hoy-actual .hoy-chip { background: #fff; border-color: #d3deea; color: #1e2b3c; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-chip.ag, #hoyModal.hoy-est-C .hoy-actual .hoy-chip.ag { border-color: #46c3b6; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-chip.on, #hoyModal.hoy-est-C .hoy-actual .hoy-chip.on { background: #46c3b6; border-color: #46c3b6; color: #fff; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-chip.on i, #hoyModal.hoy-est-C .hoy-actual .hoy-chip.on i { background: #fff !important; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-acc button, #hoyModal.hoy-est-C .hoy-actual .hoy-acc button { background: #fff; border-color: #c9d6e6; color: #124578; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-acc .hoy-fin, #hoyModal.hoy-est-C .hoy-actual .hoy-acc .hoy-fin { background: #124578; border-color: #124578; color: #fff; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-obs-tog, #hoyModal.hoy-est-C .hoy-actual .hoy-obs-tog { border-color: #f0dcb0; background: #fbf7ee; color: #854f0b; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-obs, #hoyModal.hoy-est-C .hoy-actual .hoy-obs { background: #fbf7ee; border: 1px solid #f3e6c8; color: #633806; }
+        #hoyModal.hoy-est-B .hoy-actual .hoy-obs-ta, #hoyModal.hoy-est-C .hoy-actual .hoy-obs-ta { border-color: #f3e6c8; }
+        #hoyModal.hoy-est-B .hoy-latido, #hoyModal.hoy-est-C .hoy-latido { background: #46c3b6; }
+        /* Estilo D (oscuro) */
+        #hoyModal.hoy-est-D { background: #0f1923; }
+        #hoyModal.hoy-est-D .hoy-panel { color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-tit b { color: #fff; } #hoyModal.hoy-est-D .hoy-tit span, #hoyModal.hoy-est-D .hoy-prog-txt, #hoyModal.hoy-est-D .hoy-lbl { color: #8fa3b8; }
+        #hoyModal.hoy-est-D .hoy-top-acc button { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-prog { background: #1f2f40; }
+        #hoyModal.hoy-est-D .hoy-actual { background: #14202d; border: 1px solid #24364a; box-shadow: none; }
+        #hoyModal.hoy-est-D .hoy-actual.hoy-prox { background: #12262a; border-color: #1f4a48; }
+        #hoyModal.hoy-est-D .hoy-en { color: #6ee7d8; }
+        #hoyModal.hoy-est-D .hoy-nom { font-size: 2.3rem; font-weight: 600; }
+        #hoyModal.hoy-est-D .hoy-hora, #hoyModal.hoy-est-D .hoy-mot, #hoyModal.hoy-est-D .hoy-sig, #hoyModal.hoy-est-D .hoy-ape { color: #b7c3d1; }
+        #hoyModal.hoy-est-D .hoy-actual .hoy-pill { background: transparent; border-color: #2a3a4d; }
+        #hoyModal.hoy-est-D .hoy-actual .hoy-chip { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-actual .hoy-chip.on { background: #6ee7d8; border-color: #6ee7d8; color: #0f1923; }
+        #hoyModal.hoy-est-D .hoy-actual .hoy-acc button { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-actual .hoy-acc .hoy-fin { background: #6ee7d8; border-color: #6ee7d8; color: #0f1923; }
+        #hoyModal.hoy-est-D .hoy-card { background: #16222f; box-shadow: none; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-card .hoy-h { color: #6ee7d8; } #hoyModal.hoy-est-D .hoy-sub, #hoyModal.hoy-est-D .hoy-card .hoy-sig { color: #8fa3b8; }
+        #hoyModal.hoy-est-D .hoy-card .hoy-pill { background: #1f2f40; border-color: #2a3a4d; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-card .hoy-chip { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-card .hoy-chip.on { background: #6ee7d8; border-color: #6ee7d8; color: #0f1923; }
+        #hoyModal.hoy-est-D .hoy-card .hoy-obs-tog, #hoyModal.hoy-est-D .hoy-card .hoy-obs { background: #1a2735; border-color: #2a3a4d; color: #b7c3d1; }
+        #hoyModal.hoy-est-D .hoy-pasada { background: rgba(22, 34, 47, .55); }
+        #hoyModal.hoy-est-D .hoy-obs-ta { background: #0f1923; color: #e3eaf2; border-color: #2a3a4d; }
+        #hoyModal.hoy-est-D .hoy-pasada .hoy-h, #hoyModal.hoy-est-D .hoy-pasada .hoy-n { color: #5d6f84; }
+        #hoyModal.hoy-est-D .hoy-vacio { background: #14202d; } #hoyModal.hoy-est-D .hoy-vacio b { color: #fff; }
+
+    </style>
 </head>
 <body>
     <div id="splashCarga" style="position:fixed; inset:0; z-index:9999; background:#e0e5ec; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .4s ease;">
@@ -442,6 +574,7 @@
             <div class="da-ver-txt" style="font-size:0.65rem; color:var(--text-muted); text-align:center; margin-top:2px;"></div>
         </div>
         <div class="header-actions">
+            <button class="btn-3d btn-text-icon" onclick="abrirHoy()">🦷 Hoy</button>
             <button class="btn-3d btn-text-icon" onclick="abrirDirectorio()">Pacientes</button>
             <button class="btn-3d btn-text-icon" onclick="abrirPotenciales()">🎯 Px Potencial<span id="btnPotencialesBadge"></span></button>
             <button class="btn-3d btn-text-icon" id="btnEscritorio" onclick="abrirEscritorio()">🖥️ Mi consultorio</button>
@@ -486,6 +619,7 @@
     </div>
 
     <!-- Modal Día y Formulario -->
+    <div class="modal-overlay" id="hoyModal"><div class="hoy-panel"></div></div>
     <div class="modal-overlay" id="dayModalOverlay">
         <div class="modal">
             <div class="modal-header">
@@ -3441,7 +3575,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v131';
+        const DA_VERSION = 'v133';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -3681,7 +3815,7 @@ function perIniciar(user){ perTarjeta(); }
                         <strong style="color:var(--primary);">${formatearFechaLegible(c.fecha)}</strong>
                         <span style="color:${estadoColor}; font-size:0.72rem; font-weight:bold;">${estadoTxt}</span>
                     </div>
-                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${formatearHoraAmPm(c.horaInicio)} · ${c.motivo}${arcoTxt && pasada ? ' · 🦷 '+arcoTxt : ''}${c.asistencia === 'si' ? ' · ✅ Acudió' : (c.asistencia === 'no' ? ' · 🚫 No acudió' : '')}</div>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${formatearHoraAmPm(c.horaInicio)} · ${c.motivo}${arcoTxt && pasada ? ' · 🦷 '+arcoTxt : ''}${c.asistencia === 'si' ? ' · ✅ Acudió' : (c.asistencia === 'no' ? ' · 🚫 No acudió' : '')}${c.realizado ? ' · Se hizo: ' + c.realizado : ''}</div>${c.obs ? `<div style="font-size:0.76rem; color:var(--text-main); margin-top:4px; white-space:pre-wrap;">📝 ${String(c.obs).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch])}</div>` : ''}
                 </div>`;
             }).join('');
         }
@@ -10188,11 +10322,272 @@ async function trEliminar(){
     trDevolver(c); delete trCasos[c.id]; trActual = null; trRenderLista();
 }
 // ---------- Accesos directos del ícono (manifest "shortcuts": ?ir=hoy | nueva | consultorio | trazados) ----------
+// ===== Pacientes de hoy: vista limpia para tener a la mano mientras se atiende (el paciente puede verla) =====
+let hoyActualMan = null;          // { fecha, id } cuando se pasa al siguiente con el botón
+let hoyTimer = null;
+const hoyAbiertas = new Set();    // tarjetas de "ya pasaron" desplegadas para registrar tratamiento
+function hoyMin(h){ const p = String(h || '0:0').split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); }
+function hoyAhoraMin(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function hoyFin(c){ return c.horaFin ? hoyMin(c.horaFin) : hoyMin(c.horaInicio) + 30; }
+function hoyCitas(){ const f = fechaAISO(new Date()); return citas.filter(c => c && c.fecha === f && c.estado !== 'status-red').sort((a, b) => (a.horaInicio || '').localeCompare(b.horaInicio || '')); }
+function hoyDiscreto(){ try{ return localStorage.getItem('da_hoy_discreto') !== '0'; }catch(e){ return true; } }
+function hoyAlternarDiscreto(){ try{ localStorage.setItem('da_hoy_discreto', hoyDiscreto() ? '0' : '1'); }catch(e){} hoyRender(); }
+function hoyNombreCorto(n){ const p = String(n || '').trim().split(/\s+/).filter(Boolean); if(p.length < 2) return String(n || ''); const ap = p[p.length >= 3 ? p.length - 2 : 1]; return p[0] + ' ' + ap[0].toUpperCase() + '.'; }
+function hoyEsc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
+const HOY_ESTILOS = { A: 'Azul', B: 'Claro', C: 'Progreso', D: 'Oscuro' };
+function hoyEstilo(){ try{ const e = localStorage.getItem('da_hoy_estilo'); return HOY_ESTILOS[e] ? e : 'B'; }catch(e){ return 'B'; } }
+function hoyCambiarEstilo(){ const k = Object.keys(HOY_ESTILOS), e = k[(k.indexOf(hoyEstilo()) + 1) % k.length]; try{ localStorage.setItem('da_hoy_estilo', e); }catch(x){} hoyRender(true); }
+function hoyPartes(n){ const p = String(n || '').trim().split(/\s+/).filter(Boolean); if(p.length < 3) return [p.join(' '), '']; return [p.slice(0, p.length - 2).join(' '), p.slice(-2).join(' ')]; }
+// Avance de ortodoncia para el estilo "Progreso": secuencia de arcos, paso actual y meses desde la colocación
+function hoyProgreso(p){
+    if(!p || !p.ortodoncia) return '';
+    try{
+        const i = infoArcosPaciente(p), sec = i.sec || [];
+        const cur = Math.max(i.sup.idx, i.inf.idx);
+        if(!sec.length) return '';
+        const fechas = [];
+        Object.values(p.ortoArcos || {}).forEach(a => { if(a) ['sup', 'inf'].forEach(k => { if(typeof a[k] === 'string' && /^\d{4}-\d{2}-\d{2}/.test(a[k])) fechas.push(a[k].slice(0, 10)); }); });
+        citas.forEach(c => { if(c && c.paciente && pacientes[c.paciente] === p && c.asistencia !== 'no' && c.estado !== 'status-red' && typeof esMotivoColocacion === 'function' && esMotivoColocacion(c.motivo)) fechas.push(c.fecha); });
+        const ini = fechas.filter(f => f <= fechaAISO(new Date())).sort()[0];
+        const meses = ini ? Math.floor((Date.now() - new Date(ini + 'T12:00:00').getTime()) / (30.44 * 864e5)) + 1 : 0;
+        const pct = typeof p.ortoPorcentaje === 'number' ? Math.round(p.ortoPorcentaje) : Math.round((cur + 1) * 100 / sec.length);
+        const pasos = sec.map((x, k) => `<div class="hoy-paso ${k < cur ? 'hecho' : (k === cur ? 'actual' : '')}"><i></i><span>${k === cur ? hoyEsc(x.name || '') : (k === 0 ? 'Inicio' : (k === sec.length - 1 ? 'Final' : '&nbsp;'))}</span></div>`).join('');
+        return `<div class="hoy-progreso"><div class="hoy-prog-dat">${meses ? 'Mes ' + meses + ' de tratamiento · ' : ''}${pct}% del plan de arcos</div><div class="hoy-pasos">${pasos}</div></div>`;
+    }catch(e){ return ''; }
+}
+const hoyObsAbiertas = new Set();
+let hoyObsTimer = null;
+function hoyObsPrev(c){ return citas.filter(x => x && x !== c && x.paciente === c.paciente && x.obs && String(x.obs).trim() && ((x.fecha || '') + (x.horaInicio || '')) < ((c.fecha || '') + (c.horaInicio || ''))).sort((a, b) => ((b.fecha || '') + (b.horaInicio || '')).localeCompare((a.fecha || '') + (a.horaInicio || '')))[0] || null; }
+function hoyObsBloque(c, conPrev){
+    const id = hoyEsc(String(c.id)), prev = conPrev ? hoyObsPrev(c) : null, ab = hoyObsAbiertas.has(String(c.id));
+    if(!ab){
+        const partes = [prev ? '1 nota de la cita pasada' : 'sin notas anteriores']; if(c.obs && String(c.obs).trim()) partes.push('hoy: con nota');
+        return `<button class="hoy-obs-tog" onclick="hoyObsToggle('${id}')"><b>Observaciones</b> · ${partes.join(' · ')} · tocar para ver</button>`;
+    }
+    return `<div class="hoy-obs">
+        <div class="hoy-obs-h"><b>Observaciones</b><button onclick="hoyObsToggle('${id}')">Ocultar</button></div>
+        ${prev ? `<div class="hoy-obs-prev"><small>La cita pasada · ${hoyEsc(formatearFechaLegible(prev.fecha))}</small>${hoyEsc(prev.obs)}</div>` : ''}
+        <small class="hoy-obs-lbl">Observaciones de hoy</small>
+        <textarea class="hoy-obs-ta" placeholder="Escriba aquí lo que observó o lo que hay que revisar la próxima vez…" oninput="hoyObsEscribir('${id}', this.value)" onblur="hoyObsGuardar('${id}')">${hoyEsc(c.obs || '')}</textarea>
+    </div>`;
+}
+function hoyObsToggle(id){ const k = String(id); if(hoyObsAbiertas.has(k)) hoyObsAbiertas.delete(k); else hoyObsAbiertas.add(k); hoyRender(true); }
+function hoyObsEscribir(id, v){ const c = hoyCita(id); if(!c) return; c.obs = v; c.obsFecha = Date.now(); clearTimeout(hoyObsTimer); hoyObsTimer = setTimeout(() => hoyObsGuardar(id, true), 1200); }
+function hoyObsGuardar(id, sinRender){ clearTimeout(hoyObsTimer); const c = hoyCita(id); if(!c) return; if(c.obs != null) c.obs = String(c.obs).replace(/\s+$/, ''); if(!c.obs) { delete c.obs; delete c.obsFecha; } localStorage.setItem('denti_citas_v16', JSON.stringify(citas)); guardarAgendaEnNube(); if(!sinRender) hoyRender(); }
+function hoyEsPrimera(c){ return /valoraci|primera/i.test(String(c.motivo || '')); }
+
+// Opciones de tratamiento: los tratamientos configurados (con su color) y los motivos de cita más usados
+function hoyOpciones(){
+    const vistos = new Set(), out = [];
+    const add = n => { n = String(n || '').trim(); if(!n) return; const k = normTxt(n); if(vistos.has(k)) return; vistos.add(k); out.push(n); };
+    try{ listaColoresTrat().forEach(x => add(x.nombre)); }catch(e){}
+    const desde = fechaAISO(new Date(Date.now() - 120 * 864e5)), cnt = {};
+    citas.forEach(c => { if(c && c.fecha >= desde && c.motivo){ const m = String(c.motivo).trim(); cnt[m] = (cnt[m] || 0) + 1; } });
+    Object.entries(cnt).sort((a, b) => b[1] - a[1]).forEach(([m]) => add(m));
+    try{ (motivos || []).forEach(add); }catch(e){}
+    return out.slice(0, 12);
+}
+
+// Quién está en consulta: el que se eligió con el botón, o el que está en su horario
+function hoyClasificar(){
+    const l = hoyCitas(), ahora = hoyAhoraMin(), f = fechaAISO(new Date());
+    const pend = l.filter(c => !c.asistencia);
+    let actual = null;
+    if(hoyActualMan && hoyActualMan.fecha === f) actual = pend.find(c => String(c.id) === String(hoyActualMan.id)) || null;
+    if(!actual) actual = pend.find(c => hoyMin(c.horaInicio) <= ahora && hoyFin(c) > ahora) || null;
+    const pasadas = l.filter(c => c !== actual && (c.asistencia || hoyFin(c) <= ahora));
+    const siguen = l.filter(c => c !== actual && !pasadas.includes(c));
+    return { l, actual, siguen, pasadas };
+}
+
+// Lo que le toca: arco actual y siguiente (ortodoncia) o lo pendiente del plan
+function hoyInfoClinica(c, grande){
+    const p = pacientes[c.paciente];
+    if(!p) return '';
+    try{
+        if(p.ortodoncia){
+            if(!bracketsColocados(p)) return `<div class="hoy-arcos"><span class="hoy-pill hoy-pill-av">Colocación de brackets pendiente</span></div>`;
+            const i = infoArcosPaciente(p), a = i.sup.actual, b = i.inf.actual;
+            const s1 = i.sup.sig && i.sup.sig.name, s2 = i.inf.sig && i.inf.sig.name;
+            if(!a && !b) return `<div class="hoy-arcos"><span class="hoy-pill">Ortodoncia · sin arcos registrados</span></div>`;
+            const sig = s1 || s2 ? `<span class="hoy-sig">Sigue: ${hoyEsc(s1 && s2 ? (s1 === s2 ? s1 : s1 + ' / ' + s2) : (s1 || s2))}</span>` : '';
+            return `<div class="hoy-arcos"><span class="hoy-pill"><small>Superior</small>${hoyEsc(a || '—')}</span><span class="hoy-pill"><small>Inferior</small>${hoyEsc(b || '—')}</span>${grande ? '' : ''}${sig}</div>`;
+        }
+        const t = (p.plan || []).find(x => x && !x.hecho);
+        if(t) return `<div class="hoy-arcos"><span class="hoy-pill"><small>Plan</small>${hoyEsc(t.tipo + (t.diente ? ' ' + t.diente : ''))}</span></div>`;
+    }catch(e){}
+    return '';
+}
+
+function hoyChips(c){
+    const sel = c.realizado ? normTxt(c.realizado) : '', ag = normTxt(c.motivo || '').trim();
+    const ops = hoyOpciones();
+    if(c.realizado && !ops.some(o => normTxt(o) === sel)) ops.unshift(c.realizado);
+    // El motivo agendado se marca punteado: la opción igual, o la más parecida
+    let agK = '';
+    if(ag){ const ks = ops.map(o => normTxt(o).trim()); agK = ks.find(k => k === ag) || ks.filter(k => k && (ag.includes(k) || k.includes(ag))).sort((a, b) => b.length - a.length)[0] || ''; }
+    return `<div class="hoy-chips">${ops.map(o => {
+        const k = normTxt(o), col = (typeof colorDeCita === 'function' && colorDeCita(o)) || '#46c3b6';
+        const cls = k === sel ? 'on' : (!sel && k.trim() === agK ? 'ag' : '');
+        return `<button class="hoy-chip ${cls}" onclick="hoyElegir('${hoyEsc(String(c.id))}', this.dataset.t)" data-t="${hoyEsc(o)}"><i style="background:${col}"></i>${hoyEsc(o)}</button>`;
+    }).join('')}<button class="hoy-chip" onclick="hoyOtro('${hoyEsc(String(c.id))}')">Otro…</button></div>`;
+}
+
+function hoyTarjeta(c, tipo, disc){
+    const nom = tipo === 'actual' || !disc ? c.paciente : hoyNombreCorto(c.paciente);
+    const hora = formatearHoraAmPm(c.horaInicio) + (c.horaFin ? ' – ' + formatearHoraAmPm(c.horaFin) : '');
+    const prim = hoyEsPrimera(c) ? '<span class="hoy-badge">Primera vez</span>' : '';
+    const id = hoyEsc(String(c.id));
+    if(tipo === 'actual'){
+        const p = pacientes[c.paciente] || {};
+        const est = hoyEstilo(), [nombres, apellidos] = hoyPartes(c.paciente);
+        const nomHtml = est === 'A' || !apellidos ? `<div class="hoy-nom">${hoyEsc(nom)}</div>` : `<div class="hoy-nom">${hoyEsc(nombres)}</div><div class="hoy-ape">${hoyEsc(apellidos)}</div>`;
+        return `<div class="hoy-actual">
+            <div class="hoy-en"><span class="hoy-latido"></span>En consulta${est === 'D' ? `<span class="hoy-reloj">${hoyEsc(new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true }))}</span>` : ''}</div>
+            <div class="hoy-hora">${hoyEsc(hora)}</div>
+            ${nomHtml}
+            <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
+            ${est === 'C' ? hoyProgreso(p) : ''}
+            ${hoyInfoClinica(c, true)}
+            ${hoyObsBloque(c, true)}
+            <div class="hoy-sec">¿Qué se realiza hoy?</div>
+            ${hoyChips(c)}
+            <div class="hoy-acc">
+                ${p.ortodoncia ? `<button onclick="abrirArcos('${id}')">Registrar arco</button>` : ''}
+                ${hoyEsPrimera(c) ? `<button onclick="pcAbrir(this.dataset.n)" data-n="${hoyEsc(c.paciente)}">Primera cita</button>` : ''}
+                <button onclick="hoyExpediente(this.dataset.n)" data-n="${hoyEsc(c.paciente)}">Expediente</button>
+                <button class="hoy-fin" onclick="hoyTerminar('${id}')">Terminar consulta</button>
+            </div>
+        </div>`;
+    }
+    if(tipo === 'proximo'){
+        const faltan = hoyMin(c.horaInicio) - hoyAhoraMin();
+        return `<div class="hoy-actual hoy-prox">
+            <div class="hoy-en">${faltan > 0 ? 'Próximo paciente · en ' + (faltan >= 60 ? Math.floor(faltan / 60) + ' h ' + (faltan % 60 ? faltan % 60 + ' min' : '') : faltan + ' min') : 'Próximo paciente'}</div>
+            <div class="hoy-hora">${hoyEsc(hora)}</div>
+            <div class="hoy-nom">${hoyEsc(c.paciente)}</div>
+            <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
+            ${hoyInfoClinica(c, true)}
+            <div class="hoy-acc"><button class="hoy-fin" onclick="hoyAtender('${id}')">Atender ahora</button></div>
+        </div>`;
+    }
+    if(tipo === 'sigue'){
+        const abiertaS = hoyAbiertas.has(String(c.id));
+        return `<div class="hoy-card" onclick="hoyDesplegar('${id}', event)" style="cursor:pointer">
+            <div class="hoy-fila"><span class="hoy-h">${hoyEsc(formatearHoraAmPm(c.horaInicio))}</span><span class="hoy-n">${hoyEsc(nom)}</span>${prim}${c.estado === 'status-green' ? '<span class="hoy-ok">Confirmó</span>' : '<span class="hoy-pen">Sin confirmar</span>'}</div>
+            <div class="hoy-sub">${c.motivo ? hoyEsc(c.motivo) : ''}${c.realizado ? ' · <b style="color:#2f9e8f">Se hará: ' + hoyEsc(c.realizado) + '</b>' : ''}${abiertaS ? '' : ' <span style="color:#46c3b6">· tocar para elegir tratamiento</span>'}</div>
+            ${hoyInfoClinica(c, false)}
+            ${abiertaS ? hoyChips(c) + hoyObsBloque(c, true) + `<div class="hoy-acc hoy-acc-s"><button onclick="hoyAtender('${id}')">Atender ahora</button></div>` : ''}
+        </div>`;
+    }
+    // ya pasaron
+    const est = c.asistencia === 'no' ? '<span class="hoy-no">Faltó</span>' : (c.realizado ? `<span class="hoy-ok">${hoyEsc(c.realizado)}</span>` : (c.asistencia === 'si' ? '<span class="hoy-ok">Atendido</span>' : '<span class="hoy-gris">Sin registrar</span>'));
+    const abierta = hoyAbiertas.has(String(c.id));
+    return `<div class="hoy-card hoy-pasada" onclick="hoyDesplegar('${id}', event)">
+        <div class="hoy-fila"><span class="hoy-h">${hoyEsc(formatearHoraAmPm(c.horaInicio))}</span><span class="hoy-n">${hoyEsc(nom)}</span>${est}</div>
+        ${abierta ? hoyChips(c) + hoyObsBloque(c, false) + `<div class="hoy-acc hoy-acc-s">${c.asistencia !== 'si' ? `<button onclick="hoyMarcar('${id}','si')">Acudió</button>` : ''}${c.asistencia !== 'no' ? `<button onclick="hoyMarcar('${id}','no')">Faltó</button>` : ''}</div>` : ''}
+    </div>`;
+}
+
+function hoyRender(forzar){
+    const m = document.getElementById('hoyModal');
+    if(!m || m.style.display === 'none') return;
+    const ae = document.activeElement;
+    if(forzar !== true && ae && ae.closest && ae.closest('#hoyModal textarea')) return;   // no interrumpir mientras escribe
+    m.className = 'modal-overlay hoy-est-' + hoyEstilo();
+    const cuerpo = document.getElementById('hoyCuerpo');
+    const scroll = cuerpo ? cuerpo.scrollTop : 0;
+    const { l, actual, siguen, pasadas } = hoyClasificar();
+    const disc = hoyDiscreto();
+    const atendidos = l.filter(c => c.asistencia === 'si').length;
+    const d = new Date();
+    const fechaTxt = d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+    const reloj = d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true });
+    let principal = '';
+    let resto = siguen;
+    if(actual) principal = hoyTarjeta(actual, 'actual', disc);
+    else if(siguen.length){ principal = hoyTarjeta(siguen[0], 'proximo', disc); resto = siguen.slice(1); }
+    else if(l.length) principal = `<div class="hoy-vacio"><b>¡Listo por hoy!</b><span>Se atendieron ${atendidos} de ${l.length} pacientes.</span></div>`;
+    else principal = `<div class="hoy-vacio"><b>Hoy no hay pacientes agendados</b><span>Que tenga un excelente día.</span></div>`;
+    m.querySelector('.hoy-panel').innerHTML = `
+        <div class="hoy-top">
+            <img src="${PC_LOGO}" alt="DentiLike" class="hoy-logo">
+            <div class="hoy-tit"><b>Pacientes de hoy</b><span>${hoyEsc(fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1))} · ${hoyEsc(reloj)}</span></div>
+            <div class="hoy-top-acc">
+                <button onclick="hoyCambiarEstilo()" title="Cambiar el diseño de esta vista">🎨 ${HOY_ESTILOS[hoyEstilo()]}</button>
+                <button onclick="hoyAlternarDiscreto()" title="${disc ? 'Mostrar nombres completos' : 'Mostrar solo nombre e inicial'}">${disc ? '👁 Nombres' : '🙈 Discreto'}</button>
+                <button onclick="cerrarHoy()">Agenda completa</button>
+            </div>
+        </div>
+        <div class="hoy-prog"><div style="width:${l.length ? Math.round(atendidos * 100 / l.length) : 0}%"></div></div>
+        <div class="hoy-prog-txt">${l.length ? `${atendidos} de ${l.length} atendidos` : ''}</div>
+        <div class="hoy-cuerpo" id="hoyCuerpo">
+            <div class="hoy-col1">${principal}</div>
+            <div class="hoy-col2">
+                ${resto.length ? `<div class="hoy-lbl">Siguen</div>${resto.map(c => hoyTarjeta(c, 'sigue', disc)).join('')}` : ''}
+                ${pasadas.length ? `<div class="hoy-lbl">Ya pasaron</div>${pasadas.map(c => hoyTarjeta(c, 'pasada', disc)).join('')}` : ''}
+            </div>
+        </div>`;
+    const c2 = document.getElementById('hoyCuerpo'); if(c2) c2.scrollTop = scroll;
+}
+
+function abrirHoy(){
+    const m = document.getElementById('hoyModal'); if(!m) return;
+    m.style.display = 'flex';
+    hoyRender();
+    clearInterval(hoyTimer);
+    hoyTimer = setInterval(() => { const mm = document.getElementById('hoyModal'); if(!mm || mm.style.display === 'none'){ clearInterval(hoyTimer); return; } hoyRender(); }, 30000);
+}
+function cerrarHoy(){ const m = document.getElementById('hoyModal'); if(m) m.style.display = 'none'; clearInterval(hoyTimer); hoyObsAbiertas.clear(); }
+function hoyCita(id){ return citas.find(x => String(x.id) === String(id)); }
+function hoyElegir(id, t){
+    const c = hoyCita(id); if(!c) return;
+    if(c.realizado && normTxt(c.realizado) === normTxt(t)){ delete c.realizado; delete c.realizadoFecha; }
+    else { c.realizado = String(t).trim(); c.realizadoFecha = Date.now(); }
+    guardarCambioCita(c.paciente);
+    hoyRender();
+    const p = pacientes[c.paciente];
+    if(c.realizado && p && p.ortodoncia && /arco/i.test(c.realizado)) abrirArcos(c.id);
+}
+function hoyOtro(id){
+    const c = hoyCita(id); if(!c) return;
+    const t = prompt('¿Qué tratamiento se realiza?', c.realizado || '');
+    if(t == null || !t.trim()) return;
+    hoyElegir(id, t.trim());
+}
+function hoyTerminar(id){
+    const c = hoyCita(id); if(!c) return;
+    const { siguen } = hoyClasificar();
+    hoyObsGuardar(id, true); hoyObsAbiertas.delete(String(id));
+    marcarAsistencia(id, 'si');
+    const sig = siguen.find(x => String(x.id) !== String(id));
+    hoyActualMan = sig ? { fecha: c.fecha, id: sig.id } : null;
+    hoyRender();
+    try{ if(selectedDate) openDay(selectedDate); loadCalendar(); }catch(e){}
+    const p = pacientes[c.paciente];
+    if(p && p.ortodoncia) abrirArcos(id);
+}
+function hoyAtender(id){ hoyActualMan = { fecha: fechaAISO(new Date()), id: id }; hoyRender(); }
+function hoyMarcar(id, v){ marcarAsistencia(id, v); hoyRender(); try{ if(selectedDate) openDay(selectedDate); loadCalendar(); }catch(e){} }
+function hoyDesplegar(id, ev){
+    if(ev && ev.target && (ev.target.closest('button') || ev.target.closest('textarea') || ev.target.closest('.hoy-obs'))) return;
+    const k = String(id); if(hoyAbiertas.has(k)) hoyAbiertas.delete(k); else hoyAbiertas.add(k);
+    hoyRender();
+}
+function hoyExpediente(n){ if(!pacientes[n]) return; try{ abrirDirectorio(); abrirEditorDirectorio(n); }catch(e){} }
+document.addEventListener('visibilitychange', () => { if(!document.hidden) hoyRender(); });
+// Al cerrar otra ventana (arcos, expediente) o guardar una cita, refrescar la vista
+window.addEventListener('load', function(){
+    if(typeof procesarAgendaRemota === 'function'){ const pr = procesarAgendaRemota; procesarAgendaRemota = function(){ const r = pr.apply(this, arguments); Promise.resolve(r).then(() => { try{ hoyRender(); }catch(e){} }); return r; }; }
+    const cm = closeModal; closeModal = function(id){ cm.apply(this, arguments); try{ hoyRender(); }catch(e){} };
+    const gc = guardarCambioCita; guardarCambioCita = function(){ const r = gc.apply(this, arguments); try{ hoyRender(); }catch(e){} return r; };
+});
+
 function irDesdeAcceso(){
     let ir = '', fx = ''; try{ const q = new URLSearchParams(location.search); ir = q.get('ir') || ''; fx = q.get('f') || q.get('n') || ''; }catch(e){} if(!ir) return;
     try{ history.replaceState(null, '', location.pathname); }catch(e){}
     const hoy = fechaAISO(new Date());
-    if(ir === 'hoy'){ try{ openDay(hoy); const el = document.getElementById('dayView') || document.querySelector('.day-panel'); if(el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth' }); }catch(e){} }
+    if(ir === 'hoy'){ try{ abrirHoy(); }catch(e){} }
     else if(ir === 'nueva'){ try{ openDay(hoy); toggleFormulario(true); }catch(e){} }
     else if(ir === 'consultorio'){ try{ abrirEscritorio(); }catch(e){} }
     else if(ir === 'trazados'){ trAbrirLista(); }
