@@ -626,6 +626,8 @@
         #hoyModal.hoy-est-D .hoy-fotos-btn { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
         #hoyModal.hoy-est-D .hoy-odo-pop { background: #0f1923; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-odo-pt b { color: #fff; }
         #hoyModal.hoy-est-D .hoy-pend-lista { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-pend-it { border-color: #2a3a4d; }
+        #detProg { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 4000; background: #124578; color: #fff; border-radius: 16px; padding: 10px 16px; font-size: .85rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); max-width: min(92vw, 560px); text-align: center; }
+        #detProg .detprog-bar { height: 6px; background: rgba(255, 255, 255, .25); border-radius: 99px; margin-top: 6px; overflow: hidden; } #detProg .detprog-bar i { display: block; height: 100%; background: #6ee7d8; transition: width .3s; }
         .hoy-gal-vacio { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; background: #f3f7fb; border: 1px dashed #dbe6f2; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .hoy-gal-g.rx .hoy-gal-vacio { aspect-ratio: 16 / 10; }
         .hoy-gal-vacio img, .hoy-logo-dif { width: 78%; height: auto; opacity: .2; filter: blur(1px) grayscale(.2); mix-blend-mode: multiply; }
@@ -1222,6 +1224,12 @@
                 <a class="btn-3d btn-submit" style="display:block; text-align:center; text-decoration:none; color:var(--accent); margin-bottom:8px;" href="https://github.com/DentiLike/dentiagenda/raw/android/apk/DentiAgenda.apk">⬇️ Descargar la app de Android (APK)</a>
                 <button class="btn-3d btn-submit" style="background:var(--primary); color:#fff; margin-bottom:8px;" onclick="widgetVincular()">🔗 Vincular el widget en este dispositivo</button>
                 <button class="btn-3d btn-submit" style="font-size:0.8rem;" onclick="widgetNuevoCodigo()">Cambiar código (desvincula los widgets)</button>
+            </div></details>
+            <details class="aj-sec" id="ajModelos" ontoggle="if(this.open) modelosEstado()"><summary>🧠 Análisis en este dispositivo</summary><div class="aj-body">
+                <div style="font-size:0.85rem; line-height:1.5; margin:8px 0;">El análisis rápido y el trazado automático corren en este dispositivo con modelos que se descargan una sola vez (unos 160 MB). En un dispositivo nuevo conviene descargarlos antes, con buen wifi.</div>
+                <div id="modelosInfo" style="font-size:0.85rem; margin-bottom:10px; color:var(--text-muted);">Revisando…</div>
+                <button class="btn-3d btn-submit" style="background:var(--primary); color:#fff; margin-bottom:8px;" onclick="modelosDescargar()">⬇ Descargar modelos ahora</button>
+                <button class="btn-3d btn-submit" style="font-size:0.8rem;" onclick="modelosBorrar()">Borrar y volver a descargar</button>
             </div></details>
             <details class="aj-sec"><summary>📲 App y WhatsApp</summary><div class="aj-body">
             <div style="margin:16px 0 4px;">
@@ -3707,7 +3715,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v140';
+        const DA_VERSION = 'v141';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -7272,8 +7280,7 @@ async function cephSesion(){
         CEPH.cargando = (async () => {
             await detCargarScript(DET.libs + 'ort.wasm.min.js');
             ort.env.wasm.wasmPaths = DET.libs; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
-            const bufs = await Promise.all(CEPH.partes.map(async u => { const r = await fetch(u); if(!r.ok) throw new Error('No se encontró el modelo de puntos (' + u + ').'); return new Uint8Array(await r.arrayBuffer()); }));
-            const tot = bufs.reduce((a, b) => a + b.length, 0), all = new Uint8Array(tot); let o = 0; bufs.forEach(b => { all.set(b, o); o += b.length; });
+            const all = await detBajarPartes(CEPH.partes, 'No se encontró el modelo de puntos');
             CEPH.sesion = await ort.InferenceSession.create(all, { executionProviders: ['wasm'] });
             return CEPH.sesion;
         })().catch(e => { CEPH.cargando = null; throw e; });
@@ -7323,8 +7330,9 @@ async function trazoAuto(){
     const info = document.getElementById('trazoInfo'), btn = document.getElementById('trazoAutoBtn'), t0 = Date.now();
     tz._auto = true; if(btn){ btn.disabled = true; btn.classList.add('ia-trabajando'); btn.textContent = 'Colocando puntos…'; }
     if(info) info.textContent = 'Colocando puntos automáticamente… la primera vez descarga el modelo (30 MB) y tarda más.';
+    detProgFase('Colocando puntos del trazado');
     try{
-        const yo = tz, res = await cephDetectar(tz.img);
+        const yo = tz, res = await detConTope(cephDetectar(tz.img), 300000);
         if(tz !== yo) return;
         tz.pts = {}; tz.hist = []; tz.calib = null; const dud = []; tz.autoConf = {};
         const T = trazoDesdeModelo(res); tz.pts = T.P; tz.est = T.est; tz.hist = Object.keys(T.P); tz.autoConf = T.conf; T.dud.forEach(x => dud.push(x));
@@ -7333,7 +7341,7 @@ async function trazoAuto(){
         if(info) info.textContent = 'Puntos colocados en ' + sg + ' s. ' + (dud.length ? 'Revisa sobre todo: ' + dud.join(', ') + ' (el detector dudó). ' : '') + 'Para corregir uno: toca su botón y luego el lugar correcto. Después guarda.';
         daToast('Puntos colocados. Revísalos antes de guardar.', 'ok');
     }catch(e){ console.error('ceph', e); if(info) info.textContent = 'No se pudieron colocar los puntos: ' + (e.message || e); daToast('No se pudieron colocar los puntos', 'err'); }
-    finally{ if(tz) tz._auto = false; if(btn){ btn.disabled = false; btn.classList.remove('ia-trabajando'); btn.textContent = 'Colocar puntos automáticamente'; } }
+    finally{ detProgFase(''); if(tz) tz._auto = false; if(btn){ btn.disabled = false; btn.classList.remove('ia-trabajando'); btn.textContent = 'Colocar puntos automáticamente'; } }
 }
 function trazoAbrirArchivo(){
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
@@ -7776,11 +7784,12 @@ async function rapidoAnalizar(){
     const p = pacientes[mm.nombre]; if(!p) return;
     const fs = mm.rap = { det: { e: 'run' }, traz: { e: 'espera' }, bot: { e: 'espera' } };
     mm._rap = true;
+    detProgFase('Análisis rápido');
     const fase = (k, e, t) => { fs[k] = { e: e, t: t || '' }; if(mesa === mm){ const el = document.getElementById('rapBloque'); if(el) el.innerHTML = rapidoInner(); } };
     fase('det', 'run');
     const tDet = (async () => {
         try{
-            const cr = await iaCariesTodo('gemini', p, { soloDetector: true });
+            const cr = await detConTope(iaCariesTodo('gemini', p, { soloDetector: true }), 300000);
             if(mesa === mm) cariesAplicar(cr);
             const n = (cr.lista || []).length, ni = (cr.imp || []).length, na = (cr.aus || []).length;
             fase('det', 'ok', n + ' caries profunda(s) · ' + ni + ' impactado(s) · ' + (na ? na + ' posible(s) ausencia(s)' : 'sin ausencias'));
@@ -7793,10 +7802,11 @@ async function rapidoAnalizar(){
         if(tp && tp.m && tp.m.anb != null && !tpMal && !tpViejo){ fase('traz', 'skip', tp.auto ? 'ya había un trazado automático' : 'ya tienes tu trazado'); return; }
         if(!lat){ fase('traz', 'skip', 'no encontré una lateral (nombra el estudio "Lateral")'); return; }
         fase('traz', 'run');
-        try{ const r = await trazoAutoGuardar(mm.nombre, lat); fase('traz', 'ok', 'Clase ' + (trazoClase(r.m) || '?') + ' · ANB ' + r.m.anb + '°' + (r.dud.length ? ' · revisa ' + r.dud.join(', ') : '')); }
+        try{ const r = await detConTope(trazoAutoGuardar(mm.nombre, lat), 300000); fase('traz', 'ok', 'Clase ' + (trazoClase(r.m) || '?') + ' · ANB ' + r.m.anb + '°' + (r.dud.length ? ' · revisa ' + r.dud.join(', ') : '')); }
         catch(e){ console.error('traz auto', e); fase('traz', 'err', String(e.message || e)); }
     })();
     await Promise.all([tDet, tTraz]);
+    detProgFase('');
     if(mesa === mm){
         try{ botSeccion(p); botAplicar(); fase('bot', mesa.bot && mesa.bot.rel ? 'ok' : 'skip', mesa.bot && mesa.bot.rel ? 'valoración aplicada; revisa en el paso 3' : 'falta el trazado para valorar'); }
         catch(e){ fase('bot', 'err', String(e.message || e)); }
@@ -8106,12 +8116,93 @@ function botPanelAprendizaje(casos, cfg){
 // ============ CARIES: la IA revisa la radiografía diente por diente y las marca; tú verificas ============
 // ===== Detector local de radiografías (YOLOv8 en ONNX, corre en este dispositivo, sin enviar la imagen a ningún servidor) =====
 const DET = { url: 'detector/dental.onnx', libs: new URL('detector/', document.baseURI).href, clases: ['Caries', 'Deep Caries', 'Impacted', 'Periapical Lesion'], sesion: null, cargando: null };
+const MODELOS_ARCH = ['ort.wasm.min.js', 'ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs', 'dental.onnx', 'ceph29-a.bin', 'ceph29-b.bin', 'dientes2-a.bin', 'dientes2-b.bin', 'completo-a.bin', 'completo-b.bin', 'completo-c.bin'];
+async function modelosEstado(){
+    const el = document.getElementById('modelosInfo'); if(!el) return;
+    try{
+        if(!window.caches){ el.textContent = 'Este navegador no permite guardar los modelos.'; return; }
+        const c = await caches.open('dentiagenda-detector-v1'), ks = (await c.keys()).map(r => r.url);
+        const hay = MODELOS_ARCH.filter(a => ks.some(u => u.endsWith('/detector/' + a)));
+        el.innerHTML = hay.length === MODELOS_ARCH.length ? '<b style="color:#2f855a;">✓ Modelos listos en este dispositivo.</b> El análisis no necesita descargarlos otra vez.'
+            : `Descargados ${hay.length} de ${MODELOS_ARCH.length} archivos. ${hay.length ? 'Faltan algunos: ' : ''}la primera vez que use el análisis se descargarán (puede tardar varios minutos).`;
+    }catch(e){ el.textContent = 'No se pudo revisar: ' + (e.message || e); }
+}
+async function modelosDescargar(){
+    if(!navigator.serviceWorker || !navigator.serviceWorker.controller){ alert('Primero abra DentiAgenda normalmente una vez (para activar el guardado) y vuelva a intentar.'); return; }
+    detProgFase('Preparando descarga');
+    try{
+        for(const a of MODELOS_ARCH){ await detConTope(detBajar(DET.libs + a, 'No se encontró ' + a), 600000, 'La descarga de ' + a + ' tardó demasiado. Revise el wifi.'); }
+        daToast('Modelos descargados. El análisis ya no necesita bajarlos.', 'ok');
+    }catch(e){ alert('No se pudieron descargar los modelos: ' + (e.message || e)); }
+    finally{ detProgFase(''); modelosEstado(); }
+}
+async function modelosBorrar(){
+    if(!confirm('¿Borrar los modelos guardados en este dispositivo y volver a descargarlos? Use esto si el análisis falla o se queda pensando.')) return;
+    try{ await caches.delete('dentiagenda-detector-v1'); }catch(e){}
+    DET.sesion = DET.cargando = null; CEPH.sesion = CEPH.cargando = null; FDI.sesion = FDI.cargando = null; KAG.sesion = KAG.cargando = null;
+    modelosDescargar();
+}
+let _detScript = null;
 function detCargarScript(src){
-    return new Promise((ok, ko) => {
-        if(window.ort) return ok();
-        const s = document.createElement('script'); s.src = src; s.onload = () => ok(); s.onerror = () => ko(new Error('No se pudo cargar el motor del detector.'));
+    // Una sola carga del motor aunque el detector y el trazado arranquen al mismo tiempo (antes se cargaba 2 o 3 veces)
+    if(window.ort) return Promise.resolve();
+    if(!_detScript) _detScript = new Promise((ok, ko) => {
+        const s = document.createElement('script'); s.src = src;
+        s.onload = () => { try{ ort.env.wasm.wasmPaths = DET.libs; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; }catch(e){} ok(); };
+        s.onerror = () => { _detScript = null; ko(new Error('No se pudo cargar el motor del análisis. ¿Hay internet?')); };
         document.head.appendChild(s);
     });
+    return _detScript;
+}
+// ---- Descarga de modelos con avance visible + tope de tiempo ----
+const DET_PROG = { tot: 0, rec: 0, act: 0, fase: '', t0: 0, timer: null };
+function detProgPintar(){
+    let el = document.getElementById('detProg');
+    const visible = DET_PROG.act > 0 || DET_PROG.fase;
+    if(!visible){ if(el) el.style.display = 'none'; if(DET_PROG.timer){ clearInterval(DET_PROG.timer); DET_PROG.timer = null; } return; }
+    if(!el){ el = document.createElement('div'); el.id = 'detProg'; document.body.appendChild(el); }
+    el.style.display = 'block';
+    const seg = DET_PROG.t0 ? Math.round((Date.now() - DET_PROG.t0) / 1000) : 0;
+    let txt, pct = null;
+    if(DET_PROG.act > 0 && DET_PROG.tot > 0){
+        pct = Math.min(100, Math.round(DET_PROG.rec * 100 / DET_PROG.tot));
+        txt = `Descargando modelos de análisis (solo la primera vez en este dispositivo): ${Math.round(DET_PROG.rec / 1e6)} de ${Math.round(DET_PROG.tot / 1e6)} MB`;
+    } else txt = `${DET_PROG.fase || 'Analizando'}… ${seg} s · la pantalla puede pausarse unos segundos`;
+    el.innerHTML = `<div>${txt}</div>${pct != null ? `<div class="detprog-bar"><i style="width:${pct}%"></i></div>` : ''}`;
+    if(!DET_PROG.timer) DET_PROG.timer = setInterval(detProgPintar, 1000);
+}
+function detProgFase(t){ DET_PROG.fase = t || ''; if(t && !DET_PROG.t0) DET_PROG.t0 = Date.now(); if(!t){ DET_PROG.t0 = 0; if(!DET_PROG.act){ DET_PROG.tot = 0; DET_PROG.rec = 0; } } detProgPintar(); }
+async function detBajar(url, msgFalta){
+    const r = await fetch(url);
+    if(!r.ok) throw new Error(msgFalta || ('No se encontró ' + url));
+    const len = +(r.headers.get('content-length') || 0), cod = r.headers.get('content-encoding');
+    if(!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+    if(len) DET_PROG.tot += len;
+    DET_PROG.act++; detProgPintar();
+    try{
+        const rd = r.body.getReader(), chunks = []; let n = 0, nf = 0;
+        let fija = len && !cod ? new Uint8Array(len) : null;
+        for(;;){
+            const { done, value } = await rd.read(); if(done) break;
+            if(fija && !chunks.length && nf + value.length <= fija.length){ fija.set(value, nf); nf += value.length; }
+            else chunks.push(value);
+            n += value.length; if(len) DET_PROG.rec += Math.min(value.length, Math.max(0, len - (n - value.length)));
+            detProgPintar();
+        }
+        if(fija && !chunks.length) return nf === fija.length ? fija : fija.subarray(0, nf);
+        const all = new Uint8Array(n); let o = 0;
+        if(fija && nf){ all.set(fija.subarray(0, nf), 0); o = nf; }
+        chunks.forEach(c => { all.set(c, o); o += c.length; });
+        return all;
+    }finally{ DET_PROG.act--; if(!DET_PROG.act && !DET_PROG.fase){ DET_PROG.tot = 0; DET_PROG.rec = 0; } detProgPintar(); }
+}
+async function detBajarPartes(partes, msg){
+    const bufs = await Promise.all(partes.map(u => detBajar(u, msg + ' (' + u + ').')));
+    const tot = bufs.reduce((a, b) => a + b.length, 0), all = new Uint8Array(tot); let o = 0; bufs.forEach(b => { all.set(b, o); o += b.length; });
+    return all;
+}
+function detConTope(pr, ms, msg){
+    let t; return Promise.race([pr, new Promise((_, ko) => { t = setTimeout(() => ko(new Error(msg || 'Tardó demasiado. Revise el internet y vuelva a intentar; si se repite, en Ajustes → Análisis en este dispositivo toque «Borrar y volver a descargar».')), ms); })]).finally(() => clearTimeout(t));
 }
 async function detSesion(){
     if(DET.sesion) return DET.sesion;
@@ -8119,9 +8210,7 @@ async function detSesion(){
         DET.cargando = (async () => {
             await detCargarScript(DET.libs + 'ort.wasm.min.js');
             ort.env.wasm.wasmPaths = DET.libs; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
-            const resp = await fetch(DET.url);
-            if(!resp.ok) throw new Error('No se encontró el modelo del detector (carpeta detector/).');
-            const buf = await resp.arrayBuffer();
+            const buf = await detBajar(DET.url, 'No se encontró el modelo del detector (carpeta detector/).');
             DET.sesion = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
             return DET.sesion;
         })().catch(e => { DET.cargando = null; throw e; });
@@ -8268,8 +8357,7 @@ async function fdiSesion(){
         FDI.cargando = (async () => {
             await detCargarScript(DET.libs + 'ort.wasm.min.js');
             ort.env.wasm.wasmPaths = DET.libs; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
-            const bufs = await Promise.all(FDI.partes.map(async u => { const r = await fetch(u); if(!r.ok) throw new Error('No se encontró el numerador de dientes (' + u + ').'); return new Uint8Array(await r.arrayBuffer()); }));
-            const tot = bufs.reduce((a, b) => a + b.length, 0), all = new Uint8Array(tot); let o = 0; bufs.forEach(b => { all.set(b, o); o += b.length; });
+            const all = await detBajarPartes(FDI.partes, 'No se encontró el numerador de dientes');
             FDI.sesion = await ort.InferenceSession.create(all, { executionProviders: ['wasm'] });
             return FDI.sesion;
         })().catch(e => { FDI.cargando = null; throw e; });
@@ -8731,8 +8819,7 @@ async function kagSesion(){
         KAG.cargando = (async () => {
             await detCargarScript(DET.libs + 'ort.wasm.min.js');
             ort.env.wasm.wasmPaths = DET.libs; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
-            const bufs = await Promise.all(KAG.partes.map(async u => { const r = await fetch(u); if(!r.ok) throw new Error('No se encontró el modelo del análisis completo (' + u + ').'); return new Uint8Array(await r.arrayBuffer()); }));
-            const tot = bufs.reduce((a, b) => a + b.length, 0), all = new Uint8Array(tot); let o = 0; bufs.forEach(b => { all.set(b, o); o += b.length; });
+            const all = await detBajarPartes(KAG.partes, 'No se encontró el modelo del análisis completo');
             KAG.sesion = await ort.InferenceSession.create(all, { executionProviders: ['wasm'] });
             return KAG.sesion;
         })().catch(e => { KAG.cargando = null; throw e; });
