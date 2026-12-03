@@ -589,6 +589,43 @@
         #hoyModal.hoy-est-D .hoy-fin-sn button.on, #hoyModal.hoy-est-D .hoy-d.on { background: #6ee7d8; border-color: #6ee7d8; color: #0f1923; }
         #hoyModal.hoy-est-D .hoy-d.gar { border-color: #6ee7d8; } #hoyModal.hoy-est-D .hoy-fin-dts { background: #0f1923; }
         @media (max-width: 600px) { .hoy-fin-arc { flex-direction: column; align-items: stretch; } .hoy-fin-arc > div { flex-wrap: wrap; row-gap: 4px; } .hoy-fin-arc i { flex-basis: 100%; height: 0; margin: 0; } .hoy-d { flex: 1 1 calc(12.5% - 3px); height: 38px; font-size: .85rem; } .hoy-fin-dlg { padding: 16px; } }
+        /* Navegación, pendientes, odontograma */
+        .hoy-nav { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
+        .hoy-flecha { width: 54px; height: 54px; flex: none; border-radius: 50%; border: 2px solid #c9d6e6; background: #fff; color: #124578; font-size: 2rem; line-height: 1; cursor: pointer; padding: 0 0 4px; }
+        .hoy-flecha:disabled { opacity: .3; cursor: default; }
+        .hoy-dots { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: none; justify-content: safe center; }
+        .hoy-dot { flex: none; border: 1px solid #dbe6f2; background: #fff; color: #5a6b85; border-radius: 99px; padding: 6px 12px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+        .hoy-dot.ya { opacity: .5; } .hoy-dot.no { text-decoration: line-through; } .hoy-dot.act { border-color: #46c3b6; color: #2f9e8f; }
+        .hoy-dot.on { background: #124578; border-color: #124578; color: #fff; opacity: 1; }
+        .hoy-nav-n { font-size: .75rem; color: #5a6b85; white-space: nowrap; }
+        @media (max-width: 700px) { .hoy-nav-n { display: none; } .hoy-flecha { width: 44px; height: 44px; } }
+        .hoy-past { opacity: .92; }
+        .hoy-pend-btn { display: block; width: 100%; margin-top: 14px; border: 2px solid #fac775; background: #fdf2dc; color: #633806; border-radius: 14px; padding: 11px 14px; font-size: 1rem; font-weight: 700; cursor: pointer; text-align: center; }
+        .hoy-pend-ok { margin-top: 14px; font-size: .85rem; font-weight: 700; color: #2f9e8f; }
+        .hoy-pend-lista { margin-top: 6px; border: 1px solid #f3e6c8; border-radius: 14px; background: #fffcf5; color: #1e2b3c; overflow: hidden; }
+        .hoy-pend-it { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-top: 1px solid #f3e6c8; cursor: pointer; font-size: 1rem; }
+        .hoy-pend-it:first-child { border-top: 0; } .hoy-pend-it em { margin-left: auto; font-style: normal; font-size: .72rem; font-weight: 700; color: #a32d2d; background: #fcebeb; border-radius: 99px; padding: 2px 8px; }
+        .hoy-ck { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid #c9d6e6; background: #fff; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; }
+        .hoy-pend-it.h .hoy-ck { background: #378add; border-color: #378add; } .hoy-pend-it.h span:not(.hoy-ck) { text-decoration: line-through; color: #8a97ab; }
+        .hoy-fotos-btn { display: block; width: 100%; margin-top: 2px; border: 1px solid #d3deea; background: #f3f8fc; color: #124578; border-radius: 14px; padding: 11px; font-size: .95rem; font-weight: 700; cursor: pointer; }
+        .hoy-fotos-btn:disabled { opacity: .5; cursor: default; font-weight: 500; }
+        .hoy-odo-tip { font-size: .75rem; color: #8a97ab; margin: -4px 0 4px; }
+        .hoy-odo { width: 100%; height: auto; display: block; } .hoy-odo-d { cursor: pointer; }
+        .hoy-odo-ley { display: flex; gap: 14px; font-size: .75rem; color: #5a6b85; margin-top: 4px; } .hoy-odo-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+        .hoy-odo-pop { margin-top: 10px; background: #f6f9fc; border: 1px solid #dbe6f2; border-radius: 16px; padding: 12px; color: #1e2b3c; }
+        .hoy-odo-pt { display: flex; align-items: baseline; gap: 8px; } .hoy-odo-pt b { font-size: 1.1rem; color: #124578; } .hoy-odo-pt span { font-size: .8rem; color: #5a6b85; flex: 1; }
+        .hoy-odo-pt button { border: 0; background: transparent; color: #5a6b85; text-decoration: underline; cursor: pointer; }
+        .hoy-odo-it { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: .92rem; }
+        .hoy-odo-it button, .hoy-odo-ops button { border: 1px solid #c9d6e6; background: #fff; color: #124578; border-radius: 99px; padding: 7px 13px; font-size: .85rem; font-weight: 600; cursor: pointer; }
+        .hoy-odo-it button.azul { background: #378add; border-color: #378add; color: #fff; }
+        .hoy-odo-sub { font-size: .72rem; font-weight: 700; color: #5a6b85; text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 6px; }
+        .hoy-odo-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+        .hoy-odo-ops button.r { border-color: #f09595; color: #a32d2d; } .hoy-odo-ops button.a { border-color: #85b7eb; color: #0c447c; background: #e6f1fb; }
+        #hoyModal.hoy-est-D .hoy-flecha, #hoyModal.hoy-est-D .hoy-dot { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-dot.on { background: #6ee7d8; border-color: #6ee7d8; color: #0f1923; } #hoyModal.hoy-est-D .hoy-nav-n { color: #8fa3b8; }
+        #hoyModal.hoy-est-D .hoy-fotos-btn { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-odo-pop { background: #0f1923; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-odo-pt b { color: #fff; }
+        #hoyModal.hoy-est-D .hoy-pend-lista { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-pend-it { border-color: #2a3a4d; }
         .hoy-gal-vacio { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; background: #f3f7fb; border: 1px dashed #dbe6f2; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .hoy-gal-g.rx .hoy-gal-vacio { aspect-ratio: 16 / 10; }
         .hoy-gal-vacio img, .hoy-logo-dif { width: 78%; height: auto; opacity: .2; filter: blur(1px) grayscale(.2); mix-blend-mode: multiply; }
@@ -3670,7 +3707,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v139';
+        const DA_VERSION = 'v140';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -9343,7 +9380,7 @@ function odoAbrir(nombre){
     document.getElementById('odoModal').style.display = 'flex';
     odoRender();
 }
-function odoCerrar(){
+function odoCerrar(){ setTimeout(() => { try{ hoyRender(true); }catch(e){} }, 50);
     if(_odoTimer){ clearTimeout(_odoTimer); _odoTimer = null; odoGuardar(true); }
     document.getElementById('odoModal').style.display = 'none';
     if(dirNombreActual === odoS.n){ try{ renderPlanTratamiento(odoS.n); }catch(e){} }
@@ -10587,76 +10624,149 @@ function hoyChips(c){
     }).join('')}<button class="hoy-chip" onclick="hoyOtro('${hoyEsc(String(c.id))}')">Otro…</button></div>`;
 }
 
-function hoyTarjeta(c, tipo, disc){
-    const nom = tipo === 'actual' || !disc ? c.paciente : hoyNombreCorto(c.paciente);
+// ===== Navegación entre pacientes, pendientes y odontograma =====
+let hoyVerId = null, hoyOdoSel = null, hoyOdoN = null;
+const hoyPendAbierto = new Set(), hoyHechosHoy = new Set();
+function hoyFotoHtml(n){ const fo = hoyFoto(n); return fo ? `<img class="hoy-foto" src="${hoyEsc(fo)}" alt="">` : `<div class="hoy-foto hoy-foto-ini"><img class="hoy-logo-dif" src="${PC_LOGO}" alt=""><span>${hoyEsc(wgIniciales(n).replace(/[.\s]/g, ''))}</span></div>`; }
+function hoyPlanTxt(t){ return (t.tipo || 'Tratamiento') + (t.diente ? ' · ' + t.diente : (t.odo && t.odo.d ? ' · ' + t.odo.d : '')); }
+function hoyPendientes(n){ const p = pacientes[n] || {}; return (Array.isArray(p.plan) ? p.plan : []).map((t, i) => ({ t, i })).filter(x => x.t && !x.t.hecho); }
+function hoyPendBloque(n){
+    const pend = hoyPendientes(n), p = pacientes[n] || {}, q = hoyEsc(n);
+    const hechos = (Array.isArray(p.plan) ? p.plan : []).map((t, i) => ({ t, i })).filter(x => x.t && x.t.hecho && hoyHechosHoy.has(n + '|' + x.i));
+    if(!pend.length && !hechos.length) return '';
+    const ab = hoyPendAbierto.has(n) || (!pend.length && hechos.length);
+    const lista = pend.concat(hechos).map(x => `<div class="hoy-pend-it ${x.t.hecho ? 'h' : ''}" onclick="hoyPlanToggle(this.dataset.n, ${x.i})" data-n="${q}"><span class="hoy-ck">${x.t.hecho ? '✓' : ''}</span><span>${hoyEsc(hoyPlanTxt(x.t))}</span>${x.t.prioridad === 'urgente' ? '<em>Urgente</em>' : ''}</div>`).join('');
+    return `${pend.length ? `<button class="hoy-pend-btn" onclick="hoyPendToggle(this.dataset.n)" data-n="${q}">${ab ? 'Ocultar' : 'Ver'} tratamientos pendientes (${pend.length})</button>` : `<div class="hoy-pend-ok">Sin tratamientos pendientes</div>`}
+        ${ab ? `<div class="hoy-pend-lista">${lista}</div>` : ''}`;
+}
+function hoyPendToggle(n){ if(hoyPendAbierto.has(n)) hoyPendAbierto.delete(n); else hoyPendAbierto.add(n); hoyRender(true); }
+function hoyPlanToggle(n, i){
+    const p = pacientes[n]; if(!p || !Array.isArray(p.plan) || !p.plan[i]) return;
+    const t = p.plan[i]; t.hecho = !t.hecho;
+    const k = n + '|' + i; if(t.hecho) hoyHechosHoy.add(k); else hoyHechosHoy.delete(k);
+    try{ odoPlanHecho(n, t); }catch(e){ console.error(e); }
+    try{ guardarPlan(n); }catch(e){ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); guardarAgendaEnNube(); }
+    hoyRender(true);
+}
+// Odontograma: rojo = por hacer, azul = realizado, gris = ausente
+function hoyDienteEstado(n, d){
+    const O = odoDe(n) || { d: {} }, st = (O.d || {})[d] || {}, p = pacientes[n] || {};
+    const sv = st.s ? Object.values(st.s) : [];
+    const planP = (p.plan || []).some(t => t && !t.hecho && ((t.odo && String(t.odo.d) === String(d)) || (!t.odo && t.diente && String(t.diente).split(/[^0-9]+/).includes(String(d)))));
+    if(st.aus) return 'aus';
+    if(planP || sv.includes('c') || st.endo === 'p' || st.cor === 'p' || st.ext || st.frac) return 'p';
+    if(sv.includes('r') || sv.includes('a') || st.endo === 'h' || st.cor === 'h' || st.sell || st.imp) return 'h';
+    return '';
+}
+function hoyOdoSvg(n){
+    const O = odoDe(n); if(!O) return '';
+    const filas = odoFilas(O.dent || 'perm'), W = 20, H = 26, RH = 44;
+    let y = 14, out = '';
+    filas.forEach((f, r) => {
+        const off = (16 - f.a.length) * W / 2;
+        f.a.forEach((d, k) => {
+            const e = hoyDienteEstado(n, d), x = 6 + off + k * W, sel = String(hoyOdoSel) === String(d) && hoyOdoN === n;
+            const col = e === 'p' ? '#E24B4A' : e === 'h' ? '#378ADD' : e === 'aus' ? '#B4B2A9' : '#B4BFCE';
+            const fill = e === 'p' ? '#FCEBEB' : e === 'h' ? '#E6F1FB' : '#FFFFFF';
+            out += `<g class="hoy-odo-d" onclick="hoyOdoTocar(${d})"><rect x="${x}" y="${y}" width="${W - 3}" height="${H}" rx="6" fill="${fill}" stroke="${sel ? '#124578' : col}" stroke-width="${sel ? 3 : (e ? 2 : 1)}" ${e === 'aus' ? 'stroke-dasharray="3 2"' : ''}/>${e === 'aus' ? `<line x1="${x + 3}" y1="${y + 4}" x2="${x + W - 6}" y2="${y + H - 4}" stroke="#B4B2A9" stroke-width="1.5"/>` : ''}<text x="${x + (W - 3) / 2}" y="${f.sup ? y - 4 : y + H + 11}" text-anchor="middle" font-size="9" fill="#5A6B85">${d}</text></g>`;
+        });
+        y += RH + (f.sup && filas[r + 1] && !filas[r + 1].sup ? 6 : 0);
+    });
+    return `<svg class="hoy-odo" viewBox="0 0 332 ${y + 4}" role="img" aria-label="Odontograma"><line x1="166" y1="4" x2="166" y2="${y}" stroke="#DCE7F1" stroke-width="1.5"/>${out}</svg>
+        <div class="hoy-odo-ley"><span><i style="background:#E24B4A"></i>Por hacer</span><span><i style="background:#378ADD"></i>Realizado</span><span><i style="background:#B4B2A9"></i>Ausente</span></div>`;
+}
+function hoyOdoTocar(d){ hoyOdoSel = String(hoyOdoSel) === String(d) ? null : d; hoyRender(true); }
+function hoyOdoPop(n){
+    if(!hoyOdoSel || hoyOdoN !== n) return '';
+    const d = hoyOdoSel, O = odoDe(n), st = (O.d || {})[d] || {}, sv = st.s ? Object.values(st.s) : [], p = pacientes[n] || {};
+    const items = (p.plan || []).map((t, i) => ({ t, i })).filter(x => x.t && ((x.t.odo && String(x.t.odo.d) === String(d)) || (!x.t.odo && x.t.diente && String(x.t.diente).split(/[^0-9]+/).includes(String(d)))));
+    const q = hoyEsc(n);
+    const rojo = [['car', 'Caries', sv.includes('c')], ['endoP', 'Endodoncia', st.endo === 'p'], ['corP', 'Corona', st.cor === 'p'], ['ext', 'Extracción', !!st.ext], ['frac', 'Fractura', !!st.frac]].filter(x => !x[2]);
+    const azul = [['res', 'Resina', sv.includes('r')], ['sell', 'Sellante', !!st.sell], ['endoH', 'Endodoncia', st.endo === 'h'], ['corH', 'Corona', st.cor === 'h'], ['aus', 'Ausente', !!st.aus]].filter(x => !x[2]);
+    let nom = ''; try{ nom = odoNombreDiente(d); }catch(e){}
+    return `<div class="hoy-odo-pop">
+        <div class="hoy-odo-pt"><b>Diente ${d}</b>${nom ? `<span>${hoyEsc(nom)}</span>` : ''}<button onclick="hoyOdoTocar(${d})">Cerrar</button></div>
+        ${items.length ? items.map(x => `<div class="hoy-odo-it"><span>${hoyEsc(hoyPlanTxt(x.t))} · <b>${x.t.hecho ? 'realizado' : 'por hacer'}</b></span><button class="${x.t.hecho ? '' : 'azul'}" onclick="hoyPlanToggle(this.dataset.n, ${x.i})" data-n="${q}">${x.t.hecho ? 'Deshacer' : 'Marcar realizado'}</button></div>`).join('') : ''}
+        ${rojo.length ? `<div class="hoy-odo-sub">Agregar por hacer</div><div class="hoy-odo-ops">${rojo.map(x => `<button class="r" onclick="hoyOdoAccion('${x[0]}')">${x[1]}</button>`).join('')}</div>` : ''}
+        ${azul.length ? `<div class="hoy-odo-sub">Ya realizado</div><div class="hoy-odo-ops">${azul.map(x => `<button class="a" onclick="hoyOdoAccion('${x[0]}')">${x[1]}</button>`).join('')}</div>` : ''}
+    </div>`;
+}
+function hoyOdoAccion(k){
+    const n = hoyOdoN, d = hoyOdoSel; if(!n || !d || !pacientes[n]) return;
+    odoS.n = n; odoDe(n);
+    try{ odoAplicar(String(d), k, (k === 'car' || k === 'res') ? 'O' : undefined); }catch(e){ console.error(e); }
+    hoyRender(true);
+}
+function hoyPanelDer(c){
+    const n = c.paciente, md = hoyMedios(n), [nombres] = hoyPartes(n), q = hoyEsc(n);
+    hoyOdoN = n;
+    const vacio = (k, txt) => Array.from({ length: k }, (_, j) => `<div class="hoy-gal-vacio">${j === 0 && txt ? `<span>${txt}</span>` : ''}<img src="${PC_LOGO}" alt=""></div>`).join('');
+    const rx = md.rx.slice(0, 4), huecos = Math.max(2, Math.ceil(rx.length / 2) * 2) - rx.length;
+    const rxHtml = rx.map((x, k) => x.pdf ? `<button class="hoy-gal-pdf" onclick="hoyVer(this.dataset.n,'rx',${k})" data-n="${q}">PDF<br><small>${hoyEsc(x.t)}</small></button>` : `<img src="${hoyEsc(x.th)}" alt="${hoyEsc(x.t)}" title="${hoyEsc(x.t)}" onclick="hoyVer(this.dataset.n,'rx',${k})" data-n="${q}">`).join('') + vacio(huecos, rx.length ? '' : 'Sin radiografías');
+    return `<div class="hoy-galeria">
+        <div class="hoy-gal-n">${hoyEsc(nombres)}</div>
+        <div class="hoy-gal-t"><b>Radiografías</b>${md.rx.length ? `<button onclick="hoyVer(this.dataset.n,'rx',0)" data-n="${q}">Ver ${md.rx.length > 1 ? 'las ' + md.rx.length : ''} ›</button>` : ''}</div>
+        <div class="hoy-gal-g rx">${rxHtml}</div>
+        <button class="hoy-fotos-btn" onclick="hoyVer(this.dataset.n,'fotos',0)" data-n="${q}" ${md.fotos.length ? '' : 'disabled'}>📷 Fotos clínicas${md.fotos.length ? ' (' + md.fotos.length + ')' : ' · sin fotos'}</button>
+        <div class="hoy-gal-t" style="margin-top:14px"><b>Odontograma</b><button onclick="odoAbrir(this.dataset.n)" data-n="${q}">Abrir completo ›</button></div>
+        <div class="hoy-odo-tip">Toque un diente para agregar un tratamiento o marcarlo como realizado</div>
+        ${hoyOdoSvg(n)}
+        ${hoyOdoPop(n)}
+    </div>`;
+}
+
+function hoyTarjeta(c, tipo){
+    const p = pacientes[c.paciente] || {};
     const hora = formatearHoraAmPm(c.horaInicio) + (c.horaFin ? ' – ' + formatearHoraAmPm(c.horaFin) : '');
     const prim = hoyEsPrimera(c) ? '<span class="hoy-badge">Primera vez</span>' : '';
-    const id = hoyEsc(String(c.id));
+    const id = hoyEsc(String(c.id)), q = hoyEsc(c.paciente);
+    const est = hoyEstilo(), [nombres, apellidos] = hoyPartes(c.paciente);
+    const nomHtml = est === 'A' || !apellidos ? `<div class="hoy-nom">${hoyEsc(c.paciente)}</div>` : `<div class="hoy-nom">${hoyEsc(nombres)}</div><div class="hoy-ape">${hoyEsc(apellidos)}</div>`;
+    let etq = '', cls = 'hoy-actual', acc = '';
+    const exp = `<button onclick="hoyExpediente(this.dataset.n)" data-n="${q}">Expediente</button>`;
+    const pc = hoyEsPrimera(c) ? `<button onclick="pcAbrir(this.dataset.n)" data-n="${q}">Primera cita</button>` : '';
     if(tipo === 'actual'){
-        const p = pacientes[c.paciente] || {};
-        const est = hoyEstilo(), [nombres, apellidos] = hoyPartes(c.paciente);
-        const nomHtml = est === 'A' || !apellidos ? `<div class="hoy-nom">${hoyEsc(nom)}</div>` : `<div class="hoy-nom">${hoyEsc(nombres)}</div><div class="hoy-ape">${hoyEsc(apellidos)}</div>`;
-        return `<div class="hoy-actual">
-            <div class="hoy-en"><span class="hoy-latido"></span>En consulta${est === 'D' ? `<span class="hoy-reloj">${hoyEsc(new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true }))}</span>` : ''}</div>
-            <div class="hoy-cab">
-                ${(() => { const fo = hoyFoto(c.paciente); return fo ? `<img class="hoy-foto" src="${hoyEsc(fo)}" alt="">` : `<div class="hoy-foto hoy-foto-ini"><img class="hoy-logo-dif" src="${PC_LOGO}" alt=""><span>${hoyEsc(wgIniciales(c.paciente).replace(/[.\s]/g, ''))}</span></div>`; })()}
-                <div class="hoy-cab-t">
-                    <div class="hoy-hora">${hoyEsc(hora)}</div>
-                    ${nomHtml}
-                    <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
-                </div>
-            </div>
-            ${hoyAvisoGarantia(c.paciente)}
-            ${hoyProgreso(p)}
-            ${hoyInfoClinica(c, true)}
-            ${(() => { const md = hoyMedios(c.paciente), q = hoyEsc(c.paciente); return `<div class="hoy-medios">
-                <button onclick="hoyVer(this.dataset.n,'rx',0)" data-n="${q}" ${md.rx.length ? '' : 'disabled'}>🩻 Radiografías${md.rx.length ? ' (' + md.rx.length + ')' : ' · sin estudios'}</button>
-                <button onclick="hoyVer(this.dataset.n,'fotos',0)" data-n="${q}" ${md.fotos.length ? '' : 'disabled'}>📷 Fotos clínicas${md.fotos.length ? ' (' + md.fotos.length + ')' : ' · sin fotos'}</button>
-            </div>`; })()}
-            ${hoyObsBloque(c, true)}
-            <div class="hoy-acc">
-                ${p.ortodoncia ? `<button onclick="abrirArcos('${id}')">Registrar arco</button>` : ''}
-                ${hoyEsPrimera(c) ? `<button onclick="pcAbrir(this.dataset.n)" data-n="${hoyEsc(c.paciente)}">Primera cita</button>` : ''}
-                <button onclick="hoyExpediente(this.dataset.n)" data-n="${hoyEsc(c.paciente)}">Expediente</button>
-                <button class="hoy-fin" onclick="hoyTerminar('${id}')">Terminar consulta</button>
-            </div>
-        </div>`;
-    }
-    if(tipo === 'proximo'){
+        etq = `<span class="hoy-latido"></span>En consulta${est === 'D' ? `<span class="hoy-reloj">${hoyEsc(new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true }))}</span>` : ''}`;
+        acc = `${p.ortodoncia ? `<button onclick="abrirArcos('${id}')">Registrar arco</button>` : ''}${pc}${exp}<button class="hoy-fin" onclick="hoyTerminar('${id}')">Terminar consulta</button>`;
+    } else if(tipo === 'proximo' || tipo === 'despues'){
         const faltan = hoyMin(c.horaInicio) - hoyAhoraMin();
-        return `<div class="hoy-actual hoy-prox">
-            <div class="hoy-en">${faltan > 0 ? 'Próximo paciente · en ' + (faltan >= 60 ? Math.floor(faltan / 60) + ' h ' + (faltan % 60 ? faltan % 60 + ' min' : '') : faltan + ' min') : 'Próximo paciente'}</div>
-            <div class="hoy-cab">
-                ${(() => { const fo = hoyFoto(c.paciente); return fo ? `<img class="hoy-foto" src="${hoyEsc(fo)}" alt="">` : `<div class="hoy-foto hoy-foto-ini"><img class="hoy-logo-dif" src="${PC_LOGO}" alt=""><span>${hoyEsc(wgIniciales(c.paciente).replace(/[.\s]/g, ''))}</span></div>`; })()}
-                <div class="hoy-cab-t">
-                    <div class="hoy-hora">${hoyEsc(hora)}</div>
-                    <div class="hoy-nom">${hoyEsc(c.paciente)}</div>
-                    <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
-                </div>
-            </div>
-            ${hoyAvisoGarantia(c.paciente)}
-            ${hoyProgreso(pacientes[c.paciente])}
-            ${hoyInfoClinica(c, true)}
-            ${hoyObsBloque(c, true)}
-            <div class="hoy-acc"><button class="hoy-fin" onclick="hoyAtender('${id}')">Atender ahora</button></div>
-        </div>`;
+        const enTxt = faltan > 0 ? ' · en ' + (faltan >= 60 ? Math.floor(faltan / 60) + ' h' + (faltan % 60 ? ' ' + faltan % 60 + ' min' : '') : faltan + ' min') : '';
+        etq = (tipo === 'proximo' ? 'Próximo paciente' : 'Más tarde') + enTxt;
+        cls += ' hoy-prox';
+        acc = `${pc}${exp}<button class="hoy-fin" onclick="hoyAtender('${id}')">Atender ahora</button>`;
+    } else {
+        const res = c.asistencia === 'no' ? 'Faltó' : (c.realizado ? 'Se hizo: ' + c.realizado : (c.asistencia === 'si' ? 'Atendido' : 'Sin registrar'));
+        etq = 'Ya pasó · ' + hoyEsc(res);
+        cls += ' hoy-past';
+        acc = `${exp}${c.asistencia !== 'si' ? `<button onclick="hoyMarcar('${id}','si')">Acudió</button>` : ''}${c.asistencia !== 'no' ? `<button onclick="hoyMarcar('${id}','no')">Faltó</button>` : ''}<button class="hoy-fin" onclick="hoyTerminar('${id}')">${c.realizado ? 'Cambiar tratamiento' : 'Registrar tratamiento'}</button>`;
     }
-    if(tipo === 'sigue'){
-        const abiertaS = hoyAbiertas.has(String(c.id));
-        return `<div class="hoy-card" onclick="hoyDesplegar('${id}', event)" style="cursor:pointer">
-            <div class="hoy-fila"><span class="hoy-h">${hoyEsc(formatearHoraAmPm(c.horaInicio))}</span><span class="hoy-n">${hoyEsc(nom)}</span>${prim}${c.estado === 'status-green' ? '<span class="hoy-ok">Confirmó</span>' : '<span class="hoy-pen">Sin confirmar</span>'}</div>
-            <div class="hoy-sub">${c.motivo ? hoyEsc(c.motivo) : ''}${c.realizado ? ' · <b style="color:#2f9e8f">Se hará: ' + hoyEsc(c.realizado) + '</b>' : ''}${abiertaS ? '' : ' <span style="color:#46c3b6">· tocar para ver más</span>'}</div>
-            ${hoyInfoClinica(c, false)}
-            ${abiertaS ? hoyObsBloque(c, true) + `<div class="hoy-acc hoy-acc-s"><button onclick="hoyAtender('${id}')">Atender ahora</button></div>` : ''}
-        </div>`;
-    }
-    // ya pasaron
-    const est = c.asistencia === 'no' ? '<span class="hoy-no">Faltó</span>' : (c.realizado ? `<span class="hoy-ok">${hoyEsc(c.realizado)}</span>` : (c.asistencia === 'si' ? '<span class="hoy-ok">Atendido</span>' : '<span class="hoy-gris">Sin registrar</span>'));
-    const abierta = hoyAbiertas.has(String(c.id));
-    return `<div class="hoy-card hoy-pasada" onclick="hoyDesplegar('${id}', event)">
-        <div class="hoy-fila"><span class="hoy-h">${hoyEsc(formatearHoraAmPm(c.horaInicio))}</span><span class="hoy-n">${hoyEsc(nom)}</span>${est}</div>
-        ${abierta ? hoyChips(c) + hoyObsBloque(c, false) + `<div class="hoy-acc hoy-acc-s">${c.asistencia !== 'si' ? `<button onclick="hoyMarcar('${id}','si')">Acudió</button>` : ''}${c.asistencia !== 'no' ? `<button onclick="hoyMarcar('${id}','no')">Faltó</button>` : ''}</div>` : ''}
+    const recol = Array.isArray(c.recol) && c.recol.length ? `<div class="hoy-mot" style="margin-top:6px">Recolocó bracket: ${hoyEsc(c.recol.join(', '))}${c.recolGarantia && c.recolGarantia.length ? ' (garantía: ' + hoyEsc(c.recolGarantia.join(', ')) + ')' : ''}</div>` : '';
+    return `<div class="${cls}">
+        <div class="hoy-en">${etq}</div>
+        <div class="hoy-cab">${hoyFotoHtml(c.paciente)}<div class="hoy-cab-t"><div class="hoy-hora">${hoyEsc(hora)}</div>${nomHtml}<div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div></div></div>
+        ${recol}
+        ${hoyAvisoGarantia(c.paciente)}
+        ${hoyProgreso(p)}
+        ${hoyInfoClinica(c, true)}
+        ${hoyPendBloque(c.paciente)}
+        ${hoyObsBloque(c, true)}
+        <div class="hoy-acc">${acc}</div>
     </div>`;
+}
+function hoyNav(dlt){
+    const { l, idx } = hoyVista(); if(!l.length) return;
+    let j = idx < 0 ? (dlt < 0 ? l.length - 1 : -1) : idx + dlt;
+    if(j < 0 || j >= l.length) return;
+    hoyVerId = String(l[j].id); hoyOdoSel = null; hoyRender(true);
+}
+function hoyIr(id){ hoyVerId = String(id); hoyOdoSel = null; hoyRender(true); }
+// Qué paciente se está viendo: el elegido con flechas o, si no, el que está en consulta o el próximo
+function hoyVista(){
+    const r = hoyClasificar(); let idx = -1;
+    if(hoyVerId) idx = r.l.findIndex(c => String(c.id) === String(hoyVerId));
+    if(idx < 0 && r.actual) idx = r.l.indexOf(r.actual);
+    if(idx < 0 && r.siguen.length) idx = r.l.indexOf(r.siguen[0]);
+    return Object.assign(r, { idx });
 }
 
 function hoyRender(forzar){
@@ -10667,40 +10777,57 @@ function hoyRender(forzar){
     m.className = 'modal-overlay hoy-est-' + hoyEstilo();
     const cuerpo = document.getElementById('hoyCuerpo');
     const scroll = cuerpo ? cuerpo.scrollTop : 0;
-    const { l, actual, siguen, pasadas } = hoyClasificar();
-    const disc = hoyDiscreto();
+    const { l, actual, siguen, pasadas, idx } = hoyVista();
     const atendidos = l.filter(c => c.asistencia === 'si').length;
     const d = new Date();
     const fechaTxt = d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
     const reloj = d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true });
-    let principal = '';
-    let resto = siguen;
-    if(actual) principal = hoyTarjeta(actual, 'actual', disc) + hoyGaleria(actual);
-    else if(siguen.length){ principal = hoyTarjeta(siguen[0], 'proximo', disc) + hoyGaleria(siguen[0]); resto = siguen.slice(1); }
-    else if(l.length) principal = `<div class="hoy-vacio"><b>¡Listo por hoy!</b><span>Se atendieron ${atendidos} de ${l.length} pacientes.</span></div>`;
+    const c = idx >= 0 ? l[idx] : null;
+    let principal = '', derecha = '';
+    if(c){
+        const tipo = c === actual ? 'actual' : (pasadas.includes(c) ? 'pasado' : (!actual && c === siguen[0] ? 'proximo' : 'despues'));
+        principal = hoyTarjeta(c, tipo);
+        derecha = hoyPanelDer(c);
+    } else if(l.length) principal = `<div class="hoy-vacio"><b>¡Listo por hoy!</b><span>Se atendieron ${atendidos} de ${l.length} pacientes. Use las flechas para revisar a cualquiera.</span></div>`;
     else principal = `<div class="hoy-vacio"><b>Hoy no hay pacientes agendados</b><span>Que tenga un excelente día.</span></div>`;
+    const dots = l.map((x, k) => `<button class="hoy-dot ${k === idx ? 'on' : ''} ${pasadas.includes(x) ? 'ya' : ''} ${x === actual ? 'act' : ''} ${x.asistencia === 'no' ? 'no' : ''}" onclick="hoyIr('${hoyEsc(String(x.id))}')">${hoyEsc(formatearHoraAmPm(x.horaInicio))}</button>`).join('');
     m.querySelector('.hoy-panel').innerHTML = `
         <div class="hoy-top">
             <img src="${PC_LOGO}" alt="DentiLike" class="hoy-logo">
             <div class="hoy-tit"><b>Pacientes de hoy</b><span>${hoyEsc(fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1))} · ${hoyEsc(reloj)}${'wakeLock' in navigator ? ' · ☀ pantalla siempre encendida' : ''}</span></div>
             <div class="hoy-top-acc">
                 <button onclick="hoyCambiarEstilo()" title="Cambiar el diseño de esta vista">🎨 ${HOY_ESTILOS[hoyEstilo()]}</button>
-                <button onclick="hoyAlternarDiscreto()" title="${disc ? 'Mostrar nombres completos' : 'Mostrar solo nombre e inicial'}">${disc ? '👁 Nombres' : '🙈 Discreto'}</button>
                 <button onclick="cerrarHoy()">Agenda completa</button>
             </div>
         </div>
         <div class="hoy-prog"><div style="width:${l.length ? Math.round(atendidos * 100 / l.length) : 0}%"></div></div>
-        <div class="hoy-prog-txt">${l.length ? `${atendidos} de ${l.length} atendidos` : ''}</div>
+        ${l.length ? `<div class="hoy-nav">
+            <button class="hoy-flecha" onclick="hoyNav(-1)" ${idx === 0 ? 'disabled' : ''} aria-label="Paciente anterior">‹</button>
+            <div class="hoy-dots">${dots}</div>
+            <span class="hoy-nav-n">${atendidos} de ${l.length} atendidos</span>
+            <button class="hoy-flecha" onclick="hoyNav(1)" ${idx < 0 || idx >= l.length - 1 ? 'disabled' : ''} aria-label="Paciente siguiente">›</button>
+        </div>` : ''}
         <div class="hoy-cuerpo" id="hoyCuerpo">
             <div class="hoy-col1">${principal}</div>
             ${hoyFinDialogo()}
-            <div class="hoy-col2">
-                ${resto.length ? `<div class="hoy-lbl">Siguen</div>${resto.map(c => hoyTarjeta(c, 'sigue', disc)).join('')}` : ''}
-                ${pasadas.length ? `<div class="hoy-lbl">Ya pasaron</div>${pasadas.map(c => hoyTarjeta(c, 'pasada', disc)).join('')}` : ''}
-            </div>
+            <div class="hoy-col2">${derecha}</div>
         </div>`;
-    const c2 = document.getElementById('hoyCuerpo'); if(c2) c2.scrollTop = scroll;
+    const c2 = document.getElementById('hoyCuerpo');
+    if(c2){
+        c2.scrollTop = scroll;
+        // Deslizar a los lados para cambiar de paciente
+        let x0 = null, y0 = 0;
+        c2.addEventListener('touchstart', e => { if(e.target.closest('textarea, .hoy-odo, .hoy-gal-g')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+        c2.addEventListener('touchend', e => { if(x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if(Math.abs(dx) > 80 && Math.abs(dy) < 60) hoyNav(dx < 0 ? 1 : -1); }, { passive: true });
+    }
+    const on = m.querySelector('.hoy-dot.on'); if(on && on.scrollIntoView) try{ on.scrollIntoView({ block: 'nearest', inline: 'center' }); }catch(e){}
 }
+document.addEventListener('keydown', e => {
+    const m = document.getElementById('hoyModal');
+    if(!m || m.style.display === 'none' || hoyVis || hoyFinId) return;
+    if(document.activeElement && document.activeElement.closest && document.activeElement.closest('textarea, input')) return;
+    if(e.key === 'ArrowLeft') hoyNav(-1); else if(e.key === 'ArrowRight') hoyNav(1);
+});
 
 // Mantener la pantalla encendida mientras "Pacientes de hoy" está abierta (Wake Lock; el sistema la libera si se cambia de app)
 let hoyWake = null;
@@ -10713,6 +10840,7 @@ async function hoyPantallaActiva(on){
 document.addEventListener('visibilitychange', () => { const m = document.getElementById('hoyModal'); if(!document.hidden && m && m.style.display !== 'none') hoyPantallaActiva(true); });
 function abrirHoy(){
     const m = document.getElementById('hoyModal'); if(!m) return;
+    hoyVerId = null; hoyOdoSel = null;
     hoyPantallaActiva(true);
     m.style.display = 'flex';
     hoyRender();
@@ -10830,12 +10958,13 @@ function hoyTerminarYa(id){
     marcarAsistencia(id, 'si');
     const sig = siguen.find(x => String(x.id) !== String(id));
     hoyActualMan = sig ? { fecha: c.fecha, id: sig.id } : null;
+    hoyVerId = null; hoyOdoSel = null;
     hoyRender(true);
     try{ if(selectedDate) openDay(selectedDate); loadCalendar(); }catch(e){}
     const p = pacientes[c.paciente];
     if(p && p.ortodoncia) abrirArcos(id);
 }
-function hoyAtender(id){ hoyActualMan = { fecha: fechaAISO(new Date()), id: id }; hoyRender(); }
+function hoyAtender(id){ hoyActualMan = { fecha: fechaAISO(new Date()), id: id }; hoyVerId = null; hoyOdoSel = null; hoyRender(true); }
 function hoyMarcar(id, v){ marcarAsistencia(id, v); hoyRender(); try{ if(selectedDate) openDay(selectedDate); loadCalendar(); }catch(e){} }
 function hoyDesplegar(id, ev){
     if(ev && ev.target && (ev.target.closest('button') || ev.target.closest('textarea') || ev.target.closest('.hoy-obs'))) return;
