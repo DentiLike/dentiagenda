@@ -572,6 +572,23 @@
         #hoyModal.hoy-est-D .hoy-fin-dlg { background: #14202d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-fin-n { color: #fff; }
         #hoyModal.hoy-est-D .hoy-fin-ops button, #hoyModal.hoy-est-D .hoy-fin-pie button { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
         #hoyModal.hoy-est-D .hoy-fin-ops button.ag { border-color: #6ee7d8; background: #12302f; }
+        .hoy-fin-dlg { max-height: calc(100vh - 32px); overflow-y: auto; max-width: 820px; }
+        .hoy-fin-ops button.on { background: #46c3b6; border-color: #46c3b6; color: #fff; } .hoy-fin-ops button.on i { background: #fff !important; }
+        .hoy-fin-sn { display: flex; gap: 10px; } .hoy-fin-sn button { min-width: 110px; border: 2px solid #d3deea; background: #fff; color: #1e2b3c; border-radius: 99px; padding: 10px 20px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+        .hoy-fin-sn button.on { background: #124578; border-color: #124578; color: #fff; }
+        .hoy-fin-dts { margin-top: 12px; background: #f6f9fc; border-radius: 16px; padding: 12px; }
+        .hoy-fin-arc { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .hoy-fin-arc > span { width: 62px; font-size: .75rem; font-weight: 700; color: #5a6b85; text-transform: uppercase; }
+        .hoy-fin-arc > div { flex: 1; display: flex; gap: 3px; flex-wrap: nowrap; min-width: 0; } .hoy-fin-arc i { width: 2px; background: #c9d6e6; margin: 0 4px; border-radius: 2px; }
+        .hoy-d { flex: 1 1 0; min-width: 0; height: 40px; border: 2px solid #d3deea; background: #fff; color: #1e2b3c; border-radius: 10px; font-size: .9rem; font-weight: 700; cursor: pointer; padding: 0; }
+        .hoy-d.gar { border-color: #46c3b6; } .hoy-d.on { background: #124578; border-color: #124578; color: #fff; } .hoy-d.on.gar { background: #2f9e8f; border-color: #2f9e8f; }
+        .hoy-fin-gar { font-size: .95rem; margin-top: 6px; } .hoy-fin-gok { color: #2f9e8f; font-weight: 700; } .hoy-fin-gnota { font-size: .78rem; color: #5a6b85; margin-top: 4px; }
+        .hoy-fin-ok { background: #124578 !important; border-color: #124578 !important; color: #fff !important; } .hoy-fin-ok:disabled { background: #c9d6e6 !important; border-color: #c9d6e6 !important; color: #5a6b85 !important; cursor: default; }
+        .hoy-garantia { margin-top: 12px; background: #fdf2dc; border: 2px solid #fac775; color: #633806; border-radius: 14px; padding: 8px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; font-size: .95rem; }
+        .hoy-garantia b { font-weight: 800; }
+        #hoyModal.hoy-est-D .hoy-fin-sn button, #hoyModal.hoy-est-D .hoy-d { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        #hoyModal.hoy-est-D .hoy-fin-sn button.on, #hoyModal.hoy-est-D .hoy-d.on { background: #6ee7d8; border-color: #6ee7d8; color: #0f1923; }
+        #hoyModal.hoy-est-D .hoy-d.gar { border-color: #6ee7d8; } #hoyModal.hoy-est-D .hoy-fin-dts { background: #0f1923; }
+        @media (max-width: 600px) { .hoy-fin-arc { flex-direction: column; align-items: stretch; } .hoy-fin-arc > div { flex-wrap: wrap; row-gap: 4px; } .hoy-fin-arc i { flex-basis: 100%; height: 0; margin: 0; } .hoy-d { flex: 1 1 calc(12.5% - 3px); height: 38px; font-size: .85rem; } .hoy-fin-dlg { padding: 16px; } }
         .hoy-gal-vacio { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; background: #f3f7fb; border: 1px dashed #dbe6f2; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .hoy-gal-g.rx .hoy-gal-vacio { aspect-ratio: 16 / 10; }
         .hoy-gal-vacio img, .hoy-logo-dif { width: 78%; height: auto; opacity: .2; filter: blur(1px) grayscale(.2); mix-blend-mode: multiply; }
@@ -3653,7 +3670,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v138';
+        const DA_VERSION = 'v139';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -3893,7 +3910,7 @@ function perIniciar(user){ perTarjeta(); }
                         <strong style="color:var(--primary);">${formatearFechaLegible(c.fecha)}</strong>
                         <span style="color:${estadoColor}; font-size:0.72rem; font-weight:bold;">${estadoTxt}</span>
                     </div>
-                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${formatearHoraAmPm(c.horaInicio)} · ${c.motivo}${arcoTxt && pasada ? ' · 🦷 '+arcoTxt : ''}${c.asistencia === 'si' ? ' · ✅ Acudió' : (c.asistencia === 'no' ? ' · 🚫 No acudió' : '')}${c.realizado ? ' · Se hizo: ' + c.realizado : ''}</div>${c.obs ? `<div style="font-size:0.76rem; color:var(--text-main); margin-top:4px; white-space:pre-wrap;">📝 ${String(c.obs).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch])}</div>` : ''}
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${formatearHoraAmPm(c.horaInicio)} · ${c.motivo}${arcoTxt && pasada ? ' · 🦷 '+arcoTxt : ''}${c.asistencia === 'si' ? ' · ✅ Acudió' : (c.asistencia === 'no' ? ' · 🚫 No acudió' : '')}${c.realizado ? ' · Se hizo: ' + c.realizado : ''}${Array.isArray(c.recol) && c.recol.length ? ' · Recolocó bracket: ' + c.recol.join(', ') + (c.recolGarantia && c.recolGarantia.length ? ' (garantía: ' + c.recolGarantia.join(', ') + ')' : '') : ''}</div>${c.obs ? `<div style="font-size:0.76rem; color:var(--text-main); margin-top:4px; white-space:pre-wrap;">📝 ${String(c.obs).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch])}</div>` : ''}
                 </div>`;
             }).join('');
         }
@@ -10589,6 +10606,7 @@ function hoyTarjeta(c, tipo, disc){
                     <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
                 </div>
             </div>
+            ${hoyAvisoGarantia(c.paciente)}
             ${hoyProgreso(p)}
             ${hoyInfoClinica(c, true)}
             ${(() => { const md = hoyMedios(c.paciente), q = hoyEsc(c.paciente); return `<div class="hoy-medios">
@@ -10616,6 +10634,7 @@ function hoyTarjeta(c, tipo, disc){
                     <div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div>
                 </div>
             </div>
+            ${hoyAvisoGarantia(c.paciente)}
             ${hoyProgreso(pacientes[c.paciente])}
             ${hoyInfoClinica(c, true)}
             ${hoyObsBloque(c, true)}
@@ -10718,26 +10737,89 @@ function hoyOtro(id){
     hoyElegir(id, t.trim());
 }
 let hoyFinId = null;
-function hoyTerminar(id){ if(!hoyCita(id)) return; hoyObsGuardar(id, true); hoyFinId = String(id); hoyRender(true); }
+function hoyTerminar(id){ if(!hoyCita(id)) return; hoyObsGuardar(id, true); hoyFinId = String(id); hoyFinSel = null; hoyRender(true); }
 function hoyFinCancelar(){ hoyFinId = null; hoyRender(true); }
+// ===== Garantía de 48 h en brackets: recolocaciones y colocación recientes =====
+const HOY_GAR_MS = 48 * 3600 * 1000;
+function hoyMsCita(c){ try{ return new Date((c.fecha || '') + 'T' + (c.horaFin || c.horaInicio || '12:00') + ':00').getTime(); }catch(e){ return 0; } }
+// Lista de eventos en las últimas 48 h: { tipo: 'coloc' | 'recol', dientes: [...], t }
+function hoyGarantias(n, exceptoId){
+    const ahora = Date.now(), out = [];
+    citas.forEach(c => {
+        if(!c || c.paciente !== n || c.estado === 'status-red' || c.asistencia === 'no' || String(c.id) === String(exceptoId)) return;
+        if(Array.isArray(c.recol) && c.recol.length){ const t = c.recolT || hoyMsCita(c); if(t && ahora - t < HOY_GAR_MS && t <= ahora) out.push({ tipo: 'recol', dientes: c.recol, t }); }
+        const colo = typeof esMotivoColocacion === 'function' && (esMotivoColocacion(c.realizado) || (!c.realizado && esMotivoColocacion(c.motivo)));
+        if(colo && c.asistencia === 'si'){ const t = c.realizadoFecha || hoyMsCita(c); if(t && ahora - t < HOY_GAR_MS && t <= ahora) out.push({ tipo: 'coloc', dientes: [], t }); }
+    });
+    return out.sort((a, b) => b.t - a.t);
+}
+function hoyHaceTxt(t){ const h = Math.floor((Date.now() - t) / 3600000); return h < 1 ? 'hace menos de 1 h' : 'hace ' + h + ' h'; }
+function hoyQuedaTxt(t){ const h = Math.ceil((t + HOY_GAR_MS - Date.now()) / 3600000); return 'quedan ' + Math.max(1, h) + ' h'; }
+function hoyDienteEnGarantia(g, d){ return g.some(x => x.tipo === 'coloc' || x.dientes.map(String).includes(String(d))); }
+function hoyAvisoGarantia(n){
+    const g = hoyGarantias(n); if(!g.length) return '';
+    const txt = g.map(x => x.tipo === 'coloc' ? `Brackets colocados ${hoyHaceTxt(x.t)} (${hoyQuedaTxt(x.t)})` : `Bracket${x.dientes.length > 1 ? 's' : ''} ${x.dientes.join(', ')} recolocado${x.dientes.length > 1 ? 's' : ''} ${hoyHaceTxt(x.t)} (${hoyQuedaTxt(x.t)})`).join(' · ');
+    return `<div class="hoy-garantia"><b>Garantía 48 h</b><span>${hoyEsc(txt)}</span></div>`;
+}
+
+// ===== Ventana de terminar consulta =====
+let hoyFinSel = null;   // { t: tratamiento, recol: null|false|true, dientes: [] }
 function hoyFinDialogo(){
     const c = hoyFinId ? hoyCita(hoyFinId) : null; if(!c) return '';
-    const id = hoyEsc(String(c.id)), ops = hoyOpciones(), ag = normTxt(c.motivo || '').trim();
+    const p = pacientes[c.paciente] || {}, orto = !!p.ortodoncia;
+    if(!hoyFinSel) hoyFinSel = { t: '', recol: null, dientes: [] };
+    const S = hoyFinSel, id = hoyEsc(String(c.id)), ops = hoyOpciones(), ag = normTxt(c.motivo || '').trim();
     const ks = ops.map(o => normTxt(o).trim());
     const agK = ag ? (ks.find(k => k === ag) || ks.filter(k => k && (ag.includes(k) || k.includes(ag))).sort((a, b) => b.length - a.length)[0] || '') : '';
+    const chips = ops.map(o => { const col = (typeof colorDeCita === 'function' && colorDeCita(o)) || '#46c3b6', k = normTxt(o).trim();
+        const cls = orto ? (S.t && normTxt(S.t).trim() === k ? 'on' : (!S.t && k === agK ? 'ag' : '')) : (k === agK ? 'ag' : '');
+        return `<button class="${cls}" onclick="${orto ? 'hoyFinTrat' : 'hoyFinalizar'}('${id}', this.dataset.t)" data-t="${hoyEsc(o)}"><i style="background:${col}"></i>${hoyEsc(o)}</button>`; }).join('');
+    let brackets = '';
+    if(orto){
+        const g = hoyGarantias(c.paciente, c.id);
+        const fila = ds => ds.map(d => { const on = S.dientes.includes(String(d)), gar = hoyDienteEnGarantia(g, d);
+            return `<button class="hoy-d ${on ? 'on' : ''} ${gar ? 'gar' : ''}" onclick="hoyFinDiente('${d}')">${d}</button>`; }).join('');
+        const enGar = S.dientes.filter(d => hoyDienteEnGarantia(g, d));
+        brackets = `<div class="hoy-fin-p" style="margin-top:16px">¿Se recolocó algún bracket?</div>
+            <div class="hoy-fin-sn"><button class="${S.recol === false ? 'on' : ''}" onclick="hoyFinRecol(false)">No</button><button class="${S.recol === true ? 'on' : ''}" onclick="hoyFinRecol(true)">Sí</button></div>
+            ${S.recol === true ? `<div class="hoy-fin-dts"><div class="hoy-fin-arc"><span>Superior</span><div>${fila([18,17,16,15,14,13,12,11])}<i></i>${fila([21,22,23,24,25,26,27,28])}</div></div>
+                <div class="hoy-fin-arc"><span>Inferior</span><div>${fila([48,47,46,45,44,43,42,41])}<i></i>${fila([31,32,33,34,35,36,37,38])}</div></div>
+                <div class="hoy-fin-gar">${S.dientes.length ? 'Recolocados: <b>' + S.dientes.join(', ') + '</b>' : 'Toque los dientes donde se recolocó bracket'}${enGar.length ? ` · <span class="hoy-fin-gok">En garantía de 48 h: ${enGar.join(', ')}</span>` : ''}</div>
+                ${g.length ? `<div class="hoy-fin-gnota">Con borde verde: dientes dentro de las 48 h de garantía.</div>` : ''}</div>` : ''}`;
+    }
+    const falta = orto && (S.recol === null || (S.recol === true && !S.dientes.length));
     return `<div class="hoy-fin-fondo" onclick="if(event.target === this) hoyFinCancelar()"><div class="hoy-fin-dlg">
         <div class="hoy-fin-t">Terminar consulta</div>
         <div class="hoy-fin-n">${hoyEsc(c.paciente)}</div>
         <div class="hoy-fin-p">¿Qué se le realizó hoy?</div>
-        <div class="hoy-fin-ops">${ops.map(o => { const col = (typeof colorDeCita === 'function' && colorDeCita(o)) || '#46c3b6';
-            return `<button class="${normTxt(o).trim() === agK ? 'ag' : ''}" onclick="hoyFinalizar('${id}', this.dataset.t)" data-t="${hoyEsc(o)}"><i style="background:${col}"></i>${hoyEsc(o)}</button>`; }).join('')}
-            <button onclick="hoyFinOtro('${id}')">Otro…</button></div>
-        <div class="hoy-fin-pie"><button onclick="hoyFinCancelar()">Cancelar</button><button onclick="hoyFinalizar('${id}', '')">Terminar sin elegir</button></div>
+        <div class="hoy-fin-ops">${chips}<button onclick="hoyFinOtro('${id}')">Otro…</button></div>
+        ${brackets}
+        <div class="hoy-fin-pie"><button onclick="hoyFinCancelar()">Cancelar</button>
+            ${orto ? `<button class="hoy-fin-ok" ${falta ? 'disabled' : ''} onclick="hoyFinConfirmar('${id}')">${falta ? (S.recol === null ? 'Responda lo del bracket' : 'Elija los dientes') : 'Terminar consulta'}</button>`
+                   : `<button onclick="hoyFinalizar('${id}', '')">Terminar sin elegir</button>`}</div>
     </div></div>`;
 }
-function hoyFinOtro(id){ const t = prompt('¿Qué tratamiento se realizó?', ''); if(t == null || !t.trim()) return; hoyFinalizar(id, t.trim()); }
+function hoyFinTrat(id, t){ if(!hoyFinSel) return; hoyFinSel.t = hoyFinSel.t && normTxt(hoyFinSel.t) === normTxt(t) ? '' : t; hoyRender(true); }
+function hoyFinRecol(v){ if(!hoyFinSel) return; hoyFinSel.recol = v; if(!v) hoyFinSel.dientes = []; hoyRender(true); }
+function hoyFinDiente(d){ if(!hoyFinSel) return; const L = hoyFinSel.dientes, k = L.indexOf(String(d)); if(k >= 0) L.splice(k, 1); else L.push(String(d)); L.sort((a, b) => a.localeCompare(b)); hoyRender(true); }
+function hoyFinCancelar(){ hoyFinId = null; hoyFinSel = null; hoyRender(true); }
+function hoyFinOtro(id){
+    const t = prompt('¿Qué tratamiento se realizó?', ''); if(t == null || !t.trim()) return;
+    const p = pacientes[(hoyCita(id) || {}).paciente] || {};
+    if(p.ortodoncia){ hoyFinSel.t = t.trim(); hoyRender(true); } else hoyFinalizar(id, t.trim());
+}
+function hoyFinConfirmar(id){
+    const S = hoyFinSel || {}, c = hoyCita(id); if(!c) return;
+    if(S.recol === true && S.dientes.length){
+        const g = hoyGarantias(c.paciente, c.id);
+        c.recol = S.dientes.slice(); c.recolT = Date.now();
+        const gar = c.recol.filter(d => hoyDienteEnGarantia(g, d));
+        if(gar.length) c.recolGarantia = gar; else delete c.recolGarantia;
+    } else { delete c.recol; delete c.recolT; delete c.recolGarantia; }
+    hoyFinalizar(id, S.t || '');
+}
 function hoyFinalizar(id, t){
-    hoyFinId = null;
+    hoyFinId = null; hoyFinSel = null;
     const c0 = hoyCita(id); if(c0 && t){ c0.realizado = String(t).trim(); c0.realizadoFecha = Date.now(); }
     hoyTerminarYa(id);
 }
