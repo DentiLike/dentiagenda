@@ -414,7 +414,7 @@
         .hoy-prog div { height: 100%; background: linear-gradient(90deg, #46c3b6, #2f9e8f); border-radius: 99px; transition: width .6s; }
         .hoy-prog-txt { font-size: .75rem; color: #5a6b85; margin: 4px 0 10px; text-align: right; }
         .hoy-cuerpo { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr; gap: 18px; padding-bottom: 24px; align-content: start; }
-        @media (min-width: 900px) { .hoy-cuerpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .hoy-col1 { align-self: start; } }
+        @media (min-width: 900px) { .hoy-cuerpo { grid-template-columns: minmax(340px, .62fr) minmax(0, 1fr); } .hoy-col1 { align-self: start; } .hoy-col2 .hoy-galeria { margin-top: 0; } }
         .hoy-actual { background: linear-gradient(145deg, #124578 0%, #1d5f9e 100%); color: #fff; border-radius: 26px; padding: 22px 24px; box-shadow: 0 14px 30px rgba(18, 69, 120, .22); }
         .hoy-actual.hoy-prox { background: linear-gradient(145deg, #2a7f99 0%, #46c3b6 100%); box-shadow: 0 14px 30px rgba(42, 127, 153, .2); }
         .hoy-en { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #cfe3f7; }
@@ -611,7 +611,9 @@
         .hoy-fotos-btn:disabled { opacity: .5; cursor: default; font-weight: 500; }
         .hoy-odo-tip { font-size: .75rem; color: #8a97ab; margin: -4px 0 4px; }
         .hoy-odo { width: 100%; height: auto; display: block; } .hoy-odo-d { cursor: pointer; }
-        .hoy-odo-ley { display: flex; gap: 14px; font-size: .75rem; color: #5a6b85; margin-top: 4px; } .hoy-odo-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+        .hoy-odo-ley { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; font-weight: 600; color: #3d4f66; margin-top: 6px; } .hoy-odo-ley i { display: inline-block; width: 15px; height: 15px; border-radius: 4px; border: 2px solid; box-sizing: border-box; margin-right: 5px; vertical-align: -2px; }
+        .hoy-odo-let { font-size: .8rem; color: #5a6b85; margin-top: 4px; line-height: 1.5; } .hoy-odo-let b { color: #124578; font-weight: 800; }
+        #hoyModal.hoy-est-D .hoy-odo-ley { color: #c9d6e6; } #hoyModal.hoy-est-D .hoy-odo-let { color: #9fb0c4; } #hoyModal.hoy-est-D .hoy-odo-let b { color: #e3eaf2; }
         .hoy-odo-pop { margin-top: 10px; background: #f6f9fc; border: 1px solid #dbe6f2; border-radius: 16px; padding: 12px; color: #1e2b3c; }
         .hoy-odo-pt { display: flex; align-items: baseline; gap: 8px; } .hoy-odo-pt b { font-size: 1.1rem; color: #124578; } .hoy-odo-pt span { font-size: .8rem; color: #5a6b85; flex: 1; }
         .hoy-odo-pt button { border: 0; background: transparent; color: #5a6b85; text-decoration: underline; cursor: pointer; }
@@ -648,6 +650,14 @@
         .hoy-gal-g.rx > img, .hoy-gal-g.rx .hoy-gal-pdf, .hoy-gal-g.rx .hoy-gal-vacio { border-radius: 14px; }
         .hoy-gal-g img, .hoy-gal-pdf { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; cursor: pointer; background: #eef4fa; border: 0; }
         .hoy-gal-g.rx img { aspect-ratio: 16 / 10; background: #0f1923; object-fit: contain; }
+        .hoy-gal-g.hoy-rx-fila { margin-bottom: 4px; }
+        .hoy-fotos-tile { position: relative; overflow: hidden; align-self: stretch; min-height: 90px; border: 1px solid #d3deea; background: #f3f8fc; border-radius: 14px; padding: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; font: inherit; }
+        .hoy-gal-g.rx .hoy-fotos-tile img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; background: none; border-radius: 0; }
+        .hoy-gal-g.rx .hoy-fotos-tile img.hoy-logo-dif { inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72%; height: auto; object-fit: contain; }
+        .hoy-fotos-tile span { position: relative; width: 100%; padding: 8px 6px; background: rgba(18, 69, 120, .85); color: #fff; font-size: .85rem; font-weight: 700; text-align: center; line-height: 1.25; }
+        .hoy-fotos-tile.vacio { align-items: center; cursor: default; } .hoy-fotos-tile.vacio span { background: none; color: #8a97ab; } .hoy-fotos-tile small { font-weight: 500; }
+        #hoyModal.hoy-est-D .hoy-fotos-tile { background: #16222f; border-color: #2a3a4d; }
+        @media (max-width: 600px) { .hoy-gal-g.hoy-rx-fila { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
         .hoy-gal-pdf { color: #124578; font-weight: 700; font-size: .8rem; } .hoy-gal-pdf small { font-weight: 500; font-size: .65rem; }
 
         #hoyModal.hoy-est-D .hoy-galeria { background: #14202d; } #hoyModal.hoy-est-D .hoy-gal-t { color: #e3eaf2; }
@@ -3716,7 +3726,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v143';
+        const DA_VERSION = 'v144';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -10869,22 +10879,56 @@ function hoyDienteEstado(n, d){
     if(sv.includes('r') || sv.includes('a') || st.endo === 'h' || st.cor === 'h' || st.sell || st.imp) return 'h';
     return '';
 }
+// Letras de cada diente: r 1 = por hacer (rojo), 0 = realizado (azul), 2 = condición (gris)
+function hoyDienteMarcas(n, d){
+    const O = odoDe(n) || { d: {} }, st = (O.d || {})[d] || {}, p = pacientes[n] || {}, out = [];
+    if(st.aus) return out;
+    const pon = (t, r) => { if(!out.some(x => x.t === t && x.r === r)) out.push({ t, r }); };
+    const sv = st.s ? Object.values(st.s) : [];
+    if(sv.includes('r')) pon('R', 0);
+    if(sv.includes('a')) pon('A', 0);
+    if(st.sell) pon('S', 0);
+    if(st.endo === 'h') pon('E', 0);
+    if(st.cor === 'h') pon('Co', 0);
+    if(st.imp) pon('I', 0);
+    if(sv.includes('c')) pon('C', 1);
+    if(st.endo === 'p') pon('E', 1);
+    if(st.cor === 'p') pon('Co', 1);
+    if(st.ext) pon('X', 1);
+    if(st.frac) pon('F', 1);
+    // Pendientes del plan escritos a mano (sin marca en el odontograma)
+    (Array.isArray(p.plan) ? p.plan : []).forEach(t => {
+        if(!t || t.hecho || t.odo || !t.diente || !String(t.diente).split(/[^0-9]+/).includes(String(d))) return;
+        const ti = String(t.tipo || '');
+        pon(/extrac/i.test(ti) ? 'X' : /endo/i.test(ti) ? 'E' : /corona/i.test(ti) ? 'Co' : /fract/i.test(ti) ? 'F' : /sellan/i.test(ti) ? 'S' : /resin|caries|obtura/i.test(ti) ? 'C' : '•', 1);
+    });
+    if(st.ret) pon('Rt', 2);
+    return out;
+}
 function hoyOdoSvg(n){
     const O = odoDe(n); if(!O) return '';
-    const filas = odoFilas(O.dent || 'perm'), W = 20, H = 26, RH = 44;
-    let y = 14, out = '';
+    const filas = odoFilas(O.dent || 'perm'), W = 21, H = 30, RW = W - 3;
+    let y = 12, out = '';
     filas.forEach((f, r) => {
         const off = (16 - f.a.length) * W / 2;
         f.a.forEach((d, k) => {
-            const e = hoyDienteEstado(n, d), x = 6 + off + k * W, sel = String(hoyOdoSel) === String(d) && hoyOdoN === n;
-            const col = e === 'p' ? '#E24B4A' : e === 'h' ? '#378ADD' : e === 'aus' ? '#B4B2A9' : '#B4BFCE';
-            const fill = e === 'p' ? '#FCEBEB' : e === 'h' ? '#E6F1FB' : '#FFFFFF';
-            out += `<g class="hoy-odo-d" onclick="hoyOdoTocar(${d})"><rect x="${x}" y="${y}" width="${W - 3}" height="${H}" rx="6" fill="${fill}" stroke="${sel ? '#124578' : col}" stroke-width="${sel ? 3 : (e ? 2 : 1)}" ${e === 'aus' ? 'stroke-dasharray="3 2"' : ''}/>${e === 'aus' ? `<line x1="${x + 3}" y1="${y + 4}" x2="${x + W - 6}" y2="${y + H - 4}" stroke="#B4B2A9" stroke-width="1.5"/>` : ''}<text x="${x + (W - 3) / 2}" y="${f.sup ? y - 4 : y + H + 11}" text-anchor="middle" font-size="9" fill="#5A6B85">${d}</text></g>`;
+            const x = 6 + off + k * W, sel = String(hoyOdoSel) === String(d) && hoyOdoN === n;
+            const st = (O.d || {})[d] || {}, aus = !!st.aus, mk = hoyDienteMarcas(n, d);
+            const rojo = mk.some(m => m.r === 1), azul = mk.some(m => m.r === 0);
+            const col = aus ? '#888780' : rojo ? '#A32D2D' : azul ? '#185FA5' : '#B4BFCE';
+            const fill = aus ? '#F1EFE8' : rojo ? '#F7C1C1' : azul ? '#B5D4F4' : '#FFFFFF';
+            const ver = mk.length > 3 ? mk.slice(0, 2).concat([{ t: '+', r: mk[2].r }]) : mk;
+            const fs = ver.length === 1 ? 13 : ver.length === 2 ? 10.5 : 8.5, paso = ver.length === 2 ? 11 : 9;
+            const letras = ver.map((m, i) => `<text x="${x + RW / 2}" y="${(y + H / 2 + fs * .36 + (i - (ver.length - 1) / 2) * paso).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${m.r === 1 ? '#791F1F' : m.r === 2 ? '#5F5E5A' : '#0C447C'}">${m.t}</text>`).join('');
+            out += `<g class="hoy-odo-d" onclick="hoyOdoTocar(${d})"><rect x="${x}" y="${y}" width="${RW}" height="${H}" rx="5" fill="${fill}" stroke="${sel ? '#124578' : col}" stroke-width="${sel ? 3.5 : (aus || mk.length ? 2.2 : 1)}" ${aus ? 'stroke-dasharray="3 2"' : ''}/>${aus ? `<line x1="${x + 3}" y1="${y + 4}" x2="${x + RW - 3}" y2="${y + H - 4}" stroke="#888780" stroke-width="1.6"/>` : letras}<text x="${x + RW / 2}" y="${f.sup ? y - 3.5 : y + H + 9.5}" text-anchor="middle" font-size="8.5" fill="#6B7A90">${d}</text></g>`;
         });
-        y += RH + (f.sup && filas[r + 1] && !filas[r + 1].sup ? 6 : 0);
+        const sig = filas[r + 1];
+        if(sig) y += H + ((f.sup && sig.sup) || (!f.sup && !sig.sup) ? 14 : 7);
     });
-    return `<svg class="hoy-odo" viewBox="0 0 332 ${y + 4}" role="img" aria-label="Odontograma"><line x1="166" y1="4" x2="166" y2="${y}" stroke="#DCE7F1" stroke-width="1.5"/>${out}</svg>
-        <div class="hoy-odo-ley"><span><i style="background:#E24B4A"></i>Por hacer</span><span><i style="background:#378ADD"></i>Realizado</span><span><i style="background:#B4B2A9"></i>Ausente</span></div>`;
+    const alto = y + H + (filas[filas.length - 1].sup ? 4 : 13), mid = 6 + 8 * W - 1.5;
+    return `<svg class="hoy-odo" viewBox="0 0 ${16 * W + 9} ${alto}" role="img" aria-label="Odontograma"><line x1="${mid}" y1="2" x2="${mid}" y2="${alto - 2}" stroke="#DCE7F1" stroke-width="1.5"/>${out}</svg>
+        <div class="hoy-odo-ley"><span><i style="background:#F7C1C1;border-color:#A32D2D"></i>Por hacer</span><span><i style="background:#B5D4F4;border-color:#185FA5"></i>Realizado</span><span><i style="background:#F1EFE8;border-color:#888780;border-style:dashed"></i>Ausente</span></div>
+        <div class="hoy-odo-let"><b>C</b> caries · <b>R</b> resina · <b>A</b> amalgama · <b>S</b> sellante · <b>E</b> endodoncia · <b>Co</b> corona · <b>X</b> extracción · <b>F</b> fractura · <b>I</b> implante · <b>Rt</b> retenido</div>`;
 }
 function hoyOdoTocar(d){ hoyOdoSel = String(hoyOdoSel) === String(d) ? null : d; hoyRender(true); }
 function hoyOdoPop(n){
@@ -10912,17 +10956,18 @@ function hoyPanelDer(c){
     const n = c.paciente, md = hoyMedios(n), [nombres] = hoyPartes(n), q = hoyEsc(n);
     hoyOdoN = n;
     const vacio = (k, txt) => Array.from({ length: k }, (_, j) => `<div class="hoy-gal-vacio">${j === 0 && txt ? `<span>${txt}</span>` : ''}<img src="${PC_LOGO}" alt=""></div>`).join('');
-    const rx = md.rx.slice(0, 4), huecos = Math.max(2, Math.ceil(rx.length / 2) * 2) - rx.length;
-    const rxHtml = rx.map((x, k) => x.pdf ? `<button class="hoy-gal-pdf" onclick="hoyVer(this.dataset.n,'rx',${k})" data-n="${q}">PDF<br><small>${hoyEsc(x.t)}</small></button>` : `<img src="${hoyEsc(x.th)}" alt="${hoyEsc(x.t)}" title="${hoyEsc(x.t)}" onclick="hoyVer(this.dataset.n,'rx',${k})" data-n="${q}">`).join('') + vacio(huecos, rx.length ? '' : 'Sin radiografías');
+    const rx = md.rx.slice(0, 4), celdas = Math.max(2, rx.length);
+    const rxHtml = rx.map((x, k) => x.pdf ? `<button class="hoy-gal-pdf" onclick="hoyVer(this.dataset.n,'rx',${k})" data-n="${q}">PDF<br><small>${hoyEsc(x.t)}</small></button>` : `<img src="${hoyEsc(x.th)}" alt="${hoyEsc(x.t)}" title="${hoyEsc(x.t)}" onclick="hoyVer(this.dataset.n,'rx',${k})" data-n="${q}">`).join('') + vacio(celdas - rx.length, rx.length ? '' : 'Sin radiografías');
+    const f0 = md.fotos[0];
+    const fotos = `<button class="hoy-fotos-tile ${f0 ? '' : 'vacio'}" onclick="hoyVer(this.dataset.n,'fotos',0)" data-n="${q}" ${f0 ? '' : 'disabled'}>${f0 ? `<img src="${hoyEsc(f0.th)}" alt="">` : `<img class="hoy-logo-dif" src="${PC_LOGO}" alt="">`}<span>📷 Fotos clínicas${md.fotos.length ? ' (' + md.fotos.length + ')' : '<br><small>sin fotos</small>'}</span></button>`;
     return `<div class="hoy-galeria">
         <div class="hoy-gal-n">${hoyEsc(nombres)}</div>
-        <div class="hoy-gal-t"><b>Radiografías</b>${md.rx.length ? `<button onclick="hoyVer(this.dataset.n,'rx',0)" data-n="${q}">Ver ${md.rx.length > 1 ? 'las ' + md.rx.length : ''} ›</button>` : ''}</div>
-        <div class="hoy-gal-g rx">${rxHtml}</div>
-        <button class="hoy-fotos-btn" onclick="hoyVer(this.dataset.n,'fotos',0)" data-n="${q}" ${md.fotos.length ? '' : 'disabled'}>📷 Fotos clínicas${md.fotos.length ? ' (' + md.fotos.length + ')' : ' · sin fotos'}</button>
-        <div class="hoy-gal-t" style="margin-top:14px"><b>Odontograma</b><button onclick="odoAbrir(this.dataset.n)" data-n="${q}">Abrir completo ›</button></div>
+        <div class="hoy-gal-t"><b>Odontograma</b><button onclick="odoAbrir(this.dataset.n)" data-n="${q}">Abrir completo ›</button></div>
         <div class="hoy-odo-tip">Toque un diente para agregar un tratamiento o marcarlo como realizado</div>
         ${hoyOdoSvg(n)}
         ${hoyOdoPop(n)}
+        <div class="hoy-gal-t" style="margin-top:16px"><b>Radiografías</b>${md.rx.length ? `<button onclick="hoyVer(this.dataset.n,'rx',0)" data-n="${q}">Ver ${md.rx.length > 1 ? 'las ' + md.rx.length : ''} ›</button>` : ''}</div>
+        <div class="hoy-gal-g rx hoy-rx-fila" style="grid-template-columns: repeat(${celdas}, minmax(0, 1fr)) minmax(0, .8fr)">${rxHtml}${fotos}</div>
     </div>`;
 }
 
