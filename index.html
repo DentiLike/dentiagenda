@@ -3716,7 +3716,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v142';
+        const DA_VERSION = 'v143';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -7309,12 +7309,92 @@ async function cephDetectar(imgEl){
         const X = ((c0 + dx) * 4 + 2 - ox) / k, Y = ((r0 + dy) * 4 + 2 - oy) / k;
         res[nom] = { x: Math.max(0, Math.min(w - 1, X)), y: Math.max(0, Math.min(h - 1, Y)), conf: mv };
     });
+    return res;   // cephRefinar (Go por contorno) queda desactivado: en pruebas resultó menos estable
+}
+// ===== Gonion construido sobre el contorno de la mandíbula =====
+// El modelo localiza bien casi todos los puntos, pero Go es inestable en algunas laterales (confianza baja y saltos a molares o vértebras).
+// Aquí se traza el contorno de la mandíbula de Me a Ar como el camino de menor costo sobre el hueso cortical (líneas claras delgadas)
+// y Go es el punto de ese contorno más alejado de la cuerda Ar–Me (el ángulo goníaco), como en el trazado manual.
+function cephContornoGo(imgEl, res){
+    const Ar = res.Ar, Me = res.Me, S0 = res.S, N0 = res.N;
+    if(!Ar || !Me || !S0 || !N0) return null;
+    const w0 = imgEl.naturalWidth, h0 = imgEl.naturalHeight, E = 520 / Math.max(w0, h0);
+    const w = Math.max(8, Math.round(w0 * E)), h = Math.max(8, Math.round(h0 * E));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high'; cx.drawImage(imgEl, 0, 0, w, h);
+    const px = cx.getImageData(0, 0, w, h).data, n = w * h;
+    let A = new Float32Array(n); for(let i = 0; i < n; i++) A[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+    const desenfocar = (src, sig) => {
+        const r = Math.ceil(sig * 3), k = []; let sm = 0; for(let i = -r; i <= r; i++){ const v = Math.exp(-i * i / (2 * sig * sig)); k.push(v); sm += v; } for(let i = 0; i < k.length; i++) k[i] /= sm;
+        const t = new Float32Array(n), o = new Float32Array(n);
+        for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ let a = 0; for(let i = -r; i <= r; i++){ const xx = Math.min(w - 1, Math.max(0, x + i)); a += src[y * w + xx] * k[i + r]; } t[y * w + x] = a; }
+        for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ let a = 0; for(let i = -r; i <= r; i++){ const yy = Math.min(h - 1, Math.max(0, y + i)); a += t[yy * w + x] * k[i + r]; } o[y * w + x] = a; }
+        return o;
+    };
+    const B = desenfocar(A, 1.5), I = (x, y) => B[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
+    // línea clara delgada (cortical) = autovalor negativo del Hessiano; más un poco de borde
+    const rid = new Float32Array(n), edg = new Float32Array(n);
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+        const c = I(x, y), xx = I(x + 1, y) - 2 * c + I(x - 1, y), yy = I(x, y + 1) - 2 * c + I(x, y - 1), xy = (I(x + 1, y + 1) - I(x - 1, y + 1) - I(x + 1, y - 1) + I(x - 1, y - 1)) / 4;
+        const tr = (xx + yy) / 2, dif = Math.sqrt(((xx - yy) / 2) ** 2 + xy * xy), lmin = tr - dif;
+        rid[y * w + x] = Math.max(0, -lmin);
+        edg[y * w + x] = Math.hypot((I(x + 1, y) - I(x - 1, y)) / 2, (I(x, y + 1) - I(x, y - 1)) / 2);
+    }
+    const pct = (arr, q) => { const c = Array.from(arr).filter((v, i) => (i % 7) === 0).sort((a, b) => a - b); return c[Math.floor(c.length * q)] || 1; };
+    const pr = pct(rid, 0.995) || 1, pe = pct(edg, 0.995) || 1;
+    const ar = { x: Ar.x * E, y: Ar.y * E }, me = { x: Me.x * E, y: Me.y * E };
+    const sn = Math.hypot(N0.x - S0.x, N0.y - S0.y) * E, L = Math.hypot(me.x - ar.x, me.y - ar.y); if(L < 5 || sn < 5) return null;
+    const ux = (me.x - ar.x) / L, uy = (me.y - ar.y) / L; let nx = uy, ny = -ux; if(ny < 0){ nx = -nx; ny = -ny; }   // normal hacia abajo-atrás
+    const costo = new Float32Array(n).fill(Infinity);
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+        const rx = x - ar.x, ry = y - ar.y, d = rx * nx + ry * ny, al = rx * ux + ry * uy;
+        if(d > -0.06 * sn && d < 0.5 * sn && al > -0.08 * sn && al < L + 0.08 * sn){
+            const m = Math.min(1, rid[y * w + x] / pr + 0.3 * edg[y * w + x] / pe);
+            costo[y * w + x] = 1 / (0.03 + Math.pow(m, 1.5));
+        }
+    }
+    // Dijkstra de Me a Ar (montículo binario)
+    const sI = Math.round(me.y) * w + Math.round(me.x), tI = Math.round(ar.y) * w + Math.round(ar.x);
+    if(!isFinite(costo[sI])) costo[sI] = 30; if(!isFinite(costo[tI])) costo[tI] = 30;
+    const D = new Float32Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), hp = [], hv = [];
+    const push = (i, v) => { hp.push(i); hv.push(v); let k = hp.length - 1; while(k > 0){ const p = (k - 1) >> 1; if(hv[p] <= hv[k]) break; [hp[p], hp[k]] = [hp[k], hp[p]]; [hv[p], hv[k]] = [hv[k], hv[p]]; k = p; } };
+    const pop = () => { const i = hp[0], v = hv[0], li = hp.pop(), lv = hv.pop(); if(hp.length){ hp[0] = li; hv[0] = lv; let k = 0; for(;;){ const a = 2 * k + 1, b = a + 1; let m = k; if(a < hp.length && hv[a] < hv[m]) m = a; if(b < hp.length && hv[b] < hv[m]) m = b; if(m === k) break; [hp[m], hp[k]] = [hp[k], hp[m]]; [hv[m], hv[k]] = [hv[k], hv[m]]; k = m; } } return [i, v]; };
+    D[sI] = 0; push(sI, 0);
+    const V = [[-1, 0, 1], [1, 0, 1], [0, -1, 1], [0, 1, 1], [-1, -1, 1.414], [-1, 1, 1.414], [1, -1, 1.414], [1, 1, 1.414]];
+    while(hp.length){
+        const [i, d] = pop(); if(i === tI) break; if(d > D[i]) continue;
+        const y = (i / w) | 0, x = i - y * w;
+        for(const [dx, dy, ln] of V){ const xx = x + dx, yy = y + dy; if(xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if(!isFinite(costo[j])) continue;
+            const nd = d + ln * 0.5 * (costo[i] + costo[j]); if(nd < D[j]){ D[j] = nd; prev[j] = i; push(j, nd); } }
+    }
+    if(prev[tI] < 0) return null;
+    const cam = []; for(let i = tI; i >= 0 && i !== sI; i = prev[i]) cam.push(i); cam.push(sI);
+    let mejor = null, md = -1e9;
+    cam.forEach(i => { const y = (i / w) | 0, x = i - y * w, d = (x - ar.x) * nx + (y - ar.y) * ny; if(d > md){ md = d; mejor = { x, y }; } });
+    if(!mejor || md < 0.06 * sn || md > 0.45 * sn) return null;   // contorno poco creíble: no se usa
+    return { x: mejor.x / E, y: mejor.y / E, alejamiento: md / sn };
+}
+function cephRefinar(imgEl, res){
+    try{
+        const c = cephContornoGo(imgEl, res); if(!c || !res.Go) return res;
+        const g = res.Go, sn = Math.hypot(res.N.x - res.S.x, res.N.y - res.S.y), d = Math.hypot(g.x - c.x, g.y - c.y) / sn;
+        // si el modelo está seguro y coincide con el contorno, se respeta; si no, Go se construye en el contorno
+        if(g.conf >= 0.45 && d < 0.06) return res;
+        res.Go = { x: c.x, y: c.y, conf: Math.max(0.36, Math.min(0.6, g.conf + 0.2)), construido: true, distModelo: d };
+    }catch(e){ console.warn('contorno Go', e); }
     return res;
 }
 // Convierte la salida del modelo en puntos del trazado (Steiner + extra) y estima Ba, Pt, Xi y Pm
+// Revisión de sentido anatómico: valores imposibles delatan un punto mal puesto
+function trazoRevisarAnatomia(m){
+    const av = [];
+    if(m && m.j_suma != null && (m.j_suma < 378 || m.j_suma > 414)) av.push('suma de Björk ' + m.j_suma + '° fuera de lo anatómico (revisa Go, Ar y S)');
+    if(m && m.j_ind != null && (m.j_ind < 50 || m.j_ind > 82)) av.push('Jarabak ' + m.j_ind + ' % fuera de lo esperado (revisa Go y Me)');
+    return av;
+}
 function trazoDesdeModelo(res){
     const P = {}, dud = [], conf = {}, est = {};
-    TRAZO_PUNTOS.forEach(p => { const q = res[CEPH.mapa[p.id]]; if(q){ P[p.id] = { x: q.x, y: q.y }; conf[p.id] = q.conf; if(q.conf < 0.35) dud.push(p.id); } });
+    TRAZO_PUNTOS.forEach(p => { const q = res[CEPH.mapa[p.id]]; if(q){ P[p.id] = { x: q.x, y: q.y }; conf[p.id] = q.conf; if(q.conf < 0.35 || (q.construido && q.distModelo > 0.12)) dud.push(p.id); } });
     TRAZO_EXTRA.forEach(p => { if(!p.a) return; const q = res[p.a]; if(q){ P[p.id] = { x: q.x, y: q.y }; conf[p.id] = q.conf; } });
     const E = trazoEstimar(P); Object.keys(E).forEach(k => { P[k] = E[k]; est[k] = true; });
     return { P: P, dud: dud, conf: conf, est: est };
@@ -7339,6 +7419,9 @@ async function trazoAuto(){
         tz.pts = {}; tz.hist = []; tz.calib = null; const dud = []; tz.autoConf = {};
         const T = trazoDesdeModelo(res); tz.pts = T.P; tz.est = T.est; tz.hist = Object.keys(T.P); tz.autoConf = T.conf; T.dud.forEach(x => dud.push(x));
         trazoSiguiente(); trazoChips(); trazoDibujar(); trazoResultados();
+        let avAnat = []; try{ avAnat = trazoRevisarAnatomia(trazoMedir(tz.pts, tz.mmpx || null)); }catch(e){}
+        if(res.Go && res.Go.construido) dud.push('Go se trazó sobre el contorno de la mandíbula');
+        avAnat.forEach(a => dud.push(a));
         const sg = ((Date.now() - t0) / 1000).toFixed(1);
         if(info) info.textContent = 'Puntos colocados en ' + sg + ' s. ' + (dud.length ? 'Revisa sobre todo: ' + dud.join(', ') + ' (el detector dudó). ' : '') + 'Para corregir uno: toca su botón y luego el lugar correcto. Después guarda.';
         daToast('Puntos colocados. Revísalos antes de guardar.', 'ok');
@@ -7759,6 +7842,7 @@ async function trazoAutoGuardar(nombre, est){
     const res = await cephDetectar(img), P = {}, dud = [];
     const T = trazoDesdeModelo(res); Object.assign(P, T.P); T.dud.forEach(x => dud.push(x));
     const m = trazoMedir(P, null), w = img.naturalWidth, h = img.naturalHeight;
+    trazoRevisarAnatomia(m).forEach(a => dud.push(a));
     p.trazadoValores = trazoTexto(m, null);
     p.trazadoPuntos = { url: est.url, w: w, h: h, pts: P, mmpx: null, m: m, v2: true, fecha: Date.now(), auto: true, dudosos: dud, est: T.est };
     const prev = tz; tz = { pts: P, calib: null, est: T.est };
