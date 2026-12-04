@@ -627,6 +627,7 @@
         #hoyModal.hoy-est-D .hoy-odo-pop { background: #0f1923; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-odo-pt b { color: #fff; }
         #hoyModal.hoy-est-D .hoy-pend-lista { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-pend-it { border-color: #2a3a4d; }
         #detProg { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 4000; background: #124578; color: #fff; border-radius: 16px; padding: 10px 16px; font-size: .85rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); max-width: min(92vw, 560px); text-align: center; }
+        #detProg .detprog-sub { font-size: .75rem; font-weight: 500; opacity: .85; margin-top: 5px; }
         #detProg .detprog-bar { height: 6px; background: rgba(255, 255, 255, .25); border-radius: 99px; margin-top: 6px; overflow: hidden; } #detProg .detprog-bar i { display: block; height: 100%; background: #6ee7d8; transition: width .3s; }
         .hoy-gal-vacio { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; background: #f3f7fb; border: 1px dashed #dbe6f2; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .hoy-gal-g.rx .hoy-gal-vacio { aspect-ratio: 16 / 10; }
@@ -3715,7 +3716,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v141';
+        const DA_VERSION = 'v142';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -7331,6 +7332,7 @@ async function trazoAuto(){
     tz._auto = true; if(btn){ btn.disabled = true; btn.classList.add('ia-trabajando'); btn.textContent = 'Colocando puntos…'; }
     if(info) info.textContent = 'Colocando puntos automáticamente… la primera vez descarga el modelo (30 MB) y tarda más.';
     detProgFase('Colocando puntos del trazado');
+    detPasos(['traz']);
     try{
         const yo = tz, res = await detConTope(cephDetectar(tz.img), 300000);
         if(tz !== yo) return;
@@ -7770,11 +7772,13 @@ async function trazoAutoGuardar(nombre, est){
         try{
             if(!storage) await cargarExtrasFirebase();
             if(storage){
+                detPaso('guardar', 'ini');
                 const id = 'trazado_' + Date.now(), ref = storage.ref().child(`estudios_pacientes/${encodeURIComponent(nombre)}/${id}.jpg`);
                 await ref.putString(dataUrl, 'data_url');
                 p.trazado = { id: id, url: await ref.getDownloadURL(), fecha: Date.now() };
             }
         }catch(e){ console.error('trazo auto subir', e); }
+        detPaso('guardar', 'fin');
     }finally{ tz = prev; }
     mesaValoresGuardar();
     return { m: m, dud: dud };
@@ -7785,6 +7789,7 @@ async function rapidoAnalizar(){
     const fs = mm.rap = { det: { e: 'run' }, traz: { e: 'espera' }, bot: { e: 'espera' } };
     mm._rap = true;
     detProgFase('Análisis rápido');
+    detPasos(['det', 'fdi', 'traz', 'guardar', 'bot']);
     const fase = (k, e, t) => { fs[k] = { e: e, t: t || '' }; if(mesa === mm){ const el = document.getElementById('rapBloque'); if(el) el.innerHTML = rapidoInner(); } };
     fase('det', 'run');
     const tDet = (async () => {
@@ -7794,27 +7799,31 @@ async function rapidoAnalizar(){
             const n = (cr.lista || []).length, ni = (cr.imp || []).length, na = (cr.aus || []).length;
             fase('det', 'ok', n + ' caries profunda(s) · ' + ni + ' impactado(s) · ' + (na ? na + ' posible(s) ausencia(s)' : 'sin ausencias'));
         }catch(e){ fase('det', e.message === 'NO_PANO' ? 'skip' : 'err', e.message === 'NO_PANO' ? 'no hay panorámica subida' : String(e.message || e)); }
+        detPaso('det', 'omit'); detPaso('fdi', 'omit');
     })();
     const tTraz = (async () => {
         const tp = p.trazadoPuntos, lat = rapidoLateral(p);
         const tpMal = tp && tp.w && tp.h && tp.w / tp.h > 1.7;   // trazado hecho sobre una panorámica
         const tpViejo = tp && tp.auto && lat && tp.url !== lat.url;   // automático hecho sobre otra imagen
-        if(tp && tp.m && tp.m.anb != null && !tpMal && !tpViejo){ fase('traz', 'skip', tp.auto ? 'ya había un trazado automático' : 'ya tienes tu trazado'); return; }
-        if(!lat){ fase('traz', 'skip', 'no encontré una lateral (nombra el estudio "Lateral")'); return; }
+        if(tp && tp.m && tp.m.anb != null && !tpMal && !tpViejo){ detPaso('traz', 'omit'); detPaso('guardar', 'omit'); fase('traz', 'skip', tp.auto ? 'ya había un trazado automático' : 'ya tienes tu trazado'); return; }
+        if(!lat){ detPaso('traz', 'omit'); detPaso('guardar', 'omit'); fase('traz', 'skip', 'no encontré una lateral (nombra el estudio "Lateral")'); return; }
         fase('traz', 'run');
         try{ const r = await detConTope(trazoAutoGuardar(mm.nombre, lat), 300000); fase('traz', 'ok', 'Clase ' + (trazoClase(r.m) || '?') + ' · ANB ' + r.m.anb + '°' + (r.dud.length ? ' · revisa ' + r.dud.join(', ') : '')); }
         catch(e){ console.error('traz auto', e); fase('traz', 'err', String(e.message || e)); }
+        detPaso('traz', 'omit'); detPaso('guardar', 'omit');
     })();
     await Promise.all([tDet, tTraz]);
-    detProgFase('');
     if(mesa === mm){
+        detPaso('bot', 'ini');
         try{ botSeccion(p); botAplicar(); fase('bot', mesa.bot && mesa.bot.rel ? 'ok' : 'skip', mesa.bot && mesa.bot.rel ? 'valoración aplicada; revisa en el paso 3' : 'falta el trazado para valorar'); }
         catch(e){ fase('bot', 'err', String(e.message || e)); }
+        detPaso('bot', 'fin');
+        setTimeout(() => detProgFase(''), 900);
         mm._rap = false;
         try{ mesaAutoTextos(); }catch(e){}
         renderMesaDecisiones();
         daToast('Análisis rápido listo. Revisa los hallazgos y el trazado.', 'ok');
-    }else mm._rap = false;
+    }else{ mm._rap = false; detProgFase(''); }
 }
 function rapidoInner(){
     const F = mesa.rap, run = !!mesa._rap;
@@ -8142,6 +8151,10 @@ async function modelosBorrar(){
     DET.sesion = DET.cargando = null; CEPH.sesion = CEPH.cargando = null; FDI.sesion = FDI.cargando = null; KAG.sesion = KAG.cargando = null;
     modelosDescargar();
 }
+window.addEventListener('load', () => {
+    const envolver = (nombre, k) => { const f = window[nombre]; if(typeof f !== 'function') return; window[nombre] = async function(){ detPaso(k, 'ini'); try{ return await f.apply(this, arguments); } finally{ detPaso(k, 'fin'); } }; };
+    envolver('detDetectar', 'det'); envolver('fdiRevisar', 'fdi'); envolver('cephDetectar', 'traz');
+});
 let _detScript = null;
 function detCargarScript(src){
     // Una sola carga del motor aunque el detector y el trazado arranquen al mismo tiempo (antes se cargaba 2 o 3 veces)
@@ -8163,22 +8176,49 @@ function detProgPintar(){
     if(!el){ el = document.createElement('div'); el.id = 'detProg'; document.body.appendChild(el); }
     el.style.display = 'block';
     const seg = DET_PROG.t0 ? Math.round((Date.now() - DET_PROG.t0) / 1000) : 0;
-    let txt, pct = null;
-    if(DET_PROG.act > 0 && DET_PROG.tot > 0){
+    let txt, pct = null, sub = '';
+    if(DET_PROG.pasos && DET_PROG.pasos.length){
+        pct = detPasosPct();
+        const corr = DET_PROG.pasos.filter(x => x.ini && !x.fin && !x.omit).map(x => DET_PASOS_TXT[x.k] || x.k);
+        txt = `${corr.length ? corr.join(' · ') : (pct >= 100 ? 'Terminando' : (DET_PROG.fase || 'Analizando'))}… ${pct}%`;
+        if(DET_PROG.act > 0 && DET_PROG.tot > 0) sub = `Descargando modelos (solo la primera vez en este dispositivo): ${Math.round(DET_PROG.rec / 1e6)} de ${Math.round(DET_PROG.tot / 1e6)} MB`;
+    } else if(DET_PROG.act > 0 && DET_PROG.tot > 0){
         pct = Math.min(100, Math.round(DET_PROG.rec * 100 / DET_PROG.tot));
         txt = `Descargando modelos de análisis (solo la primera vez en este dispositivo): ${Math.round(DET_PROG.rec / 1e6)} de ${Math.round(DET_PROG.tot / 1e6)} MB`;
     } else txt = `${DET_PROG.fase || 'Analizando'}… ${seg} s · la pantalla puede pausarse unos segundos`;
-    el.innerHTML = `<div>${txt}</div>${pct != null ? `<div class="detprog-bar"><i style="width:${pct}%"></i></div>` : ''}`;
-    if(!DET_PROG.timer) DET_PROG.timer = setInterval(detProgPintar, 1000);
+    el.innerHTML = `<div>${txt}</div>${pct != null ? `<div class="detprog-bar"><i style="width:${pct}%"></i></div>` : ''}${sub ? `<div class="detprog-sub">${sub}</div>` : ''}`;
+    if(!DET_PROG.timer) DET_PROG.timer = setInterval(detProgPintar, 400);
 }
-function detProgFase(t){ DET_PROG.fase = t || ''; if(t && !DET_PROG.t0) DET_PROG.t0 = Date.now(); if(!t){ DET_PROG.t0 = 0; if(!DET_PROG.act){ DET_PROG.tot = 0; DET_PROG.rec = 0; } } detProgPintar(); }
+// ---- Barra de avance por etapas: cada etapa avanza según lo que tarda normalmente en este dispositivo (lo aprende) ----
+const DET_PASOS_TXT = { det: 'Buscando caries y retenidos', fdi: 'Numerando dientes', traz: 'Colocando puntos del trazado', guardar: 'Guardando el trazado', bot: 'Aplicando tus reglas' };
+const DET_PASOS_PESO = { det: 15, fdi: 30, traz: 35, guardar: 12, bot: 8 };
+const DET_PASOS_EST = { det: 5000, fdi: 15000, traz: 12000, guardar: 4000, bot: 600 };
+function detTiempos(){ try{ return JSON.parse(localStorage.getItem('da_det_ms') || '{}') || {}; }catch(e){ return {}; } }
+function detPasos(ks){ DET_PROG.pasos = ks.map(k => ({ k, ini: 0, fin: 0, omit: false, bajo: false })); detProgPintar(); }
+function detPaso(k, que){
+    const L = DET_PROG.pasos || [], x = L.find(y => y.k === k); if(!x) return;
+    if(que === 'ini'){ if(!x.ini){ x.ini = Date.now(); x.bajo = DET_PROG.act > 0; } }
+    else if(que === 'fin'){ if(x.ini && !x.fin){ x.fin = Date.now(); if(!x.bajo && !(DET_PROG.act > 0)){ const T = detTiempos(), ms = x.fin - x.ini, prev = T[k]; T[k] = Math.round(prev ? prev * 0.6 + ms * 0.4 : ms); try{ localStorage.setItem('da_det_ms', JSON.stringify(T)); }catch(e){} } } else if(!x.ini) x.omit = true; }
+    else if(que === 'omit'){ if(!x.ini) x.omit = true; }
+    if(DET_PROG.act > 0) x.bajo = true;
+    detProgPintar();
+}
+function detPasosPct(){
+    const L = (DET_PROG.pasos || []).filter(x => !x.omit); if(!L.length) return 0;
+    const T = detTiempos(), tot = L.reduce((a, x) => a + (DET_PASOS_PESO[x.k] || 10), 0); let v = 0;
+    L.forEach(x => { const w = DET_PASOS_PESO[x.k] || 10;
+        if(x.fin) v += w;
+        else if(x.ini){ const est = T[x.k] || DET_PASOS_EST[x.k] || 8000, f = (Date.now() - x.ini) / est; v += w * Math.min(0.95, f < 1 ? f * 0.9 : 0.9 + (1 - Math.exp(-(f - 1))) * 0.05); } });
+    return Math.max(1, Math.min(100, Math.round(v * 100 / tot)));
+}
+function detProgFase(t){ DET_PROG.fase = t || ''; if(t && !DET_PROG.t0) DET_PROG.t0 = Date.now(); if(!t){ DET_PROG.t0 = 0; DET_PROG.pasos = null; if(!DET_PROG.act){ DET_PROG.tot = 0; DET_PROG.rec = 0; } } detProgPintar(); }
 async function detBajar(url, msgFalta){
     const r = await fetch(url);
     if(!r.ok) throw new Error(msgFalta || ('No se encontró ' + url));
     const len = +(r.headers.get('content-length') || 0), cod = r.headers.get('content-encoding');
     if(!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
     if(len) DET_PROG.tot += len;
-    DET_PROG.act++; detProgPintar();
+    DET_PROG.act++; (DET_PROG.pasos || []).forEach(x => { if(x.ini && !x.fin) x.bajo = true; }); detProgPintar();
     try{
         const rd = r.body.getReader(), chunks = []; let n = 0, nf = 0;
         let fija = len && !cod ? new Uint8Array(len) : null;
