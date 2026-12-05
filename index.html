@@ -1684,7 +1684,7 @@
                     if(!intervaloConfirmaciones) intervaloConfirmaciones = setInterval(()=>sincronizarConfirmaciones(true), 3*60*1000);
                     scActualizarBotonPushDoctor();
                     setTimeout(() => renovarTokenDoctor(false), 4000);
-                    setTimeout(backfillFechasCitas, 15000); setTimeout(backfillPacientePublico, 20000);
+                    setTimeout(backfillFechasCitas, 15000); setTimeout(backfillPacientePublico, 20000); setTimeout(backfillFaseOrto, 26000);
                     setTimeout(() => equipoIniciar(user), 2500);
                 }
         }
@@ -2836,6 +2836,24 @@ function perIniciar(user){ perTarjeta(); }
             localStorage.setItem('da_backfill_fechas_v1', '1');
             console.log('fechasCitas actualizadas en', n, 'pacientes');
         }
+        // Una sola vez: corrige en SmileLike la fase de ortodoncia de todos los pacientes (ahora va por tipo de arco)
+        async function backfillFaseOrto(){
+            if(!fbOK || !authListo) return;
+            if(localStorage.getItem('da_backfill_fase_v2') === '1') return;
+            if(!Object.keys(pacientes).length) return;
+            let n = 0;
+            for(const nombre of Object.keys(pacientes)){
+                const pac = pacientes[nombre]; if(!pac || !pac.ortodoncia || !pac.codigo) continue;
+                const tel = limpiarTel(pac.telefono); if(tel.length !== 10) continue;
+                try{
+                    const llave = await hashLlave(tel, pac.codigo);
+                    await db.collection('citas_pacientes').doc(llave).update({ ortoFaseTexto: faseOrtoPaciente(pac) });
+                    n++;
+                }catch(e){ /* sin documento todavía: se llena en su primera sincronización */ }
+            }
+            localStorage.setItem('da_backfill_fase_v2', '1');
+            console.log('Fase de ortodoncia corregida en', n, 'pacientes');
+        }
         // ===== Cita de colocación de brackets: bloqueada hasta que la desbloquees por paciente =====
         const COLOC_NOMBRE_DEF = 'Colocación de brackets';
         function colocNombre(){ return String(config.colocacionNombre || '').trim() || COLOC_NOMBRE_DEF; }
@@ -3032,7 +3050,7 @@ function perIniciar(user){ perTarjeta(); }
                     ortoTipoCaso: pac.ortoTipoCaso || 'sin_extracciones',
                     ortoArcos: pac.ortoArcos || {},
                     ortoPorcentaje: pac.ortoPorcentaje || 0,
-                    ortoFaseTexto: pac.ortoFaseTexto || 'Fase 1: Alineación y nivelación',
+                    ortoFaseTexto: faseOrtoPaciente(pac),
                     estudios: pac.estudios || [],
                     fechasCitas: fechasCitasPaciente(nombre),
                     puedeColocacion: !!colocPendiente(pac),
@@ -3726,7 +3744,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v144';
+        const DA_VERSION = 'v145';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -4046,14 +4064,21 @@ function perIniciar(user){ perTarjeta(); }
             const menor = Math.min(pctSup, pctInf);
             // 85% de la más avanzada + 15% de la otra: la de adelante domina, pero refleja algo de desnivel
             const porcentaje = Math.round(mayor * 0.85 + menor * 0.15);
-            const l1 = tipoCaso==='sin_extracciones'?20:13;
-            const l2 = tipoCaso==='sin_extracciones'?75:78;
-            let fase;
-            if(porcentaje<=l1) fase='Fase 1: Alineación y nivelación';
-            else if(porcentaje<=l2) fase='Fase 2: Trabajo y Cierre';
-            else fase='Fase 3: Asentamiento y finalización';
-            return { porcentaje, fase };
+            // La fase la marca el arco más avanzado colocado (no el porcentaje)
+            let nf = 1;
+            for(const paso of sec){ const a = arcos[paso.id] || {}; if(a.sup || a.inf) nf = Math.max(nf, faseDeArcoOrto(paso.id)); }
+            return { porcentaje, fase: ORTO_FASES[nf] };
         }
+        // Redondos = alineación · rectangulares de NiTi = trabajo · acero y cadenas = cierre · arcos de asentamiento = finalización
+        const ORTO_FASES = { 1: 'Fase 1: Alineación y nivelación', 2: 'Fase 2: Trabajo', 3: 'Fase 3: Cierre de espacios', 4: 'Fase 4: Asentamiento y finalización' };
+        function faseDeArcoOrto(id){
+            id = String(id || '');
+            if(/_asent$/.test(id)) return 4;
+            if(/^niti_0\d\d$/.test(id)) return 1;
+            if(/^niti_/.test(id)) return 2;
+            return 3;
+        }
+        function faseOrtoPaciente(pac){ return calcularProgresoOrto((pac && pac.ortoTipoCaso) || 'sin_extracciones', (pac && pac.ortoArcos) || {}).fase; }
         function arcoActualOrto(tipoCaso, arcos){
             const sec = ORTO_SECUENCIAS[tipoCaso] || ORTO_SECUENCIAS.sin_extracciones;
             let actual = null;
@@ -4101,7 +4126,10 @@ function perIniciar(user){ perTarjeta(); }
         }
         function cambiarTipoCasoOrto(){
             const nombre = dirNombreActual; if(!nombre) return;
-            pacientes[nombre].ortoTipoCaso = document.getElementById('ortoTipoCaso').value;
+            const pac = pacientes[nombre];
+            pac.ortoTipoCaso = document.getElementById('ortoTipoCaso').value;
+            const r = calcularProgresoOrto(pac.ortoTipoCaso, pac.ortoArcos || {});
+            pac.ortoPorcentaje = r.porcentaje; pac.ortoFaseTexto = r.fase;
             guardarPlan(nombre);
             renderOrtodoncia(nombre);
         }
