@@ -2885,6 +2885,56 @@ function perIniciar(user){ perTarjeta(); }
             const pend = colocPendiente(pac);
             const nota = pend ? `Al paciente le aparece «${colocNombre()}» (${colocTexto()} completa) en SmileLike y en la página de citas.` : 'Ya no tiene la colocación pendiente.';
             box.innerHTML = `<label style="display:flex; gap:8px; align-items:center; font-weight:bold; font-size:0.85rem; color:var(--primary);"><input type="checkbox" ${bracketsColocados(pac) ? 'checked' : ''} ${auto ? 'disabled' : ''} onchange="toggleColocOrto(this.checked)"> 🦷 Brackets ya colocados${auto ? ' <span style="font-weight:normal; font-size:0.7rem; color:var(--text-muted);">(ya tiene arcos)</span>' : ''}</label><div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px; line-height:1.4;">${nota}</div><button class="btn-plano" style="margin-top:8px;" onclick="diagnosticarColoc()">🔄 Publicar en la página de citas y comprobar</button>`;
+            box.insertAdjacentHTML('beforeend', '<div id="garExpBox"></div>');
+            renderGarantiaExp();
+        }
+        // ===== Garantía de 48 h desde el expediente: iniciar a mano (por arcada o dientes) y ver/quitar las activas =====
+        let garExpAbierta = false, garExpSel = { modo: '', dientes: [] };
+        function garFechaTxt(t){
+            const f = new Date(t), d = f.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'short' });
+            return d + ', ' + formatearHoraAmPm(String(f.getHours()).padStart(2, '0') + ':' + String(f.getMinutes()).padStart(2, '0'));
+        }
+        function renderGarantiaExp(){
+            const el = document.getElementById('garExpBox'), n = dirNombreActual; if(!el || !n || !pacientes[n]) return;
+            const act = typeof hoyGarantias === 'function' ? hoyGarantias(n) : [], S = garExpSel;
+            const chip = (m, txt) => `<button class="btn-3d" style="margin:3px 4px 3px 0; padding:7px 12px; font-size:0.8rem; ${S.modo === m ? 'background:var(--primary); color:#fff;' : ''}" onclick="garExpModo('${m}')">${txt}</button>`;
+            const dte = d => `<button onclick="garExpDiente('${d}')" style="width:29px; height:30px; margin:1px; padding:0; border-radius:7px; font-size:0.72rem; font-weight:700; border:1.5px solid ${S.dientes.includes(String(d)) ? 'var(--primary)' : '#c9d6e6'}; background:${S.dientes.includes(String(d)) ? 'var(--primary)' : '#fff'}; color:${S.dientes.includes(String(d)) ? '#fff' : '#124578'};">${d}</button>`;
+            const filaD = a => `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:2px 10px;"><div style="display:flex;">${HOY_ARC_DIENTES[a].slice(0, 8).map(dte).join('')}</div><div style="display:flex;">${HOY_ARC_DIENTES[a].slice(8).map(dte).join('')}</div></div>`;
+            const listo = S.modo && (S.modo !== 'dientes' || S.dientes.length);
+            const lista = act.length ? act.map(x => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border:1px solid var(--border, #dbe6f2); border-radius:8px; padding:6px 8px; margin-top:6px; font-size:0.8rem;">
+                    <span>${hoyEsc(hoyGarDescribir(x))}${x.manual ? ' <span style="color:var(--text-muted); font-size:0.7rem;">(a mano)</span>' : ''}<br><span style="color:var(--text-muted); font-size:0.72rem;">vence ${hoyEsc(garFechaTxt(x.t + HOY_GAR_MS))}</span></span>
+                    <span style="white-space:nowrap;"><b style="color:#0f6e56;">${hoyEsc(hoyQuedaTxt(x.t))}</b> <button class="btn-3d" style="padding:4px 9px; font-size:0.72rem; margin-left:4px;" onclick="garExpQuitar('${hoyEsc(x.ref)}')">Quitar</button></span></div>`).join('')
+                : '<div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">No tiene garantías activas.</div>';
+            el.innerHTML = `<div style="display:flex; justify-content:flex-end; margin-top:8px;"><button class="btn-3d" style="background:#2fa8a4; color:#fff; font-weight:800; letter-spacing:.5px; padding:8px 14px; font-size:0.85rem;" onclick="garExpToggle()">GARANTÍA${act.length ? ' · ' + act.length + ' activa' + (act.length > 1 ? 's' : '') : ''} ${garExpAbierta ? '▴' : '▾'}</button></div>
+                ${garExpAbierta ? `<div style="background:#fff; border:1px solid var(--accent); border-radius:10px; padding:10px; margin-top:8px;">
+                    <div style="font-weight:bold; color:var(--primary); font-size:0.85rem; margin-bottom:4px;">Iniciar garantía de 48 h</div>
+                    <div>${chip('sup', 'Arcada superior')}${chip('inf', 'Arcada inferior')}${chip('ambas', 'Ambas')}${chip('dientes', 'Dientes sueltos')}</div>
+                    ${S.modo === 'dientes' ? `<div style="margin-top:6px;">${filaD('sup')}<div style="height:4px"></div>${filaD('inf')}</div>` : ''}
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin:6px 0;">Empieza ahora · vence el ${hoyEsc(garFechaTxt(Date.now() + HOY_GAR_MS))}. El paciente la ve en SmileLike › Mi tratamiento.</div>
+                    <button class="btn-3d" style="width:100%; padding:9px; font-weight:bold; ${listo ? 'background:var(--primary); color:#fff;' : 'opacity:.55;'}" onclick="garExpIniciar()">${listo ? 'Iniciar garantía' : (S.modo === 'dientes' ? 'Toque los dientes' : 'Elija qué cubre')}</button>
+                    <div style="font-weight:bold; color:var(--primary); font-size:0.85rem; margin-top:12px;">Activas</div>
+                    ${lista}
+                </div>` : ''}`;
+        }
+        function garExpToggle(){ garExpAbierta = !garExpAbierta; renderGarantiaExp(); }
+        function garExpModo(m){ garExpSel.modo = garExpSel.modo === m ? '' : m; if(m !== 'dientes') garExpSel.dientes = []; renderGarantiaExp(); }
+        function garExpDiente(d){ const L = garExpSel.dientes, k = L.indexOf(String(d)); if(k >= 0) L.splice(k, 1); else L.push(String(d)); renderGarantiaExp(); }
+        function garExpIniciar(){
+            const n = dirNombreActual, p = pacientes[n], S = garExpSel; if(!p) return;
+            if(!S.modo || (S.modo === 'dientes' && !S.dientes.length)) return;
+            const ahora = Date.now(), id = 'g' + ahora.toString(36);
+            p.garantiasMan = (Array.isArray(p.garantiasMan) ? p.garantiasMan : []).filter(g => g && ahora - g.t < HOY_GAR_MS);   // limpia las vencidas
+            p.garantiasMan.push(S.modo === 'dientes' ? { id, tipo: 'recol', dientes: S.dientes.slice().sort(), t: ahora } : { id, tipo: 'coloc', arcada: S.modo, t: ahora });
+            garExpSel = { modo: '', dientes: [] };
+            guardarPlan(n); renderGarantiaExp();
+            if(typeof showToast === 'function') showToast('Garantía iniciada · el paciente ya la ve en SmileLike');
+        }
+        function garExpQuitar(ref){
+            const n = dirNombreActual, p = pacientes[n]; if(!p) return;
+            if(!confirm('¿Quitar esta garantía? El paciente dejará de verla en SmileLike.')) return;
+            if(String(ref).startsWith('m:')){ p.garantiasMan = (p.garantiasMan || []).filter(g => 'm:' + g.id !== ref); guardarPlan(n); }
+            else { const c = citas.find(x => 'c:' + x.id === ref); if(c){ c.sinGarantia = true; guardarCambioCita(n); } }
+            renderGarantiaExp();
         }
         // ===== Fichas de hora para agendar (en vez del reloj) =====
         let duracionManual = false;   // true si cambié la duración a mano (ya no se ajusta sola por el motivo)
@@ -3067,7 +3117,7 @@ function perIniciar(user){ perTarjeta(); }
         function garantiasParaPaciente(nombre){
             try{
                 if(typeof hoyGarantias !== 'function') return [];
-                return hoyGarantias(nombre).map(g => ({ tipo: g.tipo, dientes: (g.dientes || []).map(String), hasta: g.t + 48 * 3600 * 1000 }));
+                return hoyGarantias(nombre).map(g => ({ tipo: g.tipo, arcada: g.arcada || '', dientes: g.tipo === 'recol' ? (g.dientes || []).map(String) : [], hasta: g.t + 48 * 3600 * 1000 }));
             }catch(e){ return []; }
         }
         async function sincronizarTodo(){
@@ -3752,7 +3802,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v146';
+        const DA_VERSION = 'v147';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -11162,40 +11212,68 @@ function hoyFinCancelar(){ hoyFinId = null; hoyRender(true); }
 // ===== Garantía de 48 h en brackets: recolocaciones y colocación recientes =====
 const HOY_GAR_MS = 48 * 3600 * 1000;
 function hoyMsCita(c){ try{ return new Date((c.fecha || '') + 'T' + (c.horaFin || c.horaInicio || '12:00') + ':00').getTime(); }catch(e){ return 0; } }
-// Lista de eventos en las últimas 48 h: { tipo: 'coloc' | 'recol', dientes: [...], t }
+// Dientes de cada arcada (lista vacía = toda la boca)
+const HOY_ARC_DIENTES = { sup: ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'], inf: ['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'] };
+function hoyDientesArcada(a){ return a === 'sup' || a === 'inf' ? HOY_ARC_DIENTES[a].slice() : []; }
+// Lista de garantías vigentes: { tipo: 'coloc' | 'recol', arcada, dientes: [...], t, ref }
+// Salen de las citas (colocación con su arcada, recolocaciones) y de las que inicias a mano en el expediente
 function hoyGarantias(n, exceptoId){
-    const ahora = Date.now(), out = [];
+    const ahora = Date.now(), out = [], vig = t => t && ahora - t < HOY_GAR_MS && t <= ahora;
     citas.forEach(c => {
-        if(!c || c.paciente !== n || c.estado === 'status-red' || c.asistencia === 'no' || String(c.id) === String(exceptoId)) return;
-        if(Array.isArray(c.recol) && c.recol.length){ const t = c.recolT || hoyMsCita(c); if(t && ahora - t < HOY_GAR_MS && t <= ahora) out.push({ tipo: 'recol', dientes: c.recol, t }); }
+        if(!c || c.paciente !== n || c.estado === 'status-red' || c.asistencia === 'no' || c.sinGarantia || String(c.id) === String(exceptoId)) return;
+        if(Array.isArray(c.recol) && c.recol.length){ const t = c.recolT || hoyMsCita(c); if(vig(t)) out.push({ tipo: 'recol', dientes: c.recol.map(String), t, ref: 'c:' + c.id }); }
         const colo = typeof esMotivoColocacion === 'function' && (esMotivoColocacion(c.realizado) || (!c.realizado && esMotivoColocacion(c.motivo)));
-        if(colo && c.asistencia === 'si'){ const t = c.realizadoFecha || hoyMsCita(c); if(t && ahora - t < HOY_GAR_MS && t <= ahora) out.push({ tipo: 'coloc', dientes: [], t }); }
+        if(colo && c.asistencia === 'si'){ const t = c.realizadoFecha || hoyMsCita(c), a = c.colocArcada || 'ambas'; if(vig(t)) out.push({ tipo: 'coloc', arcada: a, dientes: hoyDientesArcada(a), t, ref: 'c:' + c.id }); }
+    });
+    const p = pacientes[n];
+    (p && Array.isArray(p.garantiasMan) ? p.garantiasMan : []).forEach(g => {
+        if(!g || !vig(g.t)) return;
+        if(g.tipo === 'recol') out.push({ tipo: 'recol', dientes: (g.dientes || []).map(String), t: g.t, ref: 'm:' + g.id, manual: true });
+        else out.push({ tipo: 'coloc', arcada: g.arcada || 'ambas', dientes: hoyDientesArcada(g.arcada), t: g.t, ref: 'm:' + g.id, manual: true });
     });
     return out.sort((a, b) => b.t - a.t);
 }
+function hoyGarDescribir(x){
+    if(x.tipo === 'coloc') return x.arcada === 'sup' ? 'Arcada superior colocada' : x.arcada === 'inf' ? 'Arcada inferior colocada' : 'Brackets colocados';
+    const ds = x.dientes || []; return 'Bracket' + (ds.length > 1 ? 's ' : ' ') + ds.join(', ') + ' recolocado' + (ds.length > 1 ? 's' : '');
+}
 function hoyHaceTxt(t){ const h = Math.floor((Date.now() - t) / 3600000); return h < 1 ? 'hace menos de 1 h' : 'hace ' + h + ' h'; }
 function hoyQuedaTxt(t){ const h = Math.ceil((t + HOY_GAR_MS - Date.now()) / 3600000); return 'quedan ' + Math.max(1, h) + ' h'; }
-function hoyDienteEnGarantia(g, d){ return g.some(x => x.tipo === 'coloc' || x.dientes.map(String).includes(String(d))); }
+function hoyDienteEnGarantia(g, d){ return g.some(x => !x.dientes || !x.dientes.length || x.dientes.map(String).includes(String(d))); }
 function hoyAvisoGarantia(n){
     const g = hoyGarantias(n); if(!g.length) return '';
-    const txt = g.map(x => x.tipo === 'coloc' ? `Brackets colocados ${hoyHaceTxt(x.t)} (${hoyQuedaTxt(x.t)})` : `Bracket${x.dientes.length > 1 ? 's' : ''} ${x.dientes.join(', ')} recolocado${x.dientes.length > 1 ? 's' : ''} ${hoyHaceTxt(x.t)} (${hoyQuedaTxt(x.t)})`).join(' · ');
+    const txt = g.map(x => `${hoyGarDescribir(x)} ${hoyHaceTxt(x.t)} (${hoyQuedaTxt(x.t)})`).join(' · ');
     return `<div class="hoy-garantia"><b>Garantía 48 h</b><span>${hoyEsc(txt)}</span></div>`;
 }
 
 // ===== Ventana de terminar consulta =====
-let hoyFinSel = null;   // { t: tratamiento, recol: null|false|true, dientes: [] }
+let hoyFinSel = null;   // { t: tratamiento, recol: null|false|true, dientes: [], arcada: '' }
+// ¿Lo que se va a registrar es una colocación de brackets? (lo elegido, o lo agendado si es paciente de ortodoncia)
+function hoyFinEsColoc(c, S, orto){ const t = (S && S.t) || (orto ? (c.motivo || '') : ''); return !!t && typeof esMotivoColocacion === 'function' && esMotivoColocacion(t); }
+function hoyFinArcada(a){ if(!hoyFinSel) return; hoyFinSel.arcada = hoyFinSel.arcada === a ? '' : a; hoyRender(true); }
+function hoyFinElegir(id, t){
+    const c = hoyCita(id); if(!c) return;
+    if(typeof esMotivoColocacion === 'function' && esMotivoColocacion(t)){ if(!hoyFinSel) hoyFinSel = { t: '', recol: null, dientes: [], arcada: '' }; hoyFinSel.t = t; hoyRender(true); }
+    else hoyFinalizar(id, t);
+}
 function hoyFinDialogo(){
     const c = hoyFinId ? hoyCita(hoyFinId) : null; if(!c) return '';
     const p = pacientes[c.paciente] || {}, orto = !!p.ortodoncia;
-    if(!hoyFinSel) hoyFinSel = { t: '', recol: null, dientes: [] };
+    if(!hoyFinSel) hoyFinSel = { t: '', recol: null, dientes: [], arcada: '' };
     const S = hoyFinSel, id = hoyEsc(String(c.id)), ops = hoyOpciones(), ag = normTxt(c.motivo || '').trim();
     const ks = ops.map(o => normTxt(o).trim());
     const agK = ag ? (ks.find(k => k === ag) || ks.filter(k => k && (ag.includes(k) || k.includes(ag))).sort((a, b) => b.length - a.length)[0] || '') : '';
     const chips = ops.map(o => { const col = (typeof colorDeCita === 'function' && colorDeCita(o)) || '#46c3b6', k = normTxt(o).trim();
         const cls = orto ? (S.t && normTxt(S.t).trim() === k ? 'on' : (!S.t && k === agK ? 'ag' : '')) : (k === agK ? 'ag' : '');
-        return `<button class="${cls}" onclick="${orto ? 'hoyFinTrat' : 'hoyFinalizar'}('${id}', this.dataset.t)" data-t="${hoyEsc(o)}"><i style="background:${col}"></i>${hoyEsc(o)}</button>`; }).join('');
+        const clsN = !orto && S.t && normTxt(S.t).trim() === k ? 'on' : cls;
+        return `<button class="${clsN}" onclick="${orto ? 'hoyFinTrat' : 'hoyFinElegir'}('${id}', this.dataset.t)" data-t="${hoyEsc(o)}"><i style="background:${col}"></i>${hoyEsc(o)}</button>`; }).join('');
+    const colo = hoyFinEsColoc(c, S, orto);
     let brackets = '';
-    if(orto){
+    if(colo){
+        brackets = `<div class="hoy-fin-p" style="margin-top:16px">¿Qué arcada se colocó?</div>
+            <div class="hoy-fin-sn"><button class="${S.arcada === 'sup' ? 'on' : ''}" onclick="hoyFinArcada('sup')">Superior</button><button class="${S.arcada === 'inf' ? 'on' : ''}" onclick="hoyFinArcada('inf')">Inferior</button><button class="${S.arcada === 'ambas' ? 'on' : ''}" onclick="hoyFinArcada('ambas')">Ambas</button></div>
+            <div class="hoy-fin-gnota">${S.arcada ? 'Inicia la garantía de 48 h de ' + (S.arcada === 'sup' ? 'la arcada superior' : S.arcada === 'inf' ? 'la arcada inferior' : 'las dos arcadas') + '.' : 'La garantía de 48 h cubre solo la arcada que coloques hoy.'}</div>`;
+    } else if(orto){
         const g = hoyGarantias(c.paciente, c.id);
         const fila = ds => ds.map(d => { const on = S.dientes.includes(String(d)), gar = hoyDienteEnGarantia(g, d);
             return `<button class="hoy-d ${on ? 'on' : ''} ${gar ? 'gar' : ''}" onclick="hoyFinDiente('${d}')">${d}</button>`; }).join('');
@@ -11207,7 +11285,8 @@ function hoyFinDialogo(){
                 <div class="hoy-fin-gar">${S.dientes.length ? 'Recolocados: <b>' + S.dientes.join(', ') + '</b>' : 'Toque los dientes donde se recolocó bracket'}${enGar.length ? ` · <span class="hoy-fin-gok">En garantía de 48 h: ${enGar.join(', ')}</span>` : ''}</div>
                 ${g.length ? `<div class="hoy-fin-gnota">Con borde verde: dientes dentro de las 48 h de garantía.</div>` : ''}</div>` : ''}`;
     }
-    const falta = orto && (S.recol === null || (S.recol === true && !S.dientes.length));
+    const falta = colo ? !S.arcada : (orto && (S.recol === null || (S.recol === true && !S.dientes.length)));
+    const faltaTxt = colo ? 'Elija la arcada' : (S.recol === null ? 'Responda lo del bracket' : 'Elija los dientes');
     return `<div class="hoy-fin-fondo" onclick="if(event.target === this) hoyFinCancelar()"><div class="hoy-fin-dlg">
         <div class="hoy-fin-t">Terminar consulta</div>
         <div class="hoy-fin-n">${hoyEsc(c.paciente)}</div>
@@ -11215,7 +11294,7 @@ function hoyFinDialogo(){
         <div class="hoy-fin-ops">${chips}<button onclick="hoyFinOtro('${id}')">Otro…</button></div>
         ${brackets}
         <div class="hoy-fin-pie"><button onclick="hoyFinCancelar()">Cancelar</button>
-            ${orto ? `<button class="hoy-fin-ok" ${falta ? 'disabled' : ''} onclick="hoyFinConfirmar('${id}')">${falta ? (S.recol === null ? 'Responda lo del bracket' : 'Elija los dientes') : 'Terminar consulta'}</button>`
+            ${orto || colo ? `<button class="hoy-fin-ok" ${falta ? 'disabled' : ''} onclick="hoyFinConfirmar('${id}')">${falta ? faltaTxt : 'Terminar consulta'}</button>`
                    : `<button onclick="hoyFinalizar('${id}', '')">Terminar sin elegir</button>`}</div>
     </div></div>`;
 }
@@ -11230,6 +11309,14 @@ function hoyFinOtro(id){
 }
 function hoyFinConfirmar(id){
     const S = hoyFinSel || {}, c = hoyCita(id); if(!c) return;
+    const orto = !!(pacientes[c.paciente] || {}).ortodoncia;
+    if(hoyFinEsColoc(c, S, orto)){
+        if(!S.arcada) return;
+        c.colocArcada = S.arcada; delete c.sinGarantia;
+        delete c.recol; delete c.recolT; delete c.recolGarantia;
+        hoyFinalizar(id, S.t || c.motivo || '');
+        return;
+    }
     if(S.recol === true && S.dientes.length){
         const g = hoyGarantias(c.paciente, c.id);
         c.recol = S.dientes.slice(); c.recolT = Date.now();
