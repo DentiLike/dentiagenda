@@ -3051,6 +3051,7 @@ function perIniciar(user){ perTarjeta(); }
                     ortoArcos: pac.ortoArcos || {},
                     ortoPorcentaje: pac.ortoPorcentaje || 0,
                     ortoFaseTexto: faseOrtoPaciente(pac),
+                    garantias: garantiasParaPaciente(nombre),
                     estudios: pac.estudios || [],
                     fechasCitas: fechasCitasPaciente(nombre),
                     puedeColocacion: !!colocPendiente(pac),
@@ -3061,6 +3062,13 @@ function perIniciar(user){ perTarjeta(); }
             syncPacientePublico(pac.telefono);
             // NOTA: esta función solo actualiza el doc del paciente (para Mi Sonrisa).
             // NO llama a guardarAgendaEnNube para no crear doble escritura con sellos distintos.
+        }
+        // Garantía de 48 h vigente (colocación o recolocación) para el contador de SmileLike
+        function garantiasParaPaciente(nombre){
+            try{
+                if(typeof hoyGarantias !== 'function') return [];
+                return hoyGarantias(nombre).map(g => ({ tipo: g.tipo, dientes: (g.dientes || []).map(String), hasta: g.t + 48 * 3600 * 1000 }));
+            }catch(e){ return []; }
         }
         async function sincronizarTodo(){
             if(!fbOK || !authListo) return;
@@ -3744,7 +3752,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v145';
+        const DA_VERSION = 'v146';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
