@@ -1236,6 +1236,7 @@
                 <button class="btn-3d btn-submit" style="background:var(--primary); color:#fff; margin-bottom:8px;" onclick="widgetVincular()">🔗 Vincular el widget en este dispositivo</button>
                 <button class="btn-3d btn-submit" style="font-size:0.8rem;" onclick="widgetNuevoCodigo()">Cambiar código (desvincula los widgets)</button>
             </div></details>
+            <details class="aj-sec" id="ajEntreno" ontoggle="if(this.open) entrenoEstado()"><summary>✍️ Mis trazados para entrenar al bot</summary><div class="aj-body"><div id="entrenoBox"></div></div></details>
             <details class="aj-sec" id="ajModelos" ontoggle="if(this.open) modelosEstado()"><summary>🧠 Análisis en este dispositivo</summary><div class="aj-body">
                 <div style="font-size:0.85rem; line-height:1.5; margin:8px 0;">El análisis rápido y el trazado automático corren en este dispositivo con modelos que se descargan una sola vez (unos 160 MB). En un dispositivo nuevo conviene descargarlos antes, con buen wifi.</div>
                 <div id="modelosInfo" style="font-size:0.85rem; margin-bottom:10px; color:var(--text-muted);">Revisando…</div>
@@ -3802,7 +3803,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v147';
+        const DA_VERSION = 'v148';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -6198,7 +6199,8 @@ function trazadoSeccion(p){
     return `<div class="mesa-sec" style="border:1.5px dashed var(--primary); border-radius:12px; padding:10px;">
         <label>Trazado y valores <span style="font-weight:normal; color:var(--text-muted);">solo tú lo ves</span></label>
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
-            <button class="esc-mini" onclick="trazoAbrir()">${p.trazadoPuntos ? 'Abrir / editar trazado' : 'Hacer trazado aquí'}</button>
+            <button class="esc-mini" onclick="tyAbrir()">✍️ Trazar yo mismo</button>
+            <button class="esc-mini" onclick="trazoAbrir()">${p.trazadoPuntos ? 'Abrir con el bot' : 'Trazado con el bot'}</button>
             <button class="esc-mini" onclick="mesaSubirTrazado()">${tzd ? 'Reemplazar imagen' : 'Subir trazado (imagen)'}</button>
             ${tzd ? '<button class="esc-mini" onclick="mesaQuitarTrazado()">🗑️</button>' : ''}
         </div>
@@ -6214,7 +6216,8 @@ function renderTrazadoPerfil(nombre){
     const nq = String(nombre).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     if(!tzd && !vals && !tp){
         box.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; margin:6px 0;">Aún no hay trazado.</p>
-            <button class="plan-add-btn" onclick="trazoAbrir('${nq}')">📐 Hacer trazado (Steiner)</button>`;
+            <div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="plan-add-btn" style="flex:1; width:auto;" onclick="tyAbrir('${nq}')">✍️ Trazar yo mismo (Steiner)</button>
+            <button class="plan-add-btn" style="flex:1; width:auto;" onclick="trazoAbrir('${nq}')">🤖 Trazado con el bot</button></div>`;
         return;
     }
     const fecha = (tp && tp.fecha) || (tzd && tzd.fecha);
@@ -6223,7 +6226,8 @@ function renderTrazadoPerfil(nombre){
                 ${fecha ? `<div style="color:var(--text-muted); margin-top:4px;">${new Date(fecha).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })}</div>` : ''}</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-            <button class="plan-add-btn" style="width:auto; flex:1;" onclick="trazoAbrir('${nq}')">📐 ${tp ? 'Abrir / editar trazado' : 'Hacer trazado'}</button>
+            <button class="plan-add-btn" style="width:auto; flex:1;" onclick="tyAbrir('${nq}')">✍️ Trazar yo mismo</button>
+            <button class="plan-add-btn" style="width:auto; flex:1;" onclick="trazoAbrir('${nq}')">🤖 ${tp ? 'Abrir con el bot' : 'Trazado con el bot'}</button>
             ${tzd ? `<button class="plan-add-btn" style="width:auto;" title="Descargar" onclick="descargarEstudio('${escAttr(tzd.url)}','Trazado ${nq}')">⬇️</button>` : ''}
             <button class="plan-add-btn" style="width:auto; color:#e53e3e;" title="Quitar" onclick="trazadoQuitarTodo('${nq}')">🗑️</button>
         </div>`;
@@ -6886,8 +6890,8 @@ function iaBloqueInner(){
     const F = ia.fase, FL = [['lectura', 'Lectura del caso (IA)'], ['caries', 'Caries y ausencias (IA)'], ['det', 'Detector de la panorámica'], ['bot', 'Bot de reglas']];
     const FT = { run: ['trabajando', 'var(--accent)'], ok: ['listo', '#2f855a'], err: ['falló', '#c53030'], skip: ['omitido', 'var(--text-muted)'], espera: ['en espera', 'var(--text-muted)'] };
     const progreso = F ? `<div style="margin-top:8px; padding:6px 8px; border-radius:8px; background:rgba(0,0,0,.04);">${FL.map(f => { const x = F[f[0]] || { e: 'espera' }, t = FT[x.e] || FT.espera; return `<div style="font-size:0.78rem; margin:2px 0; display:flex; gap:6px; align-items:baseline;"><b style="min-width:158px;">${f[1]}</b><span style="color:${t[1]};${x.e === 'run' ? ' font-weight:bold;' : ''}">${t[0]}${x.e === 'run' ? '…' : ''}</span>${x.t && x.t !== 'listo' ? `<span class="esc-sub" style="flex:1; min-width:0;${x.e === 'err' ? ' color:#c53030;' : ''}">${escHtml(String(x.t).slice(0, 260))}</span>` : ''}</div>`; }).join('')}</div>` : '';
-    const dd = mesa.d, hayCajas = dd.cariesImg && ((dd.cariesDet || []).some(x => !x.x && x.box) || (dd.impDet || []).some(x => !x.x && x.box));
-    const panoIn = dd.cariesImg && !cargando ? `<div style="margin-top:8px;"><div style="position:relative; cursor:zoom-in;" onclick="cariesVer()"><img src="${escAttr(dd.cariesImg)}" style="width:100%; display:block; border-radius:8px;">${hayCajas ? cariesCajasHtml() : ''}</div><div class="esc-sub" style="margin-top:3px;">${hayCajas ? 'Rojo: caries profunda · naranja: media · amarillo: superficial · azul punteado: impactado. Toca para ampliar. Los recuadros son aproximados: verifica.' : 'Sin hallazgos que dibujar en la panorámica.'}</div></div>` : '';
+    const dd = mesa.d, hayCajas = dd.cariesImg && ((dd.cariesDet || []).some(x => !x.x && x.box) || (dd.impDet || []).some(x => !x.x && x.box) || (dd.cariesZonas || []).some(x => !x.x && x.box));
+    const panoIn = dd.cariesImg && !cargando ? `<div style="margin-top:8px;"><div style="position:relative; cursor:zoom-in;" onclick="cariesVer()"><img src="${escAttr(dd.cariesImg)}" style="width:100%; display:block; border-radius:8px;">${hayCajas ? cariesCajasHtml() : ''}</div><div class="esc-sub" style="margin-top:3px;">${hayCajas ? 'Rojo: caries profunda · naranja: media · amarillo: superficial' + (PANO_SOLO_CARIES ? '' : ' · azul punteado: impactado') + '. Toca para ampliar. Los recuadros son aproximados: verifica.' : 'Sin hallazgos que dibujar en la panorámica.'}${PANO_SOLO_CARIES ? cariesZonasPanel() : ''}</div></div>` : '';
     const estado = cargando ? '' : (rr ? `<div class="esc-sub" style="margin-top:8px; color:#2f855a;"><b>Lectura lista.</b> ${(rr.r.hall || []).length} hallazgo(s) marcado(s)${nCar ? ' · ' + nCar + ' diente(s) con caries' : ''}. Revisa y confirma en el paso 3.</div>` : (conLlave.length ? '' : '<div class="esc-sub" style="margin-top:8px; color:#b7791f;">Aún no hay llave de IA en este dispositivo: cárgala en Mi consultorio → Laboratorio IA.</div>'));
     return `<div class="mesa-sec" style="border:1.5px dashed var(--accent); border-radius:12px; padding:10px;">
         <label>Análisis: IA + bot <span style="font-weight:normal; color:var(--text-muted);">la IA lee el caso, el detector marca la panorámica y el bot aplica tus reglas; tú verificas</span></label>
@@ -7103,6 +7107,46 @@ async function iaGuardarConfig(){
 }
 </script>
 
+<style>
+#tyModal{position:fixed; inset:0; z-index:1250; background:#0b1622; display:none; flex-direction:column; color:#e6edf5; font-family:inherit}
+#tyModal .ty-top{display:flex; align-items:center; gap:8px; padding:8px 10px; background:#10202f; border-bottom:1px solid #1f3346}
+#tyModal .ty-tit{flex:1; min-width:0; font-weight:700; font-size:1rem} #tyModal .ty-tit span{display:block; font-weight:500; font-size:.8rem; color:#9fb3c8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#tyModal select{max-width:38%; background:#16293b; color:#e6edf5; border:1px solid #2a4258; border-radius:8px; padding:6px}
+#tyModal .ty-x{background:#1d3347; color:#fff; border:0; border-radius:8px; padding:8px 12px; font-weight:700}
+#tyModal .ty-main{flex:1; display:flex; min-height:0}
+#tyVista{flex:1; position:relative; min-width:0; touch-action:none; overflow:hidden; cursor:crosshair}
+#tyVista canvas{position:absolute; left:0; top:0}
+#tyLupa{display:none; border-radius:50%; pointer-events:none; box-shadow:0 4px 18px rgba(0,0,0,.6); z-index:2}
+#tyLado{width:340px; overflow-y:auto; padding:10px; background:#10202f; border-left:1px solid #1f3346}
+#tyModal .ty-guia{background:#16293b; border-radius:12px; padding:10px}
+#tyModal .ty-paso{font-size:.78rem; color:#9fb3c8} #tyModal .ty-pt{font-size:1.25rem; font-weight:800; margin:2px 0} #tyModal .ty-pt span{font-size:.85rem; color:#9fb3c8; font-weight:600}
+#tyModal .ty-desc{font-size:.88rem; line-height:1.45; color:#d6e2ee}
+#tyModal .ty-sug{margin-top:8px; background:rgba(255,212,0,.1); border:1px dashed #ffd400; border-radius:10px; padding:8px; font-size:.82rem; color:#ffe680}
+#tyModal .ty-chips{display:flex; flex-wrap:wrap; gap:5px; margin:10px 0}
+#tyModal .ty-chip{border:1.5px solid #2a4258; background:#16293b; color:#c9d6e6; border-radius:99px; padding:5px 10px; font-weight:700; font-size:.8rem}
+#tyModal .ty-chip.ok{border-color:#2fa8a4; color:#7fe0d4} #tyModal .ty-chip.on{background:#e6edf5; color:#0b1622; border-color:#e6edf5}
+#tyModal .ty-fila{display:flex; gap:6px; margin-top:8px} #tyModal .ty-fila .ty-b{flex:1}
+#tyModal .ty-herr{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+#tyModal .ty-b{background:#1d3347; color:#e6edf5; border:1px solid #2a4258; border-radius:10px; padding:8px 10px; font-weight:600; font-size:.82rem}
+#tyModal .ty-b.ty-prim{background:#2fa8a4; border-color:#2fa8a4; color:#04342c} #tyModal .ty-ancho{width:100%; margin-top:8px}
+#tyModal .ty-ayuda{font-size:.75rem; color:#8aa0b6; margin-top:8px; line-height:1.4}
+#tyModal .ty-res{margin-top:10px; background:#16293b; border-radius:12px; padding:8px 10px} #tyModal .ty-res-t{font-weight:700; font-size:.85rem; margin-bottom:4px}
+#tyModal .ty-res table{width:100%; font-size:.82rem; border-collapse:collapse} #tyModal .ty-res td{padding:2px 0}
+#tyModal .ty-guardar{width:100%; margin-top:10px; background:#2fa8a4; color:#04342c; border:0; border-radius:12px; padding:12px; font-weight:800; font-size:1rem}
+#tyModal .ty-guardar:disabled{opacity:.45}
+@media (max-width: 820px){ #tyModal .ty-main{flex-direction:column} #tyVista{flex:none; height:58vh} #tyLado{width:auto; flex:1; border-left:0; border-top:1px solid #1f3346} }
+</style>
+<div id="tyModal">
+  <div class="ty-top">
+    <div class="ty-tit">Trazar yo mismo · Steiner<span id="tyNom"></span></div>
+    <select id="tySel" onchange="tyCambiarImagen(this.value)"></select>
+    <button class="ty-x" onclick="tyCerrar()">Cerrar</button>
+  </div>
+  <div class="ty-main">
+    <div id="tyVista"><canvas id="tyCanvas"></canvas><canvas id="tyLupa"></canvas></div>
+    <div id="tyLado"></div>
+  </div>
+</div>
 <div class="modal-overlay" id="trazoModal" style="z-index:1200;">
   <div class="modal" style="max-width:980px; padding:1rem;">
     <div class="modal-header">
@@ -7336,6 +7380,310 @@ function trazoAbrir(nombre){
     trazoPintarShell(est, inicial);
     if(inicial) trazoCargar(inicial.url, pre && pre.url === inicial.url ? pre : null);
     else document.getElementById('trazoInfo').textContent = 'Este paciente no tiene estudios. Abre una radiografía desde tu equipo.';
+}
+// ============ TRAZAR YO MISMO (Steiner guiado, con lupa) · cada trazado tuyo queda guardado para entrenar al bot ============
+// Solo se dibujan tus puntos: nada de líneas ni puntos construidos por el bot. El bot, si se lo pides, solo sugiere.
+const TY_IDS = ['S', 'N', 'A', 'B', 'Pog', 'Gn', 'Me', 'Go', 'ANS', 'PNS', 'U1', 'U1A', 'L1', 'L1A'];
+const TY_GUIA = {
+    S: ['Sella', 'Centro geométrico de la silla turca.'],
+    N: ['Nasion', 'Punto más anterior de la sutura frontonasal.'],
+    A: ['Punto A', 'Punto más profundo de la concavidad anterior del maxilar, entre la espina nasal anterior y el incisivo superior.'],
+    B: ['Punto B', 'Punto más profundo de la concavidad anterior de la sínfisis, entre el incisivo inferior y el mentón.'],
+    Pog: ['Pogonion', 'Punto más anterior del mentón óseo.'],
+    Gn: ['Gnation', 'Punto del contorno del mentón entre Pogonion y Menton: el más anterior e inferior.'],
+    Me: ['Menton', 'Punto más inferior de la sínfisis mandibular.'],
+    Go: ['Gonion', 'En el ángulo mandibular: donde la bisectriz de las tangentes a la rama y al borde inferior corta el contorno.'],
+    ANS: ['Espina nasal anterior', 'Punta de la espina nasal anterior.'],
+    PNS: ['Espina nasal posterior', 'Punto más posterior del paladar duro.'],
+    U1: ['Incisivo superior · borde', 'Borde incisal del incisivo central superior más adelantado.'],
+    U1A: ['Incisivo superior · ápice', 'Ápice de la raíz del mismo incisivo superior.'],
+    L1: ['Incisivo inferior · borde', 'Borde incisal del incisivo central inferior más adelantado.'],
+    L1A: ['Incisivo inferior · ápice', 'Ápice de la raíz del mismo incisivo inferior.']
+};
+const TY_CANAL = { U1: 'UIT', U1A: 'UIA', L1: 'LIT', L1A: 'LIA' };   // nombre del punto en el modelo del bot
+function tyColor(id){ const p = TRAZO_TODOS.find(x => x.id === id); return p ? p.c : '#ffd400'; }
+let ty = null;
+function tyInfo(t){ const el = document.getElementById('tyLado'); if(el) el.innerHTML = `<div class="ty-guia"><div class="ty-desc">${escHtml(t)}</div></div>`; }
+function tyAbrir(nombre){
+    const n0 = nombre || (typeof mesa !== 'undefined' && mesa && mesa.nombre); if(!n0 || !pacientes[n0]) return;
+    const p = pacientes[n0], est = (p.estudios || []).filter(e => !e.bot);
+    tz = { nombre: n0, img: null, w: 0, h: 0, pts: {}, hist: [], idx: 0, zoom: 1, mmpx: null, calib: null, fuente: '', est: {}, manual: true, soloPuntos: true, sug: null, usoBot: [] };
+    ty = { s: 1, ox: 0, oy: 0, mover: false, punteros: new Map(), pinch: null, huboPinch: false, arrastre: null, sugVer: true, cur: 0, cambios: false };
+    const lat = est.filter(e => /later|tele|ceph|cefal/i.test(e.nombre || ''));
+    let ini = lat.length ? lat[lat.length - 1] : (est.length ? est[est.length - 1] : null);
+    const tp = p.trazadoPuntos;
+    if(tp && tp.manual && tp.url && est.some(e => e.url === tp.url)) ini = est.find(e => e.url === tp.url);
+    document.getElementById('tyNom').textContent = n0;
+    document.getElementById('tySel').innerHTML = est.map(e => `<option value="${escAttr(e.url)}"${ini && ini.url === e.url ? ' selected' : ''}>${escHtml(e.nombre || 'Estudio')}</option>`).join('') + '<option value="__equipo">📂 Abrir desde mi equipo…</option>';
+    document.getElementById('tyModal').style.display = 'flex';
+    tyEventos();
+    if(ini) tyCargar(ini.url, tp && tp.manual && tp.url === ini.url ? tp : null);
+    else { tyDibujar(); tyInfo('Este paciente no tiene estudios. Elige "Abrir desde mi equipo" arriba.'); }
+}
+function tyCambiarImagen(v){
+    if(v === '__equipo'){
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+        inp.onchange = () => { const f = inp.files && inp.files[0]; if(f) tyCargar(f, null); };
+        inp.click(); return;
+    }
+    tyCargar(v, null);
+}
+async function tyCargar(fuente, pre){
+    tyInfo('Cargando imagen…');
+    try{
+        let blob;
+        if(typeof fuente === 'string'){
+            let r; try{ r = await fetch(fuente); }catch(e){ throw new Error('No pude leer la imagen (permiso de Storage). Usa "Abrir desde mi equipo".'); }
+            if(!r.ok) throw new Error('No se pudo leer la imagen (' + r.status + ').');
+            blob = await r.blob();
+        }else blob = fuente;
+        const img = new Image();
+        await new Promise((ok, ko) => { img.onload = ok; img.onerror = () => ko(new Error('Imagen no válida.')); img.src = URL.createObjectURL(blob); });
+        if(!tz) return;
+        Object.assign(tz, { img: img, w: img.naturalWidth, h: img.naturalHeight, fuente: typeof fuente === 'string' ? fuente : '', pts: {}, hist: [], mmpx: null, calib: null, sug: null, sugCargando: false, usoBot: [] });
+        if(pre && pre.w === tz.w && pre.h === tz.h){ TY_IDS.forEach(id => { if(pre.pts && pre.pts[id]) tz.pts[id] = { x: pre.pts[id].x, y: pre.pts[id].y }; }); tz.mmpx = pre.mmpx || null; }
+        const k = TY_IDS.findIndex(id => !tz.pts[id]); ty.cur = k < 0 ? TY_IDS.length : k; ty.cambios = false;
+        tyAjustar(); tyPintarLado();
+    }catch(e){ tyInfo('⚠️ ' + (e.message || e)); }
+}
+function tyCerrar(forzar){
+    if(!forzar && ty && ty.cambios && !confirm('¿Salir sin guardar? Se pierden los puntos que colocaste.')) return;
+    tyLupaOcultar();
+    document.getElementById('tyModal').style.display = 'none';
+    tz = null; ty = null;
+}
+// ----- vista: escala y desplazamiento (imagen → pantalla) -----
+function tyTam(){
+    const v = document.getElementById('tyVista'), cv = document.getElementById('tyCanvas'), dpr = window.devicePixelRatio || 1, W = v.clientWidth, H = v.clientHeight;
+    if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+    return { W: W, H: H, dpr: dpr };
+}
+function tyEscMin(){ const { W, H } = tyTam(); return Math.min(W / tz.w, H / tz.h); }
+function tyAjustar(){ if(!tz || !tz.img || !ty) return; const { W, H } = tyTam(); ty.s = tyEscMin(); ty.ox = (W - tz.w * ty.s) / 2; ty.oy = (H - tz.h * ty.s) / 2; tyDibujar(); }
+function tyZoom(f, cx, cy){
+    if(!tz || !tz.img || !ty) return; const { W, H } = tyTam(); if(cx == null){ cx = W / 2; cy = H / 2; }
+    const s2 = Math.max(tyEscMin() * 0.9, Math.min(8, ty.s * f));
+    ty.ox = cx - (cx - ty.ox) * s2 / ty.s; ty.oy = cy - (cy - ty.oy) * s2 / ty.s; ty.s = s2; tyDibujar();
+}
+function tyAImg(cx, cy){ return { x: (cx - ty.ox) / ty.s, y: (cy - ty.oy) / ty.s }; }
+function tyDibujar(){
+    if(!ty) return; const cv = document.getElementById('tyCanvas'); if(!cv) return;
+    const { W, H, dpr } = tyTam(), c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#0b1622'; c.fillRect(0, 0, W, H);
+    if(!tz || !tz.img) return;
+    c.imageSmoothingQuality = 'high'; c.drawImage(tz.img, ty.ox, ty.oy, tz.w * ty.s, tz.h * ty.s);
+    const idAct = TY_IDS[ty.cur];
+    const sg = idAct && tz.sug && ty.sugVer && !tz.calib ? tz.sug[idAct] : null;
+    if(sg){
+        const x = ty.ox + sg.x * ty.s, y = ty.oy + sg.y * ty.s;
+        c.setLineDash([5, 4]); c.lineWidth = 2; c.strokeStyle = '#ffd400'; c.beginPath(); c.arc(x, y, 15, 0, 6.3); c.stroke(); c.setLineDash([]);
+        c.font = 'bold 12px sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText('bot', x + 18, y + 4); c.fillStyle = '#ffd400'; c.fillText('bot', x + 18, y + 4);
+    }
+    c.font = 'bold 13px sans-serif';
+    TY_IDS.forEach(id => {
+        const q = tz.pts[id]; if(!q) return;
+        const x = ty.ox + q.x * ty.s, y = ty.oy + q.y * ty.s, act = id === idAct;
+        c.beginPath(); c.arc(x, y, act ? 6 : 4.5, 0, 6.3); c.fillStyle = tyColor(id); c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+        if(act){ c.beginPath(); c.arc(x, y, 12, 0, 6.3); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke(); }
+        c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(id, x + 9, y - 8); c.fillStyle = '#fff'; c.fillText(id, x + 9, y - 8);
+    });
+    if(tz.calib) tz.calib.forEach(q => { c.beginPath(); c.arc(ty.ox + q.x * ty.s, ty.oy + q.y * ty.s, 5, 0, 6.3); c.fillStyle = '#ffd400'; c.fill(); });
+}
+// ----- lupa: muestra ampliado lo que queda bajo el dedo, con una cruz en el punto exacto -----
+function tyLupa(p){
+    const L = document.getElementById('tyLupa'), v = document.getElementById('tyVista'); if(!L || !tz || !tz.img) return;
+    const D = 160, dpr = window.devicePixelRatio || 1;
+    if(L.width !== D * dpr){ L.width = D * dpr; L.height = D * dpr; L.style.width = D + 'px'; L.style.height = D + 'px'; }
+    let lx = p.x - D / 2, ly = p.y - D - 46; if(ly < 4) ly = Math.min(v.clientHeight - D - 4, p.y + 46);
+    L.style.left = Math.max(4, Math.min(v.clientWidth - D - 4, lx)) + 'px'; L.style.top = ly + 'px'; L.style.display = 'block';
+    const c = L.getContext('2d'), z = Math.min(8, Math.max(ty.s * 3, tyEscMin() * 3)), q = tyAImg(p.x, p.y), m = D / 2;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, D, D);
+    c.save(); c.beginPath(); c.arc(m, m, m, 0, 6.3); c.clip(); c.fillStyle = '#000'; c.fillRect(0, 0, D, D);
+    c.imageSmoothingQuality = 'high'; c.drawImage(tz.img, m - q.x * z, m - q.y * z, tz.w * z, tz.h * z);
+    TY_IDS.forEach(id => { const r = tz.pts[id]; if(!r || id === TY_IDS[ty.cur]) return; const x = m + (r.x - q.x) * z, y = m + (r.y - q.y) * z; if(x < -8 || y < -8 || x > D + 8 || y > D + 8) return; c.beginPath(); c.arc(x, y, 4, 0, 6.3); c.fillStyle = tyColor(id); c.fill(); });
+    c.strokeStyle = '#39ff88'; c.lineWidth = 1.5; c.beginPath();
+    [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([a, b]) => { c.moveTo(m + a * 5, m + b * 5); c.lineTo(m + a * 20, m + b * 20); });
+    c.stroke(); c.restore();
+    c.beginPath(); c.arc(m, m, m - 1.5, 0, 6.3); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke();
+}
+function tyLupaOcultar(){ const L = document.getElementById('tyLupa'); if(L) L.style.display = 'none'; }
+// ----- toques: un dedo coloca (con lupa), dos dedos acercan y mueven; rueda del mouse = zoom -----
+function tyPos(e){ const r = document.getElementById('tyVista').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function tyEventos(){
+    const v = document.getElementById('tyVista'); if(v._ty) return; v._ty = true;
+    v.addEventListener('pointerdown', e => {
+        if(!ty || !tz || !tz.img) return; e.preventDefault();
+        try{ v.setPointerCapture(e.pointerId); }catch(er){}
+        ty.punteros.set(e.pointerId, tyPos(e));
+        if(ty.punteros.size >= 2){
+            const [a, b] = [...ty.punteros.values()];
+            ty.huboPinch = true; ty.arrastre = null; tyLupaOcultar();
+            ty.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, s: ty.s, ox: ty.ox, oy: ty.oy };
+            return;
+        }
+        if(ty.mover || e.button === 1 || e.button === 2){ ty.arrastre = { modo: 'mover', p0: tyPos(e), ox: ty.ox, oy: ty.oy }; return; }
+        ty.arrastre = { modo: 'poner', p: tyPos(e) }; tyLupa(ty.arrastre.p);
+    });
+    v.addEventListener('pointermove', e => {
+        if(!ty || !ty.punteros.has(e.pointerId)) return;
+        ty.punteros.set(e.pointerId, tyPos(e));
+        if(ty.pinch && ty.punteros.size >= 2){
+            const [a, b] = [...ty.punteros.values()], P = ty.pinch, d = Math.hypot(a.x - b.x, a.y - b.y), mm = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+            const s2 = Math.max(tyEscMin() * 0.9, Math.min(8, P.s * d / Math.max(1, P.d)));
+            ty.ox = mm.x - (P.m.x - P.ox) * s2 / P.s; ty.oy = mm.y - (P.m.y - P.oy) * s2 / P.s; ty.s = s2; tyDibujar(); return;
+        }
+        const A = ty.arrastre; if(!A) return;
+        const q = tyPos(e);
+        if(A.modo === 'mover'){ ty.ox = A.ox + q.x - A.p0.x; ty.oy = A.oy + q.y - A.p0.y; tyDibujar(); return; }
+        A.p = q; tyLupa(q);
+    });
+    const fin = (e, cancel) => {
+        if(!ty) return;
+        ty.punteros.delete(e.pointerId);
+        const A = ty.arrastre;
+        if(ty.huboPinch){ if(!ty.punteros.size){ ty.huboPinch = false; ty.pinch = null; } ty.arrastre = null; tyLupaOcultar(); return; }
+        ty.arrastre = null; tyLupaOcultar();
+        if(!cancel && A && A.modo === 'poner') tyPoner(tyAImg(A.p.x, A.p.y));
+    };
+    v.addEventListener('pointerup', e => fin(e, false));
+    v.addEventListener('pointercancel', e => fin(e, true));
+    v.addEventListener('contextmenu', e => e.preventDefault());
+    v.addEventListener('wheel', e => { if(!ty) return; e.preventDefault(); const q = tyPos(e); tyZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, q.x, q.y); }, { passive: false });
+    window.addEventListener('resize', () => { if(ty && tz && tz.img) tyAjustar(); });
+}
+function tyPoner(q){
+    if(!tz || !tz.img) return;
+    if(q.x < 0 || q.y < 0 || q.x > tz.w || q.y > tz.h) return;
+    if(tz.calib){
+        tz.calib.push(q);
+        if(tz.calib.length === 2){
+            const d = Math.hypot(tz.calib[1].x - tz.calib[0].x, tz.calib[1].y - tz.calib[0].y);
+            const mm = parseFloat(String(prompt('¿Cuántos milímetros mide esa distancia? (por ejemplo 10 si usaste 1 cm de la regla)') || '').replace(',', '.'));
+            tz.calib = null; if(mm > 0 && d > 0){ tz.mmpx = mm / d; ty.cambios = true; }
+        }
+        tyPintarLado(); tyDibujar(); return;
+    }
+    const id = TY_IDS[ty.cur]; if(!id) return;
+    tz.pts[id] = { x: q.x, y: q.y }; ty.cambios = true;
+    tz.usoBot = (tz.usoBot || []).filter(x => x !== id);
+    tySiguientePendiente(); tyPintarLado(); tyDibujar();
+}
+function tySiguientePendiente(){
+    const i = TY_IDS.findIndex((id, k) => k > ty.cur && !tz.pts[id]), j = TY_IDS.findIndex(id => !tz.pts[id]);
+    ty.cur = i >= 0 ? i : (j >= 0 ? j : TY_IDS.length);
+}
+function tyIr(i){ if(!ty || !tz) return; tz.calib = null; ty.cur = Math.max(0, Math.min(TY_IDS.length, i)); tyPintarLado(); tyDibujar(); }
+function tyBorrarPunto(){ const id = TY_IDS[ty.cur]; if(!id || !tz.pts[id]) return; delete tz.pts[id]; ty.cambios = true; tyPintarLado(); tyDibujar(); }
+function tyCalibrar(){ if(!tz || !tz.img) return; tz.calib = []; tyPintarLado(); tyDibujar(); }
+// ----- el bot solo sugiere: un aro punteado en el punto actual; tú decides -----
+async function tySugerir(){
+    if(!tz || !tz.img || tz.sugCargando) return;
+    tz.sugCargando = true; tyPintarLado();
+    const img = tz.img;
+    try{
+        const res = await cephDetectar(img);
+        if(!tz || tz.img !== img) return;
+        const s = {}; TY_IDS.forEach(id => { const r = res[TY_CANAL[id] || id]; if(r && isFinite(r.x) && isFinite(r.y)) s[id] = { x: r.x, y: r.y, conf: r.conf }; });
+        tz.sug = s; ty.sugVer = true;
+    }catch(e){ daToast('El bot no pudo sugerir: ' + (e.message || e), 'err'); }
+    if(tz){ tz.sugCargando = false; tyPintarLado(); tyDibujar(); }
+}
+function tyUsarSug(){
+    const id = TY_IDS[ty.cur], s = tz && tz.sug && tz.sug[id]; if(!s) return;
+    tz.pts[id] = { x: s.x, y: s.y }; ty.cambios = true;
+    tz.usoBot = (tz.usoBot || []).filter(x => x !== id).concat([id]);
+    tySiguientePendiente(); tyPintarLado(); tyDibujar();
+}
+function tyResultadosHtml(m){
+    const filas = Object.keys(TRAZO_REF).filter(k => m[k] != null).map(k => {
+        const r = TRAZO_REF[k], e = trazoEstado(k, m[k]), col = e === 'normal' ? '#2f855a' : '#c05621';
+        return `<tr><td>${escHtml(r[2])}</td><td style="text-align:right; font-weight:bold; color:${col};">${m[k]}${r[3]}</td><td style="text-align:right; color:#8a97ab;">${r[0]} ± ${r[1]}</td></tr>`;
+    }).join('');
+    const cl = trazoClase(m);
+    return filas ? `<div class="ty-res"><div class="ty-res-t">Steiner${cl ? ' · Clase ' + cl + ' esqueletal' : ''}${tz.mmpx ? '' : ' · mm sin calibrar'}</div><table>${filas}</table></div>` : '';
+}
+function tyPintarLado(){
+    const el = document.getElementById('tyLado'); if(!el || !tz || !ty) return;
+    if(!tz.img){ return; }
+    const n = TY_IDS.length, hechos = TY_IDS.filter(id => tz.pts[id]).length, id = TY_IDS[ty.cur], g = id ? TY_GUIA[id] : null;
+    const sg = id && tz.sug ? tz.sug[id] : null;
+    const guia = tz.calib
+        ? `<div class="ty-paso">Calibrar milímetros</div><div class="ty-pt">Toca ${tz.calib.length ? 'el segundo' : 'el primer'} extremo</div><div class="ty-desc">Usa una distancia conocida, por ejemplo 10 mm de la regla de la imagen.</div><button class="ty-b" style="margin-top:6px;" onclick="tz.calib = null; tyPintarLado(); tyDibujar();">Cancelar calibración</button>`
+        : id ? `<div class="ty-paso">Punto ${ty.cur + 1} de ${n}${tz.pts[id] ? ' · ya está; vuelve a tocar la imagen para corregirlo' : ''}</div><div class="ty-pt" style="color:${tyColor(id)};">${escHtml(g[0])} <span>${id}</span></div><div class="ty-desc">${escHtml(g[1])}</div>`
+        : `<div class="ty-paso">${hechos} de ${n} puntos</div><div class="ty-pt">Revisa y guarda</div><div class="ty-desc">Toca un punto de la lista para corregirlo.</div>`;
+    const bot = tz.sugCargando ? `<div class="ty-sug">El bot está buscando los puntos… (la primera vez descarga su modelo)</div>`
+        : !tz.sug ? `<button class="ty-b ty-ancho" onclick="tySugerir()">Pedir sugerencias al bot</button>`
+        : (id && sg && !tz.calib ? `<div class="ty-sug">Sugerencia del bot: aro amarillo punteado · ${Math.round((sg.conf || 0) * 100)} % de confianza
+            <div class="ty-fila"><button class="ty-b" onclick="tyUsarSug()">Usar sugerencia</button><button class="ty-b" onclick="ty.sugVer = !ty.sugVer; tyPintarLado(); tyDibujar();">${ty.sugVer ? 'Ocultar' : 'Mostrar'}</button></div></div>` : '');
+    const chips = TY_IDS.map((x, i) => `<button class="ty-chip${tz.pts[x] ? ' ok' : ''}${i === ty.cur ? ' on' : ''}" title="${escAttr(TY_GUIA[x][0])}" onclick="tyIr(${i})">${x}</button>`).join('');
+    const m = hechos >= 4 ? trazoMedir(tz.pts, tz.mmpx) : null;
+    el.innerHTML = `<div class="ty-guia">${guia}</div>${bot}
+        <div class="ty-chips">${chips}</div>
+        <div class="ty-fila"><button class="ty-b" onclick="tyIr(ty.cur - 1)">‹ Anterior</button><button class="ty-b ty-prim" onclick="tyIr(ty.cur + 1)">Siguiente ›</button></div>
+        <div class="ty-herr"><button class="ty-b" onclick="tyZoom(1.4)">Acercar</button><button class="ty-b" onclick="tyZoom(1 / 1.4)">Alejar</button><button class="ty-b" onclick="tyAjustar()">Ajustar</button>
+            <button class="ty-b${ty.mover ? ' ty-prim' : ''}" onclick="ty.mover = !ty.mover; tyPintarLado();">Mover imagen</button><button class="ty-b" onclick="tyBorrarPunto()">Borrar punto</button><button class="ty-b" onclick="tyCalibrar()">${tz.mmpx ? 'mm calibrados ✓' : 'Calibrar mm'}</button></div>
+        <div class="ty-ayuda">Toca y arrastra: la lupa muestra dónde cae el punto y al soltar se coloca. Con dos dedos acercas y mueves la imagen.</div>
+        ${m ? tyResultadosHtml(m) : ''}
+        <button class="ty-guardar" onclick="tyGuardar()" ${hechos >= 4 ? '' : 'disabled'}>Guardar trazado${hechos < n ? ' (' + hechos + ' de ' + n + ')' : ''}</button>`;
+}
+function tyTotalEntreno(){ let n = 0; Object.keys(pacientes).forEach(k => { n += ((pacientes[k] || {}).trazosDoctor || []).length; }); return n; }
+async function tyGuardar(){
+    if(!tz || !tz.img) return;
+    const P = tz.pts;
+    if(!(P.S && P.N && P.A && P.B)){ alert('Coloca por lo menos S, N, A y B para guardar.'); return; }
+    const nombre = tz.nombre, p = pacientes[nombre]; if(!p) return;
+    Object.keys(P).forEach(k => { if(!TY_IDS.includes(k)) delete P[k]; });   // solo tus puntos
+    tz.est = {}; tz.soloPuntos = true;
+    const reg = tz.fuente ? { url: tz.fuente, w: tz.w, h: tz.h, pts: JSON.parse(JSON.stringify(P)), mmpx: tz.mmpx || null, bot: (tz.usoBot || []).slice(), completo: TY_IDS.every(id => P[id]), fecha: Date.now() } : null;
+    const antes = p.trazadoPuntos && p.trazadoPuntos.fecha;
+    await trazoGuardar();   // valores de Steiner + imagen con solo tus puntos
+    const tp = p.trazadoPuntos;
+    if(!tp || tp.fecha === antes) return;   // no se guardó
+    tp.manual = true; delete tp.auto; delete tp.dudosos;
+    if(reg) p.trazosDoctor = (Array.isArray(p.trazosDoctor) ? p.trazosDoctor : []).filter(r => r.url !== reg.url).concat([reg]);
+    guardarPlan(nombre);
+    tyCerrar(true);
+    try{ renderTrazadoPerfil(nombre); }catch(e){}
+    daToast(reg ? 'Trazado guardado · llevas ' + tyTotalEntreno() + ' para entrenar a tu bot' : 'Trazado guardado. Para que cuente para entrenar, abre la lateral desde los estudios del paciente.', 'ok');
+}
+// ----- Ajustes: banco de trazados para entrenar al bot -----
+function entrenoEstado(){
+    const box = document.getElementById('entrenoBox'); if(!box) return;
+    const regs = []; Object.keys(pacientes).forEach(k => ((pacientes[k] || {}).trazosDoctor || []).forEach(r => regs.push(r)));
+    const n = regs.length, comp = regs.filter(r => r.completo).length, pct = Math.min(100, Math.round(n));
+    box.innerHTML = `<div style="font-size:0.85rem;"><b>${n}</b> trazado(s) tuyo(s)${n ? ' · ' + comp + ' completo(s) con los 14 puntos' : ''}</div>
+        <div style="height:8px; background:rgba(0,0,0,.08); border-radius:9px; margin:6px 0 2px; overflow:hidden;"><div style="width:${pct}%; height:100%; background:#2fa8a4;"></div></div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">${n} de 100 recomendados para reentrenar el modelo con tus radiografías.</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">Se suman con "Trazar yo mismo" en el expediente o en el análisis. El paquete trae las laterales y tus puntos (sin nombres de pacientes en los archivos).</div>
+        <button class="btn-3d" style="width:100%; margin-top:8px; padding:0.6rem;" onclick="entrenoDescargar()" ${n ? '' : 'disabled'}>Descargar paquete (ZIP)</button>
+        <div id="entrenoMsg" style="font-size:0.75rem; color:var(--accent); margin-top:4px;"></div>`;
+}
+async function entrenoDescargar(){
+    const regs = []; Object.keys(pacientes).forEach(k => ((pacientes[k] || {}).trazosDoctor || []).forEach(r => regs.push(r)));
+    const msg = t => { const e = document.getElementById('entrenoMsg'); if(e) e.textContent = t; };
+    if(!regs.length) return;
+    try{
+        msg('Preparando…');
+        await detCargarScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+        const zip = new JSZip(), etq = []; let fallo = 0;
+        for(let i = 0; i < regs.length; i++){
+            const r = regs[i]; msg('Descargando radiografía ' + (i + 1) + ' de ' + regs.length + '…');
+            try{
+                const res = await fetch(r.url); if(!res.ok) throw new Error(res.status);
+                const b = await res.blob(), ext = /png/i.test(b.type) ? 'png' : 'jpg', arch = 'imagenes/lateral_' + String(i + 1).padStart(3, '0') + '.' + ext;
+                zip.file(arch, b);
+                const pts = {}; Object.keys(r.pts || {}).forEach(k => { pts[k] = [Math.round(r.pts[k].x * 10) / 10, Math.round(r.pts[k].y * 10) / 10]; });
+                etq.push({ archivo: arch, ancho: r.w, alto: r.h, mm_por_px: r.mmpx || null, puntos: pts, aceptados_del_bot: r.bot || [], completo: !!r.completo, fecha: new Date(r.fecha).toISOString().slice(0, 10) });
+            }catch(e){ fallo++; }
+        }
+        zip.file('etiquetas.json', JSON.stringify({ version: 1, origen: 'DentiAgenda · Trazar yo mismo (Steiner)', coordenadas: 'pixeles de la imagen original [x, y]', puntos: TY_IDS, nombres: Object.fromEntries(TY_IDS.map(id => [id, TY_GUIA[id][0]])), trazados: etq }, null, 1));
+        zip.file('LEEME.txt', 'Trazados cefalométricos hechos a mano por el doctor en DentiAgenda.\n\nimagenes/: radiografías laterales originales.\netiquetas.json: por cada imagen, los 14 puntos de Steiner en píxeles [x, y] de la imagen original.\n"aceptados_del_bot" lista los puntos donde el doctor aceptó la sugerencia del bot (también quedan verificados por él).\n\nOjo: algunas radiografías traen impreso el nombre del paciente; comparte este paquete solo para entrenar el modelo.\n');
+        msg('Armando el ZIP…');
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dentiagenda-trazados-' + fechaAISO(new Date()) + '.zip';
+        document.body.appendChild(a); a.click(); a.remove();
+        msg(etq.length + ' trazado(s) en el paquete' + (fallo ? ' · ' + fallo + ' radiografía(s) no se pudieron descargar' : '') + '.');
+    }catch(e){ msg('No se pudo armar el paquete: ' + (e.message || e)); }
 }
 function trazoCerrar(){ document.getElementById('trazoModal').style.display = 'none'; tz = null; }
 function trazoPintarShell(est, sel){
@@ -7602,6 +7950,7 @@ function trazoCalibrar(){ if(!tz || !tz.img) return; tz.calib = []; trazoSiguien
 function trazoLinea(ctx, a, b, color, w){ if(!a || !b) return; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); }
 function trazoPintarSobre(ctx, w, h, k, conTexto, m){
     const P = tz.pts, lw = 1.6 * k;
+    if(!tz.soloPuntos){
     trazoLinea(ctx, P.S, P.N, 'rgba(255,255,255,0.9)', lw);
     trazoLinea(ctx, P.N, P.A, 'rgba(100,200,255,0.9)', lw);
     trazoLinea(ctx, P.N, P.B, 'rgba(255,180,100,0.9)', lw);
@@ -7616,10 +7965,12 @@ function trazoPintarSobre(ctx, w, h, k, conTexto, m){
     trazoLinea(ctx, P.A, P.Pog, 'rgba(252,129,129,0.7)', fino); trazoLinea(ctx, P.Pn, P.Pogs, 'rgba(246,224,94,0.85)', fino);
     trazoLinea(ctx, P.Ba, P.N, 'rgba(160,174,192,0.6)', fino); trazoLinea(ctx, P.Pt, P.Gn, 'rgba(160,174,192,0.6)', fino);
     trazoLinea(ctx, P.Xi, P.Pm, 'rgba(160,174,192,0.6)', fino); trazoLinea(ctx, P.Xi, P.ANS, 'rgba(160,174,192,0.45)', fino);
+    }
     if(tz.calib) tz.calib.forEach(q => { ctx.beginPath(); ctx.arc(q.x, q.y, 4 * k, 0, 6.3); ctx.fillStyle = '#ffd400'; ctx.fill(); });
     ctx.font = 'bold ' + Math.round(11 * k) + 'px sans-serif';
     TRAZO_TODOS.forEach((pt, ix) => {
-        const q = P[pt.id]; if(!q) return; const ext = ix >= TRAZO_PUNTOS.length, e = tz.est && tz.est[pt.id];
+        const q = P[pt.id]; if(!q) return; if(tz.soloPuntos && !TY_IDS.includes(pt.id)) return;
+        const ext = ix >= TRAZO_PUNTOS.length && !tz.soloPuntos, e = tz.est && tz.est[pt.id];
         ctx.beginPath(); ctx.arc(q.x, q.y, (ext ? 2.6 : 3.4) * k, 0, 6.3); ctx.fillStyle = pt.c; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = k; ctx.stroke();
         ctx.fillStyle = ext ? 'rgba(255,255,255,0.85)' : '#fff'; ctx.fillText(pt.id + (e ? '~' : ''), q.x + 5 * k, q.y - 5 * k);
     });
@@ -7976,8 +8327,8 @@ async function rapidoAnalizar(){
         try{
             const cr = await detConTope(iaCariesTodo('gemini', p, { soloDetector: true }), 300000);
             if(mesa === mm) cariesAplicar(cr);
-            const n = (cr.lista || []).length, ni = (cr.imp || []).length, na = (cr.aus || []).length;
-            fase('det', 'ok', n + ' caries profunda(s) · ' + ni + ' impactado(s) · ' + (na ? na + ' posible(s) ausencia(s)' : 'sin ausencias'));
+            const n = (cr.lista || []).length, ni = (cr.imp || []).length, na = (cr.aus || []).length, nz = (cr.zonas || []).filter(x => !x.x).length;
+            fase('det', 'ok', PANO_SOLO_CARIES ? (nz ? nz + ' posible(s) caries profunda(s)' : 'sin caries profundas') : n + ' caries profunda(s) · ' + ni + ' impactado(s) · ' + (na ? na + ' posible(s) ausencia(s)' : 'sin ausencias'));
         }catch(e){ fase('det', e.message === 'NO_PANO' ? 'skip' : 'err', e.message === 'NO_PANO' ? 'no hay panorámica subida' : String(e.message || e)); }
         detPaso('det', 'omit'); detPaso('fdi', 'omit');
     })();
@@ -8010,9 +8361,9 @@ function rapidoInner(){
     const FL = [['det', 'Detector de la panorámica'], ['traz', 'Trazado automático (lateral)'], ['bot', 'Bot de reglas']];
     const FT = { run: ['trabajando', 'var(--accent)'], ok: ['listo', '#2f855a'], err: ['falló', '#c53030'], skip: ['omitido', 'var(--text-muted)'], espera: ['en espera', 'var(--text-muted)'] };
     const prog = F ? `<div style="margin-top:8px; padding:6px 8px; border-radius:8px; background:rgba(0,0,0,.04);">${FL.map(f => { const x = F[f[0]] || { e: 'espera' }, t = FT[x.e] || FT.espera; return `<div style="font-size:0.78rem; margin:2px 0; display:flex; gap:6px; align-items:baseline;"><b style="min-width:172px;">${f[1]}</b><span style="color:${t[1]};${x.e === 'run' ? ' font-weight:bold;' : ''}">${t[0]}${x.e === 'run' ? '…' : ''}</span>${x.t ? `<span class="esc-sub" style="flex:1; min-width:0;${x.e === 'err' ? ' color:#c53030;' : ''}">${escHtml(String(x.t).slice(0, 200))}</span>` : ''}</div>`; }).join('')}</div>` : '';
-    const dd = mesa.d, hayCajas = dd.cariesImg && ((dd.cariesDet || []).some(x => !x.x && x.box) || (dd.impDet || []).some(x => !x.x && x.box) || (dd.dientesNum || []).length);
+    const dd = mesa.d, hayCajas = dd.cariesImg && ((dd.cariesDet || []).some(x => !x.x && x.box) || (dd.impDet || []).some(x => !x.x && x.box) || (dd.dientesNum || []).length || (dd.cariesZonas || []).some(x => !x.x && x.box));
     const ausTxt = (dd.ausDet || []).filter(x => !x.x).map(x => x.txt || String(x.d));
-    const pano = dd.cariesImg && !run ? `<div style="margin-top:8px;"><div style="position:relative; cursor:zoom-in;" onclick="cariesVer()"><img src="${escAttr(dd.cariesImg)}" style="width:100%; display:block; border-radius:8px;">${hayCajas ? cariesCajasHtml() : ''}</div><div class="esc-sub" style="margin-top:3px;">${hayCajas ? 'Números: diente detectado · rojo: caries profunda · azul punteado: impactado. Toca para ampliar. Verifica.' : 'El detector no marcó caries profundas ni impactados.'}${ausTxt.length ? '<div style="margin-top:6px; color:#b7791f; font-weight:bold;">Posibles ausencias (sin terceros molares). Toca una para decir cuál es, o escribe el número con R si está retenido (ej. 23R):</div><div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">' + (dd.ausDet || []).map((x, i) => x.x ? '' : '<button class="esc-mini" onclick="ausCorregir(' + i + '); try{ document.getElementById(\'rapBloque\').innerHTML = rapidoInner(); }catch(e){}">' + escHtml(x.txt || String(x.d)) + '</button>').join('') + '</div><div class="esc-sub" style="margin-top:3px;">¿Un número mal puesto? Toca la panorámica para ampliarla y luego toca el número.</div>' : ''}</div></div>` : '';
+    const pano = dd.cariesImg && !run ? `<div style="margin-top:8px;"><div style="position:relative; cursor:zoom-in;" onclick="cariesVer()"><img src="${escAttr(dd.cariesImg)}" style="width:100%; display:block; border-radius:8px;">${hayCajas ? cariesCajasHtml() : ''}</div><div class="esc-sub" style="margin-top:3px;">${PANO_SOLO_CARIES ? (hayCajas ? 'Rojo: posible caries profunda (numeradas 1, 2…). Toca para ampliar. Los recuadros son aproximados: verifica.' : 'El detector no marcó caries profundas.') + cariesZonasPanel() : (hayCajas ? 'Números: diente detectado · rojo: caries profunda · azul punteado: impactado. Toca para ampliar. Verifica.' : 'El detector no marcó caries profundas ni impactados.')}${ausTxt.length ? '<div style="margin-top:6px; color:#b7791f; font-weight:bold;">Posibles ausencias (sin terceros molares). Toca una para decir cuál es, o escribe el número con R si está retenido (ej. 23R):</div><div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">' + (dd.ausDet || []).map((x, i) => x.x ? '' : '<button class="esc-mini" onclick="ausCorregir(' + i + '); try{ document.getElementById(\'rapBloque\').innerHTML = rapidoInner(); }catch(e){}">' + escHtml(x.txt || String(x.d)) + '</button>').join('') + '</div><div class="esc-sub" style="margin-top:3px;">¿Un número mal puesto? Toca la panorámica para ampliarla y luego toca el número.</div>' : ''}</div></div>` : '';
     const p = pacientes[mesa.nombre] || {}, traz = !run && F ? trazoTarjeta(mesa.nombre, p) : '';
     return `<div class="mesa-sec" style="border:1.5px solid var(--primary); border-radius:12px; padding:10px;">
         <label>Análisis rápido <span style="font-weight:normal; color:var(--text-muted);">detector + trazado automático + bot; segundos, sin internet de IA</span></label>
@@ -8519,11 +8870,19 @@ function cariesElegirPano(p){
     const ests = (p.estudios || []).filter(e => !e.bot);
     return ests.filter(e => /panor/i.test(e.nombre || '')).slice(-1)[0] || ests.filter(e => !/lateral|cefal/i.test(e.nombre || '')).slice(-1)[0];
 }
+// La numeración automática de dientes no era confiable: la panorámica solo marca caries (con su zona aproximada)
+const PANO_SOLO_CARIES = true;
+// Zona aproximada en la panorámica (izquierda de la imagen = lado derecho del paciente); cx, cy de 0 a 1
+function detZona(cx, cy){
+    const dx = Math.abs(cx - 0.5), z = dx < 0.085 ? 'incisivos' : dx < 0.12 ? 'canino' : dx < 0.185 ? 'premolares' : 'molares';
+    return (cy < 0.57 ? 'superior' : 'inferior') + ' ' + (cx < 0.5 ? 'derecha' : 'izquierda') + ', zona de ' + z;
+}
 async function detRevisar(p){
     const pano = cariesElegirPano(p); if(!pano) throw new Error('NO_PANO');
     const el = await cariesPanoEl(pano), t0 = Date.now();
     const todas = await detDetectar(el, 0.15);
-    let fdi = null; try{ fdi = await fdiRevisar(el); }catch(e){ console.warn('numerador de dientes', e); fdi = { error: String(e.message || e) }; }
+    let fdi = null;
+    if(!PANO_SOLO_CARIES){ try{ fdi = await fdiRevisar(el); }catch(e){ console.warn('numerador de dientes', e); fdi = { error: String(e.message || e) }; } }
     return { todas: todas, pano: pano, ms: Date.now() - t0, fdi: fdi };
 }
 async function iaCariesTodo(prov, p, op){
@@ -8541,7 +8900,7 @@ async function iaCariesTodo(prov, p, op){
 }
 function detFusionar(g, dt, eg, ed){
     const fdiOk = dt && dt.fdi && !dt.fdi.error && (dt.fdi.dientes || []).length >= 8;
-    const lista = g ? g.lista.map(x => Object.assign({}, x)) : [], todos = fdiOk ? dt.fdi.dientes : (g ? (g.todos || []) : []), imp = [];
+    const lista = g ? g.lista.map(x => Object.assign({}, x)) : [], todos = fdiOk ? dt.fdi.dientes : (g ? (g.todos || []) : []), imp = [], zonas = [];
     let url = g ? g.img : '';
     if(dt){
         url = url || String(dt.pano.url || '');
@@ -8549,6 +8908,10 @@ function detFusionar(g, dt, eg, ed){
             const fuerte = x.conf >= DET_UMBRAL.fuerte, pct = Math.round(x.conf * 100), asig = detAsignar(x.box, todos);
             const box = [Math.round(x.box[1] * 1000), Math.round(x.box[0] * 1000), Math.round(x.box[3] * 1000), Math.round(x.box[2] * 1000)];
             const nota = asig.est ? ' · diente asignado por posición: verifica el número' : '';
+            if(PANO_SOLO_CARIES){
+                if(x.clase === 'Deep Caries') zonas.push({ box: box, conf: x.conf, pct: pct, x: !fuerte, d: null, zona: detZona((x.box[0] + x.box[2]) / 2, (x.box[1] + x.box[3]) / 2) });
+                return;
+            }
             if(x.clase === 'Deep Caries'){
                 const ex = lista.find(y => y.d === asig.d);
                 if(ex){ ex.prof = 'profunda'; if(fuerte){ ex.conf = 'alta'; ex.x = false; } ex.box = ex.box || box; if(!/Detector:/.test(ex.ev || '')) ex.ev = (ex.ev ? ex.ev + ' · ' : '') + 'Detector: caries profunda (' + pct + ' %)'; ex.fuentes = 2; }
@@ -8562,11 +8925,15 @@ function detFusionar(g, dt, eg, ed){
     const diagF = dt && dt.fdi ? (dt.fdi.error ? 'Numerador de dientes no disponible: ' + dt.fdi.error : 'Numerador de dientes: ' + dt.fdi.n + ' dientes detectados (' + dt.fdi.ms + ' ms). Numerados: ' + dt.fdi.dientes.map(t => t.d).sort((a, b) => a - b).join(' ') + '. Ausencias deducidas: ' + (dt.fdi.aus.map(x => x.txt).join(', ') || 'ninguna') + '.') : '';
     const diagD = (diagF ? diagF + '\n\n' : '') + (dt ? 'Detector local (YOLOv8, ' + dt.ms + ' ms). Todo lo que vio, también lo que no se usa:\n' + (dt.todas.length ? dt.todas.map(x => '  ' + x.clase + ' ' + Math.round(x.conf * 100) + ' %').join('\n') : '  sin detecciones') : (ed ? 'Detector local no disponible: ' + (ed.message || ed) : ''));
     const obs = [g ? g.obs : '', eg ? 'La lectura de la IA no se pudo completar (' + iaMensajeError(eg) + '); solo hay resultado del detector.' : '', ed ? 'El detector local no se pudo ejecutar (' + (ed.message || ed) + '); solo hay resultado de la IA.' : ''].filter(Boolean).join(' ');
-    return { lista: lista, desg: g ? g.desg : [], obs: obs.trim(), calidad: g ? g.calidad : '', img: url, prov: g ? g.prov : 'detector', modelo: g ? g.modelo : 'detector', diag: [g ? g.diag : '', diagD].filter(Boolean).join('\n\n').slice(0, 4500), revisados: g ? g.revisados : 0, imp: imp, rest: g ? g.rest || [] : [], dientes: fdiOk ? dt.fdi.dientes : [], mixta: fdiOk ? dt.fdi.mixta || null : null, wh: fdiOk ? dt.fdi.wh || null : null,
+    const R = { lista: lista, desg: g ? g.desg : [], obs: obs.trim(), calidad: g ? g.calidad : '', img: url, prov: g ? g.prov : 'detector', modelo: g ? g.modelo : 'detector', diag: [g ? g.diag : '', diagD].filter(Boolean).join('\n\n').slice(0, 4500), revisados: g ? g.revisados : 0, imp: imp, rest: g ? g.rest || [] : [], dientes: fdiOk ? dt.fdi.dientes : [], mixta: fdiOk ? dt.fdi.mixta || null : null, wh: fdiOk ? dt.fdi.wh || null : null,
         peri: dt ? dt.todas.filter(x => x.clase === 'Periapical Lesion' && x.conf >= DET_UMBRAL.dudosa).map(x => { const a = detAsignar(x.box, todos); return { d: a.d, conf: x.conf, est: a.est, x: x.conf < DET_UMBRAL.fuerte }; }).filter((x, i, A) => x.d && A.findIndex(y => y.d === x.d) === i) : [],
         aus: (() => { const a = fdiOk ? dt.fdi.aus.map(x => ({ d: x.d, txt: x.txt, amb: !!x.amb, x: false, src: 'detector' })) : [];
             if(g) (g.aus || []).filter(n => n % 10 !== 8 && !a.some(y => y.d === n || String(y.txt).indexOf(String(n)) >= 0)).forEach(n => a.push({ d: n, txt: String(n), x: false, src: 'ia' }));
             return a.sort((p, q) => p.d - q.d); })() };
+    zonas.sort((a, b) => (a.box[1] + a.box[3]) - (b.box[1] + b.box[3]));
+    R.zonas = zonas;
+    if(PANO_SOLO_CARIES){ R.aus = []; R.peri = []; R.imp = []; }
+    return R;
 }
 
 // ===== Numerador de dientes (YOLOv8m-seg de Dental_008, solo cajas; DENTEX CC BY-NC-SA): detecta cada diente y deduce ausencias =====
@@ -8884,6 +9251,7 @@ function cariesAplicar(res){
     d.cariesDet = res.lista.map(x => Object.assign({}, x, { ia: true })); d.cariesImg = res.img; d.cariesObs = res.obs; d.cariesProv = res.prov; d.cariesOk = false; d.cariesErr = ''; d.cariesDiag = res.diag || ''; d.cariesRev = res.revisados || 0;
     d.desgDet = (res.desg || []).map(x => Object.assign({}, x));
     d.impDet = (res.imp || []).map(x => Object.assign({}, x)); d.ausDet = (res.aus || []).map(x => Object.assign({}, x)); d.dientesNum = (res.dientes || []).slice();
+    d.cariesZonas = (res.zonas || []).map(x => Object.assign({}, x));
     d.periDet = (res.peri || []).map(x => Object.assign({}, x)); d.restDet = (res.rest || []).map(x => Object.assign({}, x, { t: x.t.slice() })); d.panoWH = res.wh || null; d.mixtaImg = res.mixta || null; d.odontoAuto = null; d.caninoMan = d.caninoMan || {};
     // Dentición mixta (por edad o por la imagen): las ausencias quedan por verificar, no se dan por hechas
     if(dpMixta(d, iaEdadDe(pacientes[mesa.nombre] || {})).si) d.ausDet.forEach(x => { x.x = true; x.mixta = true; });
@@ -9014,7 +9382,39 @@ function cariesCajasHtml(){
     const cajasImp = (d.impDet || []).filter(x => !x.x && x.box).map(x => { const b = x.box; return `<div style="position:absolute; left:${b[1] / 10}%; top:${b[0] / 10}%; width:${(b[3] - b[1]) / 10}%; height:${(b[2] - b[0]) / 10}%; border:2px dashed #3182ce; box-sizing:border-box;"><span style="position:absolute; bottom:-18px; left:0; background:#3182ce; color:#fff; font-size:11px; font-weight:bold; padding:1px 5px; border-radius:4px; white-space:nowrap;">${x.d} impactado</span></div>`; }).join('');
     const nums = (d.dientesNum || []).map((t, i) => { const b = t.box, sup = Math.floor(t.d / 10) <= 2, x = (b[1] + b[3]) / 20, y = sup ? b[2] / 10 : b[0] / 10;   // junto a la corona; tócalo para corregir el número
         return `<span class="fdi-n" onclick="event.stopPropagation(); fdiRenumerar(${i})" style="position:absolute; left:${x}%; top:${y}%; transform:translate(-50%, ${sup ? '-115%' : '15%'});">${t.d}</span>`; }).join('');
-    return nums + cajas + cajasImp;
+    const zon = (d.cariesZonas || []).map((z, i) => { if(z.x || !z.box) return ''; const b = z.box; return `<div style="position:absolute; left:${b[1] / 10}%; top:${b[0] / 10}%; width:${(b[3] - b[1]) / 10}%; height:${(b[2] - b[0]) / 10}%; border:2px solid #e53e3e; box-sizing:border-box;"><span style="position:absolute; top:-18px; left:0; background:#e53e3e; color:#fff; font-size:11px; font-weight:bold; padding:1px 5px; border-radius:4px; white-space:nowrap;">${i + 1}${z.d ? ' → ' + z.d : ''}</span></div>`; }).join('');
+    return nums + cajas + cajasImp + zon;
+}
+// Lista de caries detectadas (sin numerar): asignar el diente solo si la quieres pasar al odontograma y al plan
+function cariesZonasPanel(){
+    const d = mesa && mesa.d; if(!d || !(d.cariesZonas || []).length) return '';
+    const filas = d.cariesZonas.map((z, i) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border:1px solid var(--border, #dbe6f2); border-radius:8px; padding:6px 8px; margin-top:6px; font-size:0.8rem;${z.x ? ' opacity:.5;' : ''}">
+            <span><b style="color:#c53030;">Caries ${i + 1}</b> · ${escHtml(z.zona)} <span style="color:var(--text-muted);">(${z.pct} %)</span>${z.x ? ' · descartada' : ''}</span>
+            <span style="white-space:nowrap;">${z.x ? `<button class="esc-mini" onclick="cariesZonaQuitar(${i})">Restaurar</button>` : `<button class="esc-mini" onclick="cariesZonaAsignar(${i})">${z.d ? '→ ' + z.d : 'Asignar diente'}</button> <button class="esc-mini" onclick="cariesZonaQuitar(${i})">Descartar</button>`}</span></div>`).join('');
+    return `<div style="margin-top:8px;">${filas}<div class="esc-sub" style="margin-top:4px;">Asigna el diente solo si quieres pasarla al odontograma y al plan.</div></div>`;
+}
+function cariesZonasRepintar(){ try{ const el = document.getElementById('rapBloque'); if(el) el.innerHTML = rapidoInner(); }catch(e){} try{ mesaCambio(); }catch(e){} }
+function cariesZonaAsignar(i){
+    const d = mesa && mesa.d, z = d && (d.cariesZonas || [])[i]; if(!z) return;
+    const v = prompt('¿En qué diente está la caries ' + (i + 1) + '? (' + z.zona + ')\nEscribe el número FDI, por ejemplo 36. Déjalo vacío para quitar la asignación.', z.d || '');
+    if(v == null) return;
+    const n = parseInt(v, 10);
+    d.cariesDet = (d.cariesDet || []).filter(x => !(x.zonaId === i));
+    if(!String(v).trim()){ z.d = null; cariesCambio(); cariesZonasRepintar(); return; }
+    if(!((n >= 11 && n <= 48 && n % 10 >= 1 && n % 10 <= 8) || (n >= 51 && n <= 85 && n % 10 >= 1 && n % 10 <= 5))){ alert('Escribe un número de diente FDI válido (11 a 48, o 51 a 85 en temporales).'); return; }
+    z.d = n;
+    const ex = d.cariesDet.find(x => x.d === n);
+    if(ex){ ex.prof = 'profunda'; ex.box = ex.box || z.box; ex.x = false; }
+    else d.cariesDet.push({ d: n, prof: 'profunda', sup: '', conf: z.x ? 'baja' : 'alta', ev: 'Detector: caries profunda (' + z.pct + ' %) · diente asignado por ti', box: z.box, nota: '', x: false, src: 'detector', zonaId: i });
+    d.cariesDet.sort((a, b) => a.d - b.d);
+    if(!d.hall.includes('caries')) d.hall.push('caries');
+    cariesCambio(); cariesZonasRepintar();
+}
+function cariesZonaQuitar(i){
+    const d = mesa && mesa.d, z = d && (d.cariesZonas || [])[i]; if(!z) return;
+    z.x = !z.x;
+    if(z.x) d.cariesDet = (d.cariesDet || []).filter(x => !(x.zonaId === i));
+    cariesCambio(); cariesZonasRepintar();
 }
 function cariesVer(op){
     const d = mesa.d; if(!d.cariesImg) return; op = op || {};
