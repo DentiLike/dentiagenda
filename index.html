@@ -1105,6 +1105,12 @@
                     <h5>📖 Historial de citas</h5>
                     <div id="historialCitas"></div>
                 </div>
+                <div class="plan-box">
+                    <h5>📝 Notas de evolución</h5>
+                    <div id="notasClin"></div>
+                    <textarea class="pc-in" id="notaNueva" rows="2" placeholder="Nueva nota (lo que se hizo, indicaciones…)" style="margin-top:8px;"></textarea>
+                    <button type="button" class="plan-add-btn" style="margin-top:8px;" onclick="notaAgregar()">Agregar nota</button>
+                </div>
                 </div>
                 <div class="ft-pane" data-t="cobros" style="display:none;"><div id="cxPane"></div></div>
                 <div class="ft-guardar">
@@ -3880,7 +3886,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v153';
+        const DA_VERSION = 'v154';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -10564,6 +10570,7 @@ function pcAbrir(nombre, paso, modo){
     const otro = pcS.n !== nombre; pcS.n = nombre; pcS.modo = modo === 'hc' ? 'hc' : 'pc'; pcS.tocados = {};
     const pasos = pcPasos(), primero = (pasos.find(x => !pcHecho(nombre, x[0])) || pasos[0])[0];
     pcS.paso = paso || (otro || !pasos.some(x => x[0] === pcS.paso) ? primero : pcS.paso); if(otro) pcS.etapaFotos = 'ini'; pcHC(nombre);
+    try{ if(pacientes[nombre].pid || otro) cxCargar(nombre); }catch(e){}
     document.getElementById('pcModal').style.display = 'flex'; pcRender();
 }
 function pcCerrar(){ if(_pcTimer){ clearTimeout(_pcTimer); _pcTimer = null; guardarAgendaEnNube(); } document.getElementById('pcModal').style.display = 'none'; try{ pcGenAlCerrar(); }catch(e){ console.error(e); } try{ pcBanner(pcS.n); }catch(e){} try{ renderFotosClinFicha(pcS.n); }catch(e){} }
@@ -11321,7 +11328,7 @@ function pcCuerpoHistoria(n){
         <div class="sec"><h2>Antecedentes médicos</h2><table>${fila('Enfermedades', enfTxt)}${fila('Medicamentos', rxTxt)}${fila('Alergias', alTxt)}${fila('Heredofamiliares', hfTxt)}</table>${medNo.length ? `<div class="niega">Niega: ${e(medNo.join(', '))}.</div>` : ''}${h.hcRev ? '<div class="niega">Interrogatorio completo: lo no mencionado fue negado por el paciente.</div>' : ''}</div>
         <div class="sec"><h2>Antecedentes dentales, hábitos y ATM</h2>${dentNo.length ? `<div class="niega">Niega: ${e(dentNo.join(', '))}.</div>` : ''}
             <table>${fila('Antecedentes dentales', dentTxt)}${fila('Última visita al dentista', e(h.dent.ultima || ''))}${fila('Hábitos', e(h.hab.join(', ') || 'Ninguno referido'))}${fila('ATM', e(h.atm.join(', ')))}${fila('Higiene', [h.hig.cep ? h.hig.cep + ' cepillado(s) al día' : '', h.hig.hilo ? 'hilo dental: ' + ({ si: 'sí', no: 'no', aveces: 'a veces' })[h.hig.hilo] : '', h.hig.sangra ? 'sangrado: ' + (h.hig.sangra === 'si' ? 'sí' : 'no') : ''].filter(Boolean).join(' · '))}</table></div>
-        <div class="sec"><h2>Exploración intraoral</h2>${odoImg ? '<div class="odo-imp">' + odoImg + '</div>' : ''}<table>${fila('Encía', e(h.rev.encia || ''))}${fila('Higiene observada', e(h.rev.hig || ''))}${h.rev.nota ? fila('Notas', e(h.rev.nota)) : ''}${plan ? fila('Tratamientos pendientes', plan) : ''}</table></div>
+        <div class="sec"><h2>Exploración intraoral</h2>${odoImg ? '<div class="odo-imp">' + odoImg + '</div>' : ''}<table>${fila('Encía', e(h.rev.encia || ''))}${fila('Higiene observada', e(h.rev.hig || ''))}${h.rev.nota ? fila('Notas', e(h.rev.nota)) : ''}${plan ? fila('Tratamientos pendientes', plan) : ''}${(() => { const dx = ((p.pid && cxCache[p.pid]) || {}).dx || {}; return (dx.diag ? fila('Diagnóstico', `<span style="white-space:pre-wrap;">${e(dx.diag)}</span>`) : '') + (dx.plan ? fila('Plan de tratamiento', `<span style="white-space:pre-wrap;">${e(dx.plan)}</span>`) : ''); })()}</table></div>
         <div class="sec"><h2>Exploración de ortodoncia</h2><div class="dos"><table>${fila('Perfil', e(o.perfil || ''))}${fila('Simetría facial', e(o.simetria || ''))}${fila('Sonrisa gingival', o.ging === 'si' ? 'Sí' : o.ging === 'no' ? 'No' : '')}${fila('Línea media superior', lmT(o.lmSup, o.lmSupMm))}${fila('Línea media inferior', lmT(o.lmInf, o.lmInfMm))}${fila('Mordida vertical', e(o.vert || ''))}${fila('Overjet / overbite', (o.oj !== undefined ? o.oj + ' mm' : '—') + ' / ' + (o.ob !== undefined ? o.ob + ' mm' : '—'))}</table>
             <table>${fila('Clase molar der. / izq.', cl(o.molD) + ' / ' + cl(o.molI))}${fila('Clase canina der. / izq.', cl(o.canD) + ' / ' + cl(o.canI))}${fila('Mordida cruzada', e((o.cruz || []).join(', ') || 'No'))}${fila('Apiñamiento sup. / inf.', e((o.apSup || '—') + ' / ' + (o.apInf || '—')))}${fila('Diastemas', o.diast === 'si' ? 'Sí' + (o.diastTxt ? ': ' + e(o.diastTxt) : '') : o.diast === 'no' ? 'No' : '')}${fila('Extracción de premolares', ({ no: 'No', valorar: 'Valorar con estudios', si: 'Sí' })[o.extr] || '')}</table></div>${o.nota ? '<table>' + fila('Notas', e(o.nota)) + '</table>' : ''}</div>
         <div class="leyenda">Declaro que la información proporcionada es verdadera y completa, y que se me explicó en términos comprensibles el motivo de la valoración. Autorizo la toma de fotografías clínicas y estudios radiográficos para fines de diagnóstico y de mi expediente clínico, el cual se manejará de forma confidencial conforme a la NOM-004-SSA3-2012.</div>
@@ -11462,6 +11469,7 @@ function pcCuerpoResumen(n){
     const det = c => [c.realizado ? 'Se hizo: ' + e(c.realizado) : '', Array.isArray(c.recol) && c.recol.length ? 'Recolocó bracket: ' + e(c.recol.join(', ')) : '', c.obs ? e(c.obs) : ''].filter(Boolean).join('<br>');
     const MAX = 45, mostrar = pasadas.slice(-MAX);
     const obs = String(h.rcObs || '').trim();
+    const cx = (p.pid && cxCache[p.pid]) || {}, notas = (cx.notas || []).slice().sort((a, b) => String(a.f || '').localeCompare(String(b.f || ''))).slice(-40), dxSF = cx.dx || {};
     return `        <h1>RESUMEN CLÍNICO</h1>
         <div class="sec"><h2>Datos del paciente</h2><table>${fila('Paciente', e(n))}${fila('Fecha de nacimiento / edad', (p.nacimiento ? fecha(p.nacimiento) : '—') + (edad ? ' · ' + edad + ' años' : ''))}${fila('Teléfono', e(p.telefono || ''))}${h.tutor ? fila('Padre, madre o tutor', e(h.tutor) + (h.tutorPar ? ' (' + e(h.tutorPar.toLowerCase()) + ')' : '')) : ''}${fila('Inicio de atención', inicio ? fecha(inicio) : '—')}${fila('Fecha de este resumen', hoy)}</table></div>
         ${pcAlertas(p).length ? `<div class="al">${pcAlertas(p).map(x => '⚠ ' + e(x)).join('<br>')}</div>` : ''}
@@ -11470,6 +11478,8 @@ function pcCuerpoResumen(n){
         ${plan.length ? `<div class="sec"><h2>Otros tratamientos</h2><table>${fila('Realizados', hechos.map(tx).join(' · '))}${fila('Pendientes', pend.map(tx).join(' · '))}</table></div>` : ''}
         <div class="sec"><h2>Citas y avances</h2><div class="niega" style="margin-bottom:4px;">${pasadas.length} cita(s) hasta hoy: ${acudio} acudió · ${falto} no acudió · ${canc} cancelada(s)${proximas.length ? ' · Próxima: ' + fecha(proximas[0].fecha) + ' ' + e(formatearHoraAmPm(proximas[0].horaInicio)) : ''}${pasadas.length > MAX ? ' · se muestran las últimas ' + MAX : ''}</div>
             ${mostrar.length ? `<table class="tcitas"><thead><tr><th>Fecha</th><th>Motivo</th><th>Asistencia</th><th>Avance / notas</th></tr></thead><tbody>${mostrar.map(c => `<tr><td class="f">${fecha(c.fecha)}</td><td>${e(c.motivo || '')}</td><td>${asist(c)}</td><td>${det(c)}</td></tr>`).join('')}</tbody></table>` : '<div class="niega">Sin citas registradas.</div>'}</div>
+        ${dxSF.diag || dxSF.plan ? `<div class="sec"><h2>Diagnóstico y plan</h2><table>${dxSF.diag ? fila('Diagnóstico', `<span class="obs">${e(dxSF.diag)}</span>`) : ''}${dxSF.plan ? fila('Plan', `<span class="obs">${e(dxSF.plan)}</span>`) : ''}</table></div>` : ''}
+        ${notas.length ? `<div class="sec"><h2>Notas de evolución</h2><table class="tcitas"><thead><tr><th>Fecha</th><th>Tipo</th><th>Nota</th></tr></thead><tbody>${notas.map(x => `<tr><td class="f">${x.f ? fecha(x.f) : '—'}</td><td>${e(x.tipo || '')}</td><td class="obs">${e(x.txt || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
         <div class="sec"><h2>Observaciones y recomendaciones</h2>${obs ? `<div class="obs">${e(obs)}</div>` : '<div class="lineas"><div></div><div></div><div></div></div>'}</div>
         <div class="lugar">San Luis Potosí, S.L.P., a ${hoy}</div>
         <div class="firmas"><div>${e(h.tutor && menor ? h.tutor : n)}<br>${h.tutor && menor ? 'Nombre y firma del padre, madre o tutor' : 'Nombre y firma del paciente'}</div><div>${e(PC_DR.nombre)}<br>Céd. Prof. ${PC_DR.cedP} · Céd. Esp. ${PC_DR.cedE}</div></div>
@@ -11482,6 +11492,7 @@ function docsAbrir(nombre){
     nombre = nombre || dirNombreActual || pcS.n; if(!nombre || !pacientes[nombre]) return;
     if(docsN !== nombre){ const h = pacientes[nombre].hc || {}, d = h.docs || {}; docsSel = { hc: !d.hc, ci: !d.ci, ap: !d.ap, rc: false }; }
     docsN = nombre; document.getElementById('docsModal').style.display = 'flex'; docsPintar();
+    try{ cxCargar(nombre); }catch(e){}   // v154: notas y diagnóstico para el resumen
 }
 function docsPintar(){
     const n = docsN, p = pacientes[n]; if(!p) return; const h = pcHC(n), d = h.docs || {}, e = escHtml, menor = pcEsMenor(p);
@@ -12707,7 +12718,7 @@ function cxGuardarPid(nombre, pid){
 async function cxEsperarGuardado(){ try{ if(typeof _guardandoNube !== 'undefined') await _guardandoNube; }catch(e){} }
 function cxNombreDePid(pid){ return Object.keys(pacientes).find(n => pacientes[n].pid === pid) || null; }
 function cxVacio(pid){ return { tipo: 'cobro', pid: pid, planes: [], abonos: [], cargos: [], sueltos: [], fiscal: {}, recetas: [], nota: '' }; }
-function cxNormal(d, pid){ d = Object.assign(cxVacio(pid), d || {}); ['planes', 'abonos', 'cargos', 'sueltos', 'recetas'].forEach(k => { if(!Array.isArray(d[k])) d[k] = []; }); if(!d.fiscal || typeof d.fiscal !== 'object') d.fiscal = {}; return d; }
+function cxNormal(d, pid){ d = Object.assign(cxVacio(pid), d || {}); ['planes', 'abonos', 'cargos', 'sueltos', 'recetas', 'notas'].forEach(k => { if(!Array.isArray(d[k])) d[k] = []; }); if(!d.fiscal || typeof d.fiscal !== 'object') d.fiscal = {}; return d; }
 
 async function cxCargar(nombre, forzar){
     const pid = cxPid(nombre); if(!pid) return null;
@@ -13219,6 +13230,30 @@ async function sfiDescifrar(pkg, pass){
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(pkg.s), iterations: 150000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(pkg.i) }, key, b(pkg.d)));
 }
+// v154: notas de evolución, tratamientos marcados y diagnóstico escrito en SmileFlow
+const SFI_NOTA_TIPO = { gen: 'Odontología', orto: 'Ortodoncia', ali: 'Alineadores', endo: 'Endodoncia', prot: 'Prótesis fija', protrem: 'Prótesis removible', implante: 'Implantología' };
+const SFI_LISTAS = [['endos', 'Endodoncia'], ['implantes', 'Implante'], ['protesis', 'Prótesis fija'], ['removibles', 'Prótesis removible'], ['ordenesLab', 'Orden de laboratorio']];
+const SFI_TR_CATS = { 'Odontología General': ['Profilaxis simple', 'Obturación / resina', 'Extracción simple', 'Blanqueamiento dental'], 'Maxilofacial': ['Exodoncia especial', 'Canino retenido', 'Patología'],
+    'Periodoncia': ['Gingivectomía', 'Profilaxis profunda'], 'Endodoncia': ['Tratamiento de conductos', 'Retratamiento'], 'Prótesis e Implantes': ['Rehabilitación', 'Implante'], 'Ortoimplantes': ['Colocación de ortoimplante'] };
+function sfiTxtItem(o){
+    return Object.keys(o || {}).filter(k => !/^(id|img|imgs|imagen|foto|fotos|t|ts|creado|actualizado|f|fecha|archivo|archivos|file|files|data|url|link)$/i.test(k)).map(k => {
+        const v = o[k]; if(v == null || v === '' || v === false || typeof v === 'object') return '';
+        const t = String(v); if(t.length > 500 || t.startsWith('data:')) return '';
+        return k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase() + ': ' + (v === true ? 'sí' : t);
+    }).filter(Boolean).join(' · ');
+}
+function sfiNotas(sp){
+    const out = [];
+    (Array.isArray(sp.notas) ? sp.notas : []).forEach((n, i) => { const t = String((n && n.obs) || '').trim(); if(t) out.push({ id: 'sf_n' + ((n && n.id) || i), f: sfiFecha(n.f), tipo: SFI_NOTA_TIPO[n.type] || 'Nota', txt: t, origen: 'sf' }); });
+    SFI_LISTAS.forEach(([k, tipo]) => (Array.isArray(sp[k]) ? sp[k] : []).forEach((o, i) => { const t = sfiTxtItem(o); if(t) out.push({ id: 'sf_' + k + '_' + ((o && o.id) || i), f: sfiFecha(o.fecha || o.f || o.creado), tipo, txt: t, origen: 'sf' }); }));
+    return out;
+}
+function sfiDxDe(sp){ const d = sp.dxTexts || {}, f = sp.dxFlags || {}; const diag = f.dxDetail ? String(d.dxDetail || '').trim() : '', plan = f.dxPlan ? String(d.dxPlan || '').trim() : ''; return diag || plan ? { diag, plan } : null; }
+function sfiTratamientos(sp){ const t = sp.treats || {}, out = []; Object.keys(SFI_TR_CATS).forEach(cat => SFI_TR_CATS[cat].forEach((tr, i) => { const c = cat.substring(0, 3) + '_' + i, x = t[c]; if(x && x.chk) out.push({ id: 'sf_' + c, tipo: tr, diente: String(x.od || '').trim(), prioridad: 'normal', hecho: !!x.done, origen: 'sf' }); })); return out; }
+function sfiTieneClinico(sp){ return sfiNotas(sp).length > 0 || !!sfiDxDe(sp) || sfiTratamientos(sp).length > 0; }
+function sfiTieneDatos(sp){ return !!(ultimos10(sp.phone) || sp.birth || sp.email || (sp.med && Object.keys(sp.med).length) || sfiTieneCobros(sp) || sfiTieneClinico(sp)); }
+function sfiNecesitaExp(sp, opc){ return (opc.cobros && sfiTieneCobros(sp)) || (opc.notas && (sfiNotas(sp).length || sfiDxDe(sp))); }
+function sfiGrupo(k, on){ sfiDatos.filas.forEach(r => { if(r.como === k) r.sel = on; }); sfiPintar(); }
 function sfiTieneCobros(sp){ return !!((sp.planes || []).length || (sp.abonos || []).length || (sp.cargos || []).length || (sp.tratamientosExtra || []).length || parseFloat(sp.costoTotal) > 0 || (sp.factData && sp.factData.rfc)); }
 function sfiEmparejar(sf){
     const daN = Object.keys(pacientes), porNom = {}; daN.forEach(n => { porNom[sfiNorm(n)] = n; });
@@ -13233,7 +13268,7 @@ function sfiEmparejar(sf){
             const cand = daN.find(n => { const b = sfiNorm(n).split(' ').filter(w => w.length > 2); const [x, y] = a.length <= b.length ? [a, b] : [b, a]; return x.length >= 2 && x.every(w => y.includes(w)); });
             if(cand){ r.da = cand; r.como = 'duda'; }
         }
-        r.sel = r.como === 'tel' || r.como === 'nombre' || (r.como === 'nuevo' && sfiTieneCobros(sp));
+        r.sel = r.como === 'tel' || r.como === 'nombre' || (r.como === 'nuevo' && sfiTieneDatos(sp));   // v154: los que no están en DentiAgenda también se pasan
         return r;
     });
 }
@@ -13245,22 +13280,23 @@ async function sfiElegirArchivo(){
         if(obj && obj.sf_enc){ const pass = prompt('Este respaldo está protegido. Escribe su contraseña:'); if(pass === null) return;
             try{ obj = JSON.parse(await sfiDescifrar(obj, pass)); }catch(e){ alert('Contraseña incorrecta o archivo dañado.'); return; } }
         if(!obj || !obj.pats || typeof obj.pats !== 'object'){ alert('Ese archivo no parece un respaldo de SmileFlow (no trae pacientes).'); return; }
-        sfiDatos = { sf: obj, filas: sfiEmparejar(obj), opc: { perfil: true, hc: true, cobros: true } }; sfiPintar(); };
+        sfiDatos = { sf: obj, filas: sfiEmparejar(obj), opc: { perfil: true, hc: true, notas: true, cobros: true } }; sfiPintar(); };
     i.click();
 }
 function sfiPintar(){
     const S = sfiDatos, e = escHtml; document.getElementById('sfiModal').style.display = 'flex';
     const grupos = [['tel', '✅ Mismo teléfono'], ['nombre', '✅ Mismo nombre'], ['duda', '🤔 Parecidos: confirma uno por uno'], ['nuevo', '➕ No están en DentiAgenda (se crearían)']];
     const fila = (r, i) => `<label class="caja-mov" style="cursor:pointer; margin-bottom:6px;"><input type="checkbox" ${r.sel ? 'checked' : ''} onchange="sfiDatos.filas[${i}].sel = this.checked; sfiResumen()" style="width:20px; height:20px;">
-        <div style="flex:1; min-width:0;"><b style="color:var(--primary);">${e(r.nom)}</b>${r.da && r.da !== r.nom ? ` <span class="odo-sub">→ ${e(r.da)}</span>` : ''}<div class="odo-sub">${e(r.sp.phone || 'sin teléfono')}${sfiTieneCobros(r.sp) ? ' · 💰 con cobros' : ''}${(r.sp.abonos || []).length ? ' · ' + r.sp.abonos.length + ' abono(s)' : ''}</div></div></label>`;
+        <div style="flex:1; min-width:0;"><b style="color:var(--primary);">${e(r.nom)}</b>${r.da && r.da !== r.nom ? ` <span class="odo-sub">→ ${e(r.da)}</span>` : ''}<div class="odo-sub">${e(r.sp.phone || 'sin teléfono')}${sfiTieneCobros(r.sp) ? ' · 💰 cobros' : ''}${sfiNotas(r.sp).length ? ' · 📝 ' + sfiNotas(r.sp).length + ' nota(s)' : ''}${r.sp.med && Object.keys(r.sp.med).length ? ' · 🩺 historia' : ''}</div></div></label>`;
     document.getElementById('sfiBody').innerHTML = `
         <div class="modal-header" style="margin-bottom:8px;"><h2 style="margin:0; color:var(--primary);">Importar de SmileFlow</h2><button class="close-btn" onclick="document.getElementById('sfiModal').style.display='none'">X</button></div>
         <div class="odo-sub" style="margin-bottom:10px;">${S.filas.length} pacientes en el respaldo. Solo se llena lo que está vacío en DentiAgenda: no se borra ni se sobrescribe nada. Si lo vuelves a importar, no se duplica.</div>
         <label class="pc-check"><input type="checkbox" ${S.opc.perfil ? 'checked' : ''} onchange="sfiDatos.opc.perfil = this.checked"> Datos personales (nacimiento, sexo, ocupación, correo, dirección, tutor)</label>
         <label class="pc-check"><input type="checkbox" ${S.opc.hc ? 'checked' : ''} onchange="sfiDatos.opc.hc = this.checked"> Historia clínica (enfermedades, medicamentos, alergias, hábitos)</label>
+        <label class="pc-check"><input type="checkbox" ${S.opc.notas ? 'checked' : ''} onchange="sfiDatos.opc.notas = this.checked"> Notas de evolución, tratamientos marcados y diagnóstico</label>
         <label class="pc-check"><input type="checkbox" ${S.opc.cobros ? 'checked' : ''} onchange="sfiDatos.opc.cobros = this.checked"> Cobros (planes, abonos, cargos) y datos fiscales</label>
-        <div class="odo-sub" style="margin:4px 0 12px;">Los abonos viejos quedan en el expediente de cada paciente, pero <b>no</b> se suman a la Caja (para no duplicar ingresos que ya registraste).</div>
-        ${grupos.map(([k, t]) => { const L = S.filas.map((r, i) => [r, i]).filter(([r]) => r.como === k); return L.length ? `<h4 style="color:var(--primary); margin:14px 0 6px;">${t} (${L.length})</h4>${L.map(([r, i]) => fila(r, i)).join('')}` : ''; }).join('')}
+        <div class="odo-sub" style="margin:4px 0 12px;">Los abonos viejos quedan en el expediente de cada paciente, pero <b>no</b> se suman a la Caja (para no duplicar ingresos que ya registraste). No se pasan fotos, radiografías ni el odontograma de SmileFlow.</div>
+        ${grupos.map(([k, t]) => { const L = S.filas.map((r, i) => [r, i]).filter(([r]) => r.como === k); return L.length ? `<h4 style="color:var(--primary); margin:14px 0 6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">${t} (${L.length}) <span style="margin-left:auto;"><button type="button" class="esc-mini" onclick="sfiGrupo('${k}', true)">Todos</button> <button type="button" class="esc-mini" onclick="sfiGrupo('${k}', false)">Ninguno</button></span></h4>${L.map(([r, i]) => fila(r, i)).join('')}` : ''; }).join('')}
         <div id="sfiRes" class="odo-sub" style="margin-top:12px;"></div>
         <button type="button" class="btn-3d pc-prim" id="sfiBtn" style="width:100%; margin-top:10px;" onclick="sfiImportar()">Importar seleccionados</button>`;
     sfiResumen();
@@ -13328,7 +13364,7 @@ async function sfiImportar(){
     if(!confirm('¿Importar ' + L.length + ' paciente(s) de SmileFlow?')) return;
     btn.disabled = true; if(res) res.textContent = 'Preparando…';
     await cxEsperarGuardado();   // que ningún guardado pendiente regrese datos de antes encima de lo importado
-    let act = 0, nuevos = 0, conCobros = 0, nAb = 0, sumAb = 0, fallos = [];
+    let act = 0, nuevos = 0, conCobros = 0, nAb = 0, sumAb = 0, fallos = [], nTr = 0, nNotas = 0;
     for(const r of L){
         let n = r.da;
         if(!n || r.como === 'nuevo'){
@@ -13338,20 +13374,29 @@ async function sfiImportar(){
         r._n = n; const p = pacientes[n];
         if(S.opc.perfil) sfiPerfil(p, r.sp);
         if(S.opc.hc) sfiHC(p, r.sp);
-        if(S.opc.cobros && sfiTieneCobros(r.sp)) cxPid(n, true);   // se fija aquí y viaja en el mismo guardado
+        if(S.opc.notas){ const tr = sfiTratamientos(r.sp); if(tr.length){ if(!Array.isArray(p.plan)) p.plan = []; tr.forEach(t => { if(!p.plan.some(y => y.id === t.id)){ p.plan.push(t); nTr++; } }); } }
+        if(sfiNecesitaExp(r.sp, S.opc)) cxPid(n, true);   // se fija aquí y viaja en el mismo guardado
         act++;
     }
     try{ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); }catch(e){}
     guardarAgendaEnNube();
-    if(S.opc.cobros){
-        const conC = L.filter(r => sfiTieneCobros(r.sp));
+    {   // v154: cobros, notas y diagnóstico van al expediente privado de cada paciente (agenda/cx_<pid>)
+        const conC = L.filter(r => sfiNecesitaExp(r.sp, S.opc));
         for(let i = 0; i < conC.length; i++){
             const r = conC[i], n = r._n;
-            if(res) res.textContent = 'Pasando cobros ' + (i + 1) + ' de ' + conC.length + '…';
+            if(res) res.textContent = 'Pasando expedientes ' + (i + 1) + ' de ' + conC.length + '…';
             if(!n){ fallos.push(r.nom); continue; }
-            const d = await cxMod(n, x => sfiCobros(x, r.sp));
+            let agregadas = 0;
+            const d = await cxMod(n, x => {
+                if(S.opc.cobros && sfiTieneCobros(r.sp)) sfiCobros(x, r.sp);
+                if(S.opc.notas){
+                    const ya = new Set(x.notas.map(o => o.id)); sfiNotas(r.sp).forEach(o => { if(!ya.has(o.id)){ x.notas.push(o); agregadas++; } });
+                    const dx = sfiDxDe(r.sp); if(dx){ x.dx = Object.assign({}, x.dx); if(dx.diag && !x.dx.diag) x.dx.diag = dx.diag; if(dx.plan && !x.dx.plan) x.dx.plan = dx.plan; }
+                }
+            });
             if(!d){ fallos.push(r.nom); continue; }
-            conCobros++; const nuevosAb = d.abonos.filter(a => a.origen === 'sf'); nAb += nuevosAb.length; sumAb += nuevosAb.reduce((a, x) => a + (+x.monto || 0), 0);
+            nNotas += agregadas;
+            if(S.opc.cobros && sfiTieneCobros(r.sp)){ conCobros++; const nuevosAb = d.abonos.filter(a => a.origen === 'sf'); nAb += nuevosAb.length; sumAb += nuevosAb.reduce((a, x) => a + (+x.monto || 0), 0); }
         }
     }
     const conf = await cxConf(), cfg = S.sf.cfg || {}, cambios = {};
@@ -13359,7 +13404,7 @@ async function sfiImportar(){
     if(Object.keys(cambios).length){ try{ await db.collection('agenda').doc('caja_conf').set(cambios, { merge: true }); cxConfCache = null; }catch(e){} }
     try{ renderListaContactos(); }catch(e){}
     btn.disabled = false;
-    if(res) res.innerHTML = `<b style="color:#2f855a;">✓ Listo.</b> ${act} paciente(s) revisados (${nuevos} nuevos). Cobros en ${conCobros} expediente(s): ${nAb} abono(s) de SmileFlow por ${cxDinero(sumAb)}.${fallos.length ? '<br><span style="color:#c53030;">No se pudieron pasar los cobros de: ' + escHtml(fallos.join(', ')) + '. Revisa tu conexión y vuelve a importar (no se duplica).</span>' : ''}`;
+    if(res) res.innerHTML = `<b style="color:#2f855a;">✓ Listo.</b> ${act} paciente(s) revisados (${nuevos} nuevos). ${nNotas} nota(s) de evolución y ${nTr} tratamiento(s) al plan. Cobros en ${conCobros} expediente(s): ${nAb} abono(s) de SmileFlow por ${cxDinero(sumAb)}.${fallos.length ? '<br><span style="color:#c53030;">No se pudieron pasar los expedientes de: ' + escHtml(fallos.join(', ')) + '. Revisa tu conexión y vuelve a importar (no se duplica).</span>' : ''}`;
     daToast('Importación terminada', 'ok');
 }
 
@@ -13417,10 +13462,27 @@ function cxRefrescarAgenda(){
         try{ db.collection('agenda').doc('cx_saldos').onSnapshot(sn => { const d = sn.exists ? (sn.data() || {}) : {}; const cambio = JSON.stringify(d) !== JSON.stringify(cxSaldos); cxSaldos = d; if(cambio) cxRefrescarAgenda(); }, e => console.warn('saldos', e)); }catch(e){ console.warn(e); }
     } else setTimeout(cxEscucharSaldos, 2000);
 })();
+// ---------- v154: notas de evolución (en el expediente privado, no en agenda/principal) ----------
+async function notasPintar(n, d){
+    const box = document.getElementById('notasClin'); if(!box || dirNombreActual !== n) return;
+    const ta = document.getElementById('notaNueva'); if(ta && ta.dataset.n !== n){ ta.value = ''; ta.dataset.n = n; }
+    if(!d){ box.innerHTML = '<div class="odo-sub">Cargando…</div>'; d = await cxCargar(n); if(dirNombreActual !== n) return; }
+    const L = ((d && d.notas) || []).slice().sort((a, b) => String(b.f || '').localeCompare(String(a.f || '')));
+    const dx = (d && d.dx) || {};
+    box.innerHTML = (dx.diag || dx.plan ? `<div class="hc-med-info" style="margin:0 0 8px;">${dx.diag ? `<b>Diagnóstico (SmileFlow)</b><div style="white-space:pre-wrap;">${escHtml(dx.diag)}</div>` : ''}${dx.plan ? `<b style="display:block; margin-top:6px;">Plan (SmileFlow)</b><div style="white-space:pre-wrap;">${escHtml(dx.plan)}</div>` : ''}</div>` : '')
+        + (L.length ? `<div style="max-height:340px; overflow-y:auto;">${L.map(x => `<div class="caja-mov" style="margin-bottom:6px; align-items:flex-start;"><div style="flex:1; min-width:0;"><div class="odo-sub"><b style="color:var(--primary);">${escHtml(x.f ? cxFechaCorta(x.f) : 'Sin fecha')}</b> · ${escHtml(x.tipo || 'Nota')}${x.origen === 'sf' ? ' · de SmileFlow' : ''}</div><div style="font-size:.84rem; white-space:pre-wrap;">${escHtml(x.txt || '')}</div></div><button class="esc-mini" style="color:#e53e3e;" onclick="notaQuitar('${x.id}')">✕</button></div>`).join('')}</div>`
+            : '<div class="odo-sub">Sin notas todavía.</div>');
+}
+async function notaAgregar(){
+    const n = dirNombreActual, ta = document.getElementById('notaNueva'), t = (ta.value || '').trim(); if(!n || !t){ alert('Escribe la nota.'); return; }
+    const d = await cxMod(n, x => { x.notas.push({ id: cxId('nt'), f: cxHoy(), tipo: 'Nota', txt: t }); });
+    if(d){ ta.value = ''; notasPintar(n, d); daToast('Nota guardada', 'ok'); }
+}
+async function notaQuitar(id){ if(!confirm('¿Borrar esta nota?')) return; const n = dirNombreActual, d = await cxMod(n, x => { x.notas = x.notas.filter(o => o.id !== id); }); if(d) notasPintar(n, d); }
 // ---------- Enganches con el expediente ----------
 (function(){
     const o = window.fichaTab; if(typeof o === 'function' && !o._cx){
-        const w = function(t){ const r = o.apply(this, arguments); try{ if(t === 'cobros') cxRender(dirNombreActual); if(t === 'trat') rcxPintarFicha(dirNombreActual); }catch(e){ console.error(e); } return r; };
+        const w = function(t){ const r = o.apply(this, arguments); try{ if(t === 'cobros') cxRender(dirNombreActual); if(t === 'trat') rcxPintarFicha(dirNombreActual); if(t === 'hist') notasPintar(dirNombreActual); }catch(e){ console.error(e); } return r; };
         w._cx = 1; window.fichaTab = w;
     }
     const a = window.abrirEditorDirectorio; if(typeof a === 'function' && !a._cx){
