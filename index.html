@@ -3880,7 +3880,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v152';
+        const DA_VERSION = 'v153';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -13238,9 +13238,10 @@ function sfiEmparejar(sf){
     });
 }
 async function sfiElegirArchivo(){
-    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+    const i = document.createElement('input'); i.type = 'file';   // v153: sin filtro; el respaldo de SmileFlow llega como text/json y Android lo bloqueaba
     i.onchange = async () => { const f = i.files && i.files[0]; if(!f) return;
-        let obj; try{ obj = JSON.parse(await f.text()); }catch(e){ alert('Ese archivo no es un respaldo de SmileFlow (.json).'); return; }
+        if(/\.(jpe?g|png|gif|webp|heic|pdf|txt|docx?|xlsx?|zip)$/i.test(f.name)){ alert('Ese archivo es "' + f.name + '". Elige el respaldo de SmileFlow: termina en .json (el que dice RESUMEN.txt no sirve).'); return; }
+        let obj; try{ obj = JSON.parse(await f.text()); }catch(e){ alert('"' + f.name + '" no es un respaldo de SmileFlow. Elige el archivo que termina en .json.'); return; }
         if(obj && obj.sf_enc){ const pass = prompt('Este respaldo está protegido. Escribe su contraseña:'); if(pass === null) return;
             try{ obj = JSON.parse(await sfiDescifrar(obj, pass)); }catch(e){ alert('Contraseña incorrecta o archivo dañado.'); return; } }
         if(!obj || !obj.pats || typeof obj.pats !== 'object'){ alert('Ese archivo no parece un respaldo de SmileFlow (no trae pacientes).'); return; }
