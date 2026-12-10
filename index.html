@@ -676,6 +676,41 @@
         #hoyModal.hoy-est-D .hoy-pasada .hoy-h, #hoyModal.hoy-est-D .hoy-pasada .hoy-n { color: #5d6f84; }
         #hoyModal.hoy-est-D .hoy-vacio { background: #14202d; } #hoyModal.hoy-est-D .hoy-vacio b { color: #fff; }
 
+        /* ===== v149: historia clínica con casillas, cobros, recetas ===== */
+        .hc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 10px; }
+        .hc-ck { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; cursor: pointer; font-size: .88rem; user-select: none; background: var(--bg-color); box-shadow: 2px 2px 5px var(--shadow-dark), -2px -2px 5px var(--shadow-light); }
+        .hc-ck input { width: 20px; height: 20px; flex-shrink: 0; margin: 0; accent-color: var(--primary); }
+        .hc-ck.on { color: var(--primary); font-weight: bold; box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light); }
+        .hc-ck.alerta { outline: 2px solid #e53e3e; color: #c53030; }
+        .hc-ck i { font-weight: normal; font-style: normal; color: var(--text-muted); }
+        .hc-det { grid-column: 1 / -1; margin: -2px 0 4px; }
+        .hc-quien { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: .82rem; }
+        .hc-quien .pc-chip { padding: 6px 10px; font-size: .78rem; }
+        .hc-res { padding: 8px 10px; border-radius: 10px; margin-top: 6px; cursor: pointer; font-size: .85rem; background: var(--bg-color); box-shadow: 2px 2px 5px var(--shadow-dark), -2px -2px 5px var(--shadow-light); }
+        .hc-res span, .hc-res small { color: var(--text-muted); } .hc-res small { display: block; font-size: .72rem; }
+        .hc-rev { margin-top: 18px; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--accent); }
+        .ft-dir { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ft-dir .full { grid-column: 1 / -1; }
+        @media (max-width: 480px) { .hc-grid { grid-template-columns: 1fr 1fr; } .hc-ck { font-size: .8rem; padding: 7px 8px; gap: 7px; } }
+        .ft-tabs { overflow-x: auto; scrollbar-width: none; } .ft-tabs::-webkit-scrollbar { display: none; }
+        @media (max-width: 480px) { .ft-tab { flex: 1 1 auto; font-size: .74rem; padding: 9px 4px; } }
+        .cx-ab { flex-wrap: wrap; } .cx-ab > div:first-child { flex: 1 1 170px; } .cx-acc { display: flex; gap: 6px; margin-left: auto; }
+        #rcxModal { z-index: 1155; } #rcxModal .modal { max-width: 760px; padding: 1.3rem; }
+        #sfiModal { z-index: 1160; } #sfiModal .modal { max-width: 760px; padding: 1.3rem; }
+        .cx-plan > summary { list-style: none; } .cx-plan > summary::-webkit-details-marker { display: none; }
+        .cx-barra { height: 6px; border-radius: 6px; background: rgba(0,0,0,.08); overflow: hidden; margin: 6px 0 4px; } .cx-barra i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+        .cx-abonar { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; padding: 10px; border-radius: 12px; background: rgba(0,180,180,.06); }
+        .cx-abonar .pc-check { margin: 0; font-size: .88rem; } .cx-formas span { padding: 8px 10px; font-size: .8rem; }
+        .cx-fila { display: flex; gap: 8px; align-items: flex-end; } .cx-fila .pc-in { min-width: 0; }
+        .cx-pdf { padding: 10px; border-radius: 12px; border: 1.5px dashed #805ad5; background: rgba(128,90,213,.06); margin: 10px 0; }
+        /* ===== v150 ===== */
+        .hc-res-d { color: #9c4221 !important; } .hc-med-info { margin-top: 8px; padding: 10px 12px; border-radius: 12px; font-size: .86rem; line-height: 1.45; background: rgba(0,180,180,.08); border: 1px solid var(--accent); }
+        .av-tag { display: inline-block; border-radius: 8px; padding: 1px 7px; font-size: .72rem; font-weight: bold; white-space: normal; max-width: 100%; margin: 2px 2px 0 0; vertical-align: middle; }
+        .av-rojo { background: #e53e3e; color: #fff; } .av-ambar { background: #fefcbf; color: #975a16; border: 1px solid #d69e2e; } .av-debe { background: #fff5f5; color: #c53030; border: 1px solid #fc8181; }
+        .av-bloque { margin: 8px 0; padding: 8px 10px; border-radius: 10px; font-size: .82rem; line-height: 1.4; border: 2px solid #e53e3e; background: #fff5f5; color: #9b2c2c; }
+        .av-bloque.ambar { border-color: #d69e2e; background: #fffff0; color: #975a16; } .av-bloque b { display: block; margin-bottom: 2px; }
+        .rcx-bloq { margin: 10px 0; padding: 12px; border-radius: 12px; border: 2.5px solid #c53030; background: #fff5f5; color: #9b2c2c; font-weight: bold; font-size: .9rem; }
+        .rcx-toma { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; font-size: .8rem; background: rgba(0,180,180,.08); }
+        #rcxModal button:disabled { opacity: .45; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -893,6 +928,7 @@
                     <button type="button" class="ft-tab" data-t="trat" onclick="fichaTab('trat')">Tratamiento</button>
                     <button type="button" class="ft-tab" data-t="est" onclick="fichaTab('est')">Estudios</button>
                     <button type="button" class="ft-tab" data-t="hist" onclick="fichaTab('hist')">Historial</button>
+                    <button type="button" class="ft-tab" data-t="cobros" onclick="fichaTab('cobros')">Cobros</button>
                 </div>
                 <div class="ft-pane" data-t="datos">
                 <div id="bannerPotencialFicha" style="display:none; background:rgba(0,180,180,0.08); border:1px solid var(--accent); border-radius:10px; padding:10px; margin-bottom:1rem;">
@@ -905,6 +941,18 @@
                 <div class="form-group"><label>¿Cómo le gusta que le digan?</label><input type="text" id="editDirApodo" class="inset-3d" placeholder="Ej. Male (si lo dejas vacío, se usa su primer nombre)"></div>
                 <div class="form-group"><label>Telefono</label><input type="tel" id="editDirTel" class="inset-3d"></div>
                 <div class="form-group"><label>🎂 Fecha de nacimiento</label><input type="date" id="editDirNacimiento" class="inset-3d"></div>
+                <div class="form-group"><label>Sexo</label><select id="editDirSexo" class="inset-3d"><option value="">—</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="O">Otro</option></select></div>
+                <div class="form-group"><label>Ocupación</label><input type="text" id="editDirOcupacion" class="inset-3d" placeholder="Ej. Estudiante, docente, comerciante"></div>
+                <div class="form-group"><label>Correo electrónico</label><input type="email" id="editDirCorreo" class="inset-3d" placeholder="Para recibos y facturas"></div>
+                <div class="form-group"><label>🏠 Dirección</label>
+                    <div class="ft-dir">
+                        <input type="text" id="editDirCalle" class="inset-3d full" placeholder="Calle y número">
+                        <input type="text" id="editDirColonia" class="inset-3d" placeholder="Colonia">
+                        <input type="text" id="editDirCP" class="inset-3d" placeholder="C.P." inputmode="numeric">
+                        <input type="text" id="editDirCiudad" class="inset-3d full" placeholder="Ciudad">
+                    </div>
+                </div>
+                <button type="button" class="btn-3d btn-submit" style="margin:0 0 12px; color:var(--primary);" onclick="pcAbrir(dirNombreActual, 'hc')">🩺 Historia clínica (antecedentes y alergias)</button>
                 <div class="form-group" style="background:rgba(214,158,46,0.12); border:1.5px solid #d69e2e; border-radius:10px; padding:10px;">
                     <label style="display:flex; align-items:center; gap:10px; margin:0; cursor:pointer; font-weight:bold; color:var(--primary);">
                         <input type="checkbox" id="editDirFactura" style="width:22px; height:22px; flex-shrink:0;">
@@ -976,6 +1024,11 @@
                     <button type="button" class="plan-add-btn" style="margin-top:8px;" onclick="odoAbrir()">Abrir odontograma</button>
                 </div>
                 <div class="plan-box">
+                    <h5>💊 Recetas</h5>
+                    <div id="rcxFicha"></div>
+                    <button type="button" class="plan-add-btn" style="margin-top:8px;" onclick="rcxAbrir()">Nueva receta</button>
+                </div>
+                <div class="plan-box">
                     <h5>🦷 Plan de tratamiento (lo verá el paciente en Mi Sonrisa)</h5>
                     <div id="planLista"></div>
                     <details class="ft-plegable" style="margin-top:8px;"><summary>+ Agregar tratamiento al plan</summary>
@@ -1041,6 +1094,7 @@
                     <div id="historialCitas"></div>
                 </div>
                 </div>
+                <div class="ft-pane" data-t="cobros" style="display:none;"><div id="cxPane"></div></div>
                 <div class="ft-guardar">
                 <button class="btn-3d btn-submit" style="background:var(--primary); color:white;" onclick="guardarEdicionDirectorio()">Guardar Cambios</button>
                 <button class="btn-3d btn-submit" style="margin-top:10px;" onclick="cerrarEditorDirectorio()">Cancelar</button>
@@ -1243,6 +1297,14 @@
                 <button class="btn-3d btn-submit" style="background:var(--primary); color:#fff; margin-bottom:8px;" onclick="modelosDescargar()">⬇ Descargar modelos ahora</button>
                 <button class="btn-3d btn-submit" style="font-size:0.8rem;" onclick="modelosBorrar()">Borrar y volver a descargar</button>
             </div></details>
+            <details class="aj-sec" ontoggle="if(this.open) cxAjustesCargar()"><summary>💳 Cobros y facturación</summary><div class="aj-body">
+                <div class="form-group" style="margin-top:12px;"><label>WhatsApp del contador</label><input type="tel" id="confContTel" class="inset-3d" placeholder="10 dígitos"></div>
+                <div class="form-group"><label>Correo del contador</label><input type="email" id="confContCorreo" class="inset-3d" placeholder="contador@correo.com"></div>
+                <button class="btn-3d btn-submit" style="background:var(--primary); color:#fff;" onclick="cxAjustesGuardar()">Guardar datos del contador</button>
+                <div style="margin-top:20px; font-weight:bold; color:var(--primary);">📥 Importar de SmileFlow</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin:6px 0 10px; line-height:1.45;">En SmileFlow descarga un respaldo (.json) y elígelo aquí. Pasa datos personales, historia clínica, cobros y datos fiscales. Antes de importar te muestra a quién empareja. Solo llena lo vacío y, si lo repites, no duplica.</div>
+                <button class="btn-3d btn-submit" onclick="sfiElegirArchivo()">Elegir respaldo de SmileFlow</button>
+            </div></details>
             <details class="aj-sec"><summary>📲 App y WhatsApp</summary><div class="aj-body">
             <div style="margin:16px 0 4px;">
                 <button class="btn-3d btn-submit" style="color:var(--accent);" onclick="instalarDentiAgenda()">📲 Instalar en este dispositivo</button><div class="odo-sub" style="margin-top:4px;">Si ya está instalada, el botón te lo dice.</div>
@@ -1269,6 +1331,8 @@
 
     <!-- Modal Materiales por surtir -->
     <div class="modal-overlay" id="cajaModal"><div class="modal" id="cajaBody"></div></div>
+    <div class="modal-overlay" id="rcxModal"><div class="modal" id="rcxBody"></div></div>
+    <div class="modal-overlay" id="sfiModal"><div class="modal" id="sfiBody"></div></div>
     <div class="modal-overlay" id="trModal"><div class="modal" id="trBody"></div></div>
     <div class="modal-overlay" id="pcModal"><div class="modal pc-modal" id="pcBody"></div></div>
     <div class="modal-overlay" id="odoModal"><div class="modal odo-modal" id="odoBody"></div></div>
@@ -3550,7 +3614,7 @@ function perIniciar(user){ perTarjeta(); }
                     return `<div class="appointment-item ${claseItem}" style="${estiloItem}" onclick="abrirOpcionesCita(${c.id})">
                         <div class="appointment-header"><span class="status-dot ${c.estado}"></span><strong style="font-size:1.1rem;">${formatearHoraAmPm(c.horaInicio)} - ${formatearHoraAmPm(c.horaFin)}</strong>${etiquetaPotencial}${marcaReagendar(c)}${badgeAsistencia(c)}</div>
                         <div style="margin-left: 22px;">- ${c.motivo}</div>
-                        <div style="margin-left: 22px;">- ${c.paciente} ${textoNotas}${pacDatos.requiereFactura ? ' <span style="background:#d69e2e; color:#fff; border-radius:8px; padding:1px 7px; font-size:0.72rem; font-weight:bold; white-space:nowrap;">🧾 Pide factura</span>' : ''}</div>
+                        <div style="margin-left: 22px;">- ${c.paciente} ${textoNotas}${pacDatos.requiereFactura ? ' <span style="background:#d69e2e; color:#fff; border-radius:8px; padding:1px 7px; font-size:0.72rem; font-weight:bold; white-space:nowrap;">🧾 Pide factura</span>' : ''}${typeof avTags === 'function' ? avTags(c.paciente, true) : ''}</div>
                         ${barraOrto}
                         ${botonesAsistencia(c)}
                     </div>`
@@ -3631,7 +3695,7 @@ function perIniciar(user){ perTarjeta(); }
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
                     <div style="flex:1;">
                         <p style="margin:0; line-height:1.4;">
-                            <strong>Paciente:</strong> ${cita.paciente}${pacData.requiereFactura ? ' <span style="background:#d69e2e; color:#fff; border-radius:8px; padding:1px 7px; font-size:0.75rem; font-weight:bold;">🧾 Pide factura</span>' : ''}<br>
+                            <strong>Paciente:</strong> ${cita.paciente}${pacData.requiereFactura ? ' <span style="background:#d69e2e; color:#fff; border-radius:8px; padding:1px 7px; font-size:0.75rem; font-weight:bold;">🧾 Pide factura</span>' : ''}${typeof avBloque === 'function' ? avBloque(cita.paciente, true) : ''}<br>
                             <strong>Telefono:</strong> +52 ${cita.telefono}<br>
                             <strong>SmileLike:</strong> <span id="detSmile">${textoEstadoSmile(cita.paciente)}</span><br>
                             <strong>Tratamiento:</strong> ${cita.motivo}<br>
@@ -3803,7 +3867,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v148';
+        const DA_VERSION = 'v150';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -3910,7 +3974,7 @@ function perIniciar(user){ perTarjeta(); }
                     const esPotencial = pac.esPotencial;
                     const estiloPotencial = esPotencial ? 'border-left: 4px solid var(--accent); background: rgba(0,180,180,0.08);' : '';
                     const etiquetaPotencial = esPotencial ? ' <span style="color:var(--accent); font-size:0.75rem; font-weight:bold;">🎯 Potencial</span>' : '';
-                const etiquetaFactura = pac.requiereFactura ? ' <span style="color:#b7791f; font-size:0.72rem; font-weight:bold;">🧾 factura</span>' : '';
+                const etiquetaFactura = (pac.requiereFactura ? ' <span style="color:#b7791f; font-size:0.72rem; font-weight:bold;">🧾 factura</span>' : '') + (typeof avTags === 'function' ? avTags(nombre, false, true) : '');
                 const etiquetaColoc = (colocPendiente(pacientes[nombre]) ? ' <span style="color:#2f855a; font-size:0.72rem; font-weight:bold;">🦷 colocación pendiente</span>' : '');
                     return `<div class="contact-item" style="${estiloPotencial}" onclick="abrirEditorDirectorio('${nombreEsc}')">
                         <div style="display:flex; align-items:center; gap:10px;">${fotoIcon} <strong>${escHtml(nombre)}</strong>${etiquetaPotencial}${etiquetaColoc}${etiquetaFactura}${etiquetasExtraDir(nombre, mapTel)}</div>
@@ -3994,6 +4058,22 @@ function perIniciar(user){ perTarjeta(); }
             const foto = p.foto ? '<img src="' + p.foto + '">' : '';
             c.innerHTML = foto + '<div><div class="ft-nom">' + escHtml(nombre) + '</div><div class="ft-sub">' + (edad ? edad + ' años' : '') + (edad && p.telefono ? ' · ' : '') + escHtml(p.telefono || '') + '</div>' + tags.map(t => '<span class="ft-tag">' + escHtml(t) + '</span>').join('') + '</div>';
         }
+        // v149: sexo, ocupación, correo y dirección del paciente (solo en el expediente; no viajan a Mi Sonrisa)
+        const PERFIL_CAMPOS = [['editDirSexo', 'sexo'], ['editDirOcupacion', 'ocupacion'], ['editDirCorreo', 'correo']];
+        const PERFIL_DIR = [['editDirCalle', 'calle'], ['editDirColonia', 'col'], ['editDirCP', 'cp'], ['editDirCiudad', 'ciudad']];
+        function perfilCargarCampos(pac){
+            pac = pac || {};
+            PERFIL_CAMPOS.forEach(([id, k]) => { const el = document.getElementById(id); if(el) el.value = pac[k] || ''; });
+            const d = pac.dir || {};
+            PERFIL_DIR.forEach(([id, k]) => { const el = document.getElementById(id); if(el) el.value = d[k] || ''; });
+        }
+        function perfilLeerCampos(p){
+            PERFIL_CAMPOS.forEach(([id, k]) => { const el = document.getElementById(id); if(!el) return; const v = el.value.trim(); if(v) p[k] = v; else delete p[k]; });
+            const d = {};
+            PERFIL_DIR.forEach(([id, k]) => { const el = document.getElementById(id); const v = el ? el.value.trim() : ''; if(v) d[k] = v; });
+            if(Object.keys(d).length) p.dir = d; else delete p.dir;
+        }
+        function perfilDireccionTexto(p){ const d = (p && p.dir) || {}; return [d.calle, d.col ? 'Col. ' + d.col : '', d.cp ? 'C.P. ' + d.cp : '', d.ciudad].filter(Boolean).join(', '); }
         function abrirEditorDirectorio(nombre) {
             dirNombreActual = nombre;
             editandoAhora = true;   // evita que el snapshot pise mientras edito
@@ -4006,6 +4086,7 @@ function perIniciar(user){ perTarjeta(); }
             document.getElementById('editDirApodo').value = pac.apodo || '';
             document.getElementById('editDirTel').value = pac.telefono; 
             document.getElementById('editDirNacimiento').value = pac.nacimiento || '';
+            perfilCargarCampos(pac);
             document.getElementById('editDirFactura').checked = !!pac.requiereFactura;
             refrescarSmilePaciente(nombre, ['editDirSmileTxt']);
             document.getElementById('editDirFotoBase64').value = pac.foto || '';
@@ -4575,6 +4656,7 @@ function perIniciar(user){ perTarjeta(); }
             const prev = pacientes[nombre] || {};
             // conservar TODO lo previo, solo actualizar tel, foto, apodo, nacimiento
             pacientes[nombre] = Object.assign({}, prev, { telefono: tel, foto: foto, apodo: apodo, nacimiento: nacimiento, codigo: prev.codigo || generarCodigo() });
+            perfilLeerCampos(pacientes[nombre]);
             if(document.getElementById('editDirFactura').checked) pacientes[nombre].requiereFactura = true; else delete pacientes[nombre].requiereFactura;
             citas.forEach(c => { if(c.paciente === nombre) c.telefono = tel; });
             localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes));
@@ -10382,7 +10464,7 @@ const PC_MOTIVOS = ['Estética de la sonrisa', 'Dientes chuecos', 'Mordida', 'Di
 const PC_MED = [['enf', 'Enfermedades (diabetes, corazón, asma, epilepsia, otras)'], ['coag', 'Problemas de coagulación o toma anticoagulantes', 1], ['alergMed', 'Alergia a medicamentos', 1], ['latex', 'Alergia al látex', 1],
     ['niquel', 'Alergia al níquel o a metales', 1], ['meds', 'Toma medicamentos actualmente'], ['emb', 'Embarazo o posibilidad de embarazo', 1], ['cir', 'Cirugías u hospitalizaciones'], ['bisf', 'Toma bifosfonatos (osteoporosis o tratamiento de cáncer)', 1]];
 const PC_DENT = [['ortoPrev', 'Ortodoncia previa', '¿A qué edad? ¿Usó retenedor?'], ['trauma', 'Golpes o traumatismos en dientes', '¿Cuáles dientes? ¿Cuándo?'], ['extrPrev', 'Extracciones previas', '¿Cuáles?']];
-const PC_HAB = ['Succión de dedo o chupón', 'Respiración bucal o ronquido', 'Empuje lingual o deglución atípica', 'Bruxismo o apretamiento', 'Se muerde las uñas', 'Se muerde labio o mejilla'];
+const PC_HAB = ['Succión de dedo o chupón', 'Respiración bucal o ronquido', 'Empuje lingual o deglución atípica', 'Bruxismo o apretamiento', 'Se muerde las uñas', 'Se muerde labio o mejilla', 'Muerde objetos (lápices, etc.)', 'Tabaquismo', 'Alcohol', 'Otras sustancias'];
 const PC_ATM = ['Ruido al abrir', 'Dolor', 'Apertura limitada', 'Desviación al abrir', 'Sin molestias'];
 const PC_SLOTS = [
     { k: 'ext_frente', t: 'Frente', g: 'frente', ar: 4 / 5 }, { k: 'ext_sonrisa', t: 'Frente sonriendo', g: 'frente', ar: 4 / 5 },
@@ -10404,7 +10486,8 @@ const PC_GCOL = { m: '#1D9E75', h: '#D85A30', l: '#7F77DD' };
 let pcS = { n: null, paso: 'plat' }, _pcTimer = null;
 
 function pcHC(n){ const p = pacientes[n]; if(!p) return null; if(!p.hc || typeof p.hc !== 'object') p.hc = {}; const h = p.hc;
-    ['plat', 'med', 'dent', 'hig', 'rev', 'orto', 'est'].forEach(k => { if(!h[k] || typeof h[k] !== 'object') h[k] = {}; });
+    ['plat', 'med', 'dent', 'hig', 'rev', 'orto', 'est', 'hf'].forEach(k => { if(!h[k] || typeof h[k] !== 'object') h[k] = {}; });
+    if(!Array.isArray(h.medList)) h.medList = [];
     if(!Array.isArray(h.hab)) h.hab = []; if(!Array.isArray(h.atm)) h.atm = []; if(!Array.isArray(h.plat.motivo)) h.plat.motivo = [];
     if(h.est.pano === undefined){ h.est.pano = true; h.est.lat = true; }
     return h; }
@@ -10420,7 +10503,7 @@ function pcFotosDe(n, etapa){ const L = ((pacientes[n] || {}).fotosClin || []).f
 function pcHecho(n, k){
     const p = pacientes[n] || {}, h = p.hc || {};
     if(k === 'plat') return !!(h.plat && h.plat.motivo && h.plat.motivo.length);
-    if(k === 'hc') return PC_MED.every(m => h.med && h.med[m[0]] && h.med[m[0]].si !== undefined);
+    if(k === 'hc') return !!h.hcRev || PC_MED.every(m => h.med && h.med[m[0]] && h.med[m[0]].si !== undefined);   // v149: casilla "ya pregunté todo" (o el Sí/No de antes completo)
     if(k === 'rev') return !!(h.rev && (h.rev.encia || h.rev.hig)) || !!(p.odo && p.odo.d && Object.keys(p.odo.d).length);
     if(k === 'orto') return !!(h.orto && h.orto.molD && h.orto.molI && h.orto.apSup && h.orto.apInf);
     if(k === 'fotos'){ const f = pcFotosDe(n, 'ini'), cola = pcColaDe(n); return PC_SLOTS.every(s => f[s.k] || cola.some(c => c.slot === s.k && c.etapa === 'ini')); }
@@ -10437,12 +10520,23 @@ function pcFaltantes(n){
 }
 function pcAlertas(p){
     const h = (p && p.hc) || {}, m = h.med || {}, out = [];
-    if(m.niquel && m.niquel.si) out.push('Alergia al níquel' + (m.niquel.txt ? ': ' + m.niquel.txt : '') + ' · usar brackets y arcos sin níquel');
-    if(m.latex && m.latex.si) out.push('Alergia al látex · guantes y ligas sin látex');
-    if(m.bisf && m.bisf.si) out.push('Toma bifosfonatos · el movimiento dental puede ser muy lento');
-    if(m.emb && m.emb.si) out.push('Embarazo o posible embarazo · cuidado con radiografías y medicamentos');
-    if(m.coag && m.coag.si) out.push('Coagulación / anticoagulantes · precaución en extracciones');
-    if(m.alergMed && m.alergMed.si) out.push('Alergia a medicamentos' + (m.alergMed.txt ? ': ' + m.alergMed.txt : ''));
+    const si = k => !!(m[k] && m[k].si === true), tx = k => (m[k] && m[k].txt) ? ': ' + m[k].txt : '';
+    if(si('niquel')) out.push('Alergia al níquel' + tx('niquel') + ' · usar brackets y arcos sin níquel');
+    if(si('latex')) out.push('Alergia al látex · guantes y ligas sin látex');
+    if(si('alPen')) out.push('Alergia a penicilinas · evita amoxicilina; considera clindamicina o azitromicina');
+    if(si('alAin')) out.push('Alergia a AINEs · para el dolor usa paracetamol o clonixinato de lisina');
+    if(si('alSulfa')) out.push('Alergia a sulfas (incluye celecoxib)');
+    if(si('alergMed')) out.push('Alergia' + (tx('alergMed') || ' a medicamentos'));
+    if(si('bisf')) out.push('Toma bifosfonatos · riesgo de osteonecrosis; el movimiento dental puede ser muy lento');
+    if(si('emb')) out.push('Embarazo o lactancia · cuidado con radiografías y medicamentos');
+    if(si('coag') || si('anticoag')) out.push('Riesgo de sangrado (coagulación / anticoagulantes) · precaución en extracciones; evita AINEs');
+    else if(si('aspirina')) out.push('Toma antiagregantes (aspirina) · más sangrado en procedimientos quirúrgicos');
+    if(si('cardio')) out.push('Cardiopatía · valora profilaxis antibiótica y el vasoconstrictor del anestésico');
+    if(si('inmuno') || si('cancer') || si('cortic')) out.push('Inmunosupresión (VIH, quimioterapia o corticoides) · más riesgo de infección y cicatrización lenta');
+    if(si('diab')) out.push('Diabetes · confirma control glucémico; cicatriza más lento');
+    if(si('hiper')) out.push('Hipertensión · cuida el vasoconstrictor del anestésico');
+    if(si('hepat')) out.push('Enfermedad hepática · ajusta paracetamol y AINEs; posible sangrado');
+    if((h.hab || []).includes('Tabaquismo')) out.push('Tabaquismo · cicatrización más lenta y más riesgo periodontal');
     return out;
 }
 // ---------- Modal ----------
@@ -10480,6 +10574,253 @@ function pcSiNo(path, label, ph, alerta){
 function pcSN(path, si){ const o = pcGet(path) || {}; if(o.si === si) delete o.si; else o.si = si; pcSet(path, Object.assign({}, o), true); }
 function pcNum(path, label, min, max){ const v = pcGet(path); return `<div class="pc-num"><span>${escHtml(label)}</span><button type="button" onclick="pcStep('${path}', -0.5, ${min}, ${max})">−</button><b>${v === undefined ? '—' : v + ' mm'}</b><button type="button" onclick="pcStep('${path}', 0.5, ${min}, ${max})">+</button></div>`; }
 function pcStep(path, d, min, max){ let v = pcGet(path); v = v === undefined ? (d > 0 ? 2 : 2) : Math.max(min, Math.min(max, Math.round((v + d) * 2) / 2)); pcSet(path, v, true); }
+// ---------- v149: Historia clínica con casillas (estilo SmileFlow) ----------
+// Cada casilla se guarda como antes: hc.med[k] = { si: true|false, txt }. Lo que ya estaba capturado con Sí/No se conserva tal cual.
+const PC_ENF = [['hiper', 'Hipertensión arterial', 1], ['diab', 'Diabetes', 1], ['tiro', 'Problemas de tiroides'], ['cardio', 'Cardiopatía / problemas del corazón', 1], ['coag', 'Problemas de coagulación / sangrado', 1],
+    ['asma', 'Asma / problemas respiratorios'], ['renal', 'Enfermedad renal'], ['hepat', 'Enfermedad hepática (hígado)'], ['epil', 'Epilepsia / convulsiones', 1], ['emb', 'Embarazo / lactancia', 1],
+    ['inmuno', 'VIH / inmunosupresión', 1], ['cancer', 'Cáncer / quimioterapia', 1], ['osteo', 'Osteoporosis'], ['artr', 'Artritis reumatoide'], ['gastr', 'Gastritis / úlcera'], ['cir', 'Cirugías u hospitalizaciones', 0, '¿Cuál? ¿Cuándo?']];
+const PC_RXG = [['anticoag', 'Anticoagulantes (warfarina, etc.)', 1], ['antihiper', 'Antihipertensivos'], ['antidiab', 'Insulina / antidiabéticos'], ['levo', 'Levotiroxina (tiroides)'], ['bisf', 'Bifosfonatos (osteoporosis o cáncer)', 1],
+    ['cortic', 'Corticoides'], ['antidep', 'Antidepresivos / ansiolíticos'], ['anticonc', 'Anticonceptivos'], ['aspirina', 'Aspirina / antiagregantes', 1]];
+const PC_ALG = [['alPen', 'Penicilinas', 1], ['alAin', 'AINEs (ibuprofeno, ketorolaco…)', 1], ['alSulfa', 'Sulfas', 1], ['latex', 'Látex', 1], ['niquel', 'Níquel o metales', 1]];
+const PC_HF = [['diab', 'Diabetes'], ['hiper', 'Hipertensión'], ['cardio', 'Cardiopatías'], ['cancer', 'Cáncer'], ['tiro', 'Tiroides'], ['alerg', 'Alergias'], ['psiq', 'Psiquiátricos']];
+const PC_HF_QUIEN = [['madre', 'Madre'], ['padre', 'Padre'], ['abMat', 'Ab. maternos'], ['abPat', 'Ab. paternos'], ['hermanos', 'Hermanos'], ['otros', 'Otros']];
+const HC_RX_CATALOGO = [
+    // ---- Presión alta ----
+    { g: 'Losartán', c: 'Cozaar, Lifezar', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Losartán + hidroclorotiazida', c: 'Hyzaar', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Telmisartán', c: 'Micardis, Predxal', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Valsartán', c: 'Diován', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Candesartán', c: 'Atacand, Blopress', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Irbesartán', c: 'Aprovel', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Enalapril', c: 'Renitec', p: 'Presión alta (hipertensión) e insuficiencia cardiaca', cat: 'antihiper', enf: 'hiper', d: 'Puede dar tos seca y, rara vez, hinchazón de labios o lengua (angioedema).' },
+    { g: 'Captopril', c: 'Capotena', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper', d: 'Puede alterar el gusto y, rara vez, hinchar labios o lengua.' },
+    { g: 'Lisinopril', c: 'Zestril, Prinivil', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Amlodipino', c: 'Norvasc', p: 'Presión alta (hipertensión) y angina', cat: 'antihiper', enf: 'hiper', d: 'Puede agrandar las encías (hiperplasia gingival). Refuerza la higiene.' },
+    { g: 'Nifedipino', c: 'Adalat, Adalat Oros', p: 'Presión alta (hipertensión) y angina', cat: 'antihiper', enf: 'hiper', d: 'Causa con frecuencia agrandamiento de encías (hiperplasia gingival). Higiene estricta y vigilar encía con brackets.' },
+    { g: 'Felodipino', c: 'Plendil', p: 'Presión alta (hipertensión)', cat: 'antihiper', enf: 'hiper', d: 'Puede agrandar las encías.' },
+    { g: 'Verapamilo', c: 'Dilacoran', p: 'Presión alta, angina y arritmias', cat: 'antihiper', enf: 'cardio', d: 'Puede agrandar las encías.' },
+    { g: 'Diltiazem', c: '', p: 'Presión alta, angina y arritmias', cat: 'antihiper', enf: 'cardio', d: 'Puede agrandar las encías.' },
+    { g: 'Metoprolol', c: 'Lopresor, Seloken', p: 'Presión alta, arritmias y protección del corazón (betabloqueador)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Propranolol', c: 'Inderalici', p: 'Presión alta, temblor, migraña y ansiedad (betabloqueador)', cat: 'antihiper', enf: 'hiper', d: 'Betabloqueador no selectivo: con epinefrina del anestésico la presión puede subir. Usa poco vasoconstrictor.' },
+    { g: 'Atenolol', c: 'Tenormin', p: 'Presión alta (betabloqueador)', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Carvedilol', c: 'Dilatrend', p: 'Presión alta e insuficiencia cardiaca', cat: 'antihiper', enf: 'cardio' },
+    { g: 'Bisoprolol', c: 'Concor', p: 'Presión alta e insuficiencia cardiaca', cat: 'antihiper', enf: 'hiper' },
+    { g: 'Hidroclorotiazida', c: '', p: 'Presión alta (diurético)', cat: 'antihiper', enf: 'hiper', d: 'Los diuréticos pueden dar boca seca.' },
+    { g: 'Clortalidona', c: 'Higroton', p: 'Presión alta (diurético)', cat: 'antihiper', enf: 'hiper', d: 'Puede dar boca seca.' },
+    { g: 'Furosemida', c: 'Lasix', p: 'Retención de líquidos, presión alta, corazón o riñón (diurético)', cat: 'antihiper', enf: 'cardio', d: 'Puede dar boca seca.' },
+    { g: 'Espironolactona', c: 'Aldactone', p: 'Presión alta, insuficiencia cardiaca, retención de líquidos', cat: 'antihiper', enf: 'cardio' },
+    // ---- Corazón y colesterol ----
+    { g: 'Isosorbida', c: 'Isorbid', p: 'Angina de pecho (dolor del corazón)', cat: '', enf: 'cardio', d: 'Que traiga su medicamento a la cita por si tiene dolor de pecho.' },
+    { g: 'Nitroglicerina', c: '', p: 'Angina de pecho (dolor del corazón)', cat: '', enf: 'cardio', d: 'Que traiga su medicamento a la cita por si tiene dolor de pecho.' },
+    { g: 'Digoxina', c: 'Lanoxin', p: 'Insuficiencia cardiaca y arritmias', cat: '', enf: 'cardio' },
+    { g: 'Amiodarona', c: 'Cordarone', p: 'Arritmias del corazón', cat: '', enf: 'cardio' },
+    { g: 'Atorvastatina', c: 'Lipitor', p: 'Colesterol alto', cat: '', enf: '' },
+    { g: 'Rosuvastatina', c: 'Crestor', p: 'Colesterol alto', cat: '', enf: '' },
+    { g: 'Simvastatina', c: 'Zocor', p: 'Colesterol alto', cat: '', enf: '' },
+    { g: 'Pravastatina', c: '', p: 'Colesterol alto', cat: '', enf: '' },
+    { g: 'Ezetimiba', c: 'Ezetrol', p: 'Colesterol alto', cat: '', enf: '' },
+    { g: 'Bezafibrato', c: 'Bezalip', p: 'Triglicéridos altos', cat: '', enf: '' },
+    // ---- Anticoagulantes y antiagregantes ----
+    { g: 'Warfarina', c: 'Coumadin', p: 'Anticoagulante: evita coágulos (trombosis, válvulas, arritmia)', cat: 'anticoag', enf: 'coag', d: 'Sangrado: pide INR reciente antes de extracciones o cirugía. Evita AINEs y metronidazol.' },
+    { g: 'Acenocumarol', c: 'Sintrom', p: 'Anticoagulante: evita coágulos', cat: 'anticoag', enf: 'coag', d: 'Sangrado: pide INR reciente antes de extracciones o cirugía. Evita AINEs.' },
+    { g: 'Rivaroxabán', c: 'Xarelto', p: 'Anticoagulante: evita coágulos', cat: 'anticoag', enf: 'coag', d: 'Sangrado en procedimientos: coordina con su médico antes de extracciones.' },
+    { g: 'Apixabán', c: 'Eliquis', p: 'Anticoagulante: evita coágulos', cat: 'anticoag', enf: 'coag', d: 'Sangrado en procedimientos: coordina con su médico antes de extracciones.' },
+    { g: 'Dabigatrán', c: 'Pradaxa', p: 'Anticoagulante: evita coágulos', cat: 'anticoag', enf: 'coag', d: 'Sangrado en procedimientos: coordina con su médico antes de extracciones.' },
+    { g: 'Enoxaparina', c: 'Clexane', p: 'Anticoagulante inyectado', cat: 'anticoag', enf: 'coag', d: 'Sangrado en procedimientos.' },
+    { g: 'Ácido acetilsalicílico', c: 'Aspirina Protect, Ecotrin', p: 'Antiagregante: protege de infartos y embolias (dosis baja diaria)', cat: 'aspirina', enf: '', k: 'aspirina', d: 'Sangra más en procedimientos quirúrgicos. No lo suspendas sin hablar con su médico.' },
+    { g: 'Clopidogrel', c: 'Plavix', p: 'Antiagregante: protege de infartos y embolias (stent)', cat: 'aspirina', enf: '', d: 'Sangra más en procedimientos quirúrgicos. No lo suspendas sin hablar con su médico.' },
+    { g: 'Prasugrel', c: 'Effient', p: 'Antiagregante después de stent', cat: 'aspirina', enf: '', d: 'Sangra más en procedimientos quirúrgicos.' },
+    { g: 'Ticagrelor', c: 'Brilinta', p: 'Antiagregante después de infarto o stent', cat: 'aspirina', enf: '', d: 'Sangra más en procedimientos quirúrgicos.' },
+    // ---- Diabetes ----
+    { g: 'Metformina', c: 'Glucophage, Dabex', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab', d: 'Sola casi no baja el azúcar de más.' },
+    { g: 'Glibenclamida', c: 'Daonil, Euglucon', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab', d: 'Puede bajar el azúcar de más (hipoglucemia): que coma antes de la cita y ten azúcar a la mano.' },
+    { g: 'Glibenclamida + metformina', c: 'Glucovance', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab', d: 'Puede dar hipoglucemia: que coma antes de la cita.' },
+    { g: 'Glimepirida', c: 'Amaryl', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab', d: 'Puede dar hipoglucemia: que coma antes de la cita.' },
+    { g: 'Sitagliptina', c: 'Januvia', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab' },
+    { g: 'Sitagliptina + metformina', c: 'Janumet', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab' },
+    { g: 'Linagliptina', c: 'Trayenta', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab' },
+    { g: 'Vildagliptina', c: 'Galvus', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab' },
+    { g: 'Dapagliflozina', c: 'Forxiga', p: 'Diabetes, corazón y riñón', cat: 'antidiab', enf: 'diab' },
+    { g: 'Empagliflozina', c: 'Jardiance', p: 'Diabetes, corazón y riñón', cat: 'antidiab', enf: 'diab' },
+    { g: 'Pioglitazona', c: 'Actos', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab' },
+    { g: 'Acarbosa', c: 'Glucobay', p: 'Diabetes (azúcar alta)', cat: 'antidiab', enf: 'diab' },
+    { g: 'Insulina glargina', c: 'Lantus, Toujeo, Basaglar', p: 'Diabetes: insulina inyectada de acción larga', cat: 'antidiab', enf: 'diab', k: 'insulina inyectada', d: 'Riesgo de hipoglucemia: cita después de que coma y ten azúcar a la mano.' },
+    { g: 'Insulina NPH / regular', c: 'Humulin, Novolin', p: 'Diabetes: insulina inyectada', cat: 'antidiab', enf: 'diab', k: 'insulina inyectada', d: 'Riesgo de hipoglucemia: cita después de que coma y ten azúcar a la mano.' },
+    { g: 'Insulina (tipo no especificado)', c: '', p: 'Diabetes: insulina inyectada', cat: 'antidiab', enf: 'diab', k: 'insulina', d: 'Riesgo de hipoglucemia: cita después de que coma y ten azúcar a la mano. Pregunta qué insulina usa.' },
+    { g: 'Insulina rápida (lispro / aspart)', c: 'Humalog, NovoRapid', p: 'Diabetes: insulina inyectada antes de comer', cat: 'antidiab', enf: 'diab', k: 'insulina inyectada', d: 'Riesgo de hipoglucemia: cita después de que coma y ten azúcar a la mano.' },
+    { g: 'Semaglutida', c: 'Ozempic, Rybelsus', p: 'Diabetes y control de peso', cat: 'antidiab', enf: 'diab' },
+    { g: 'Liraglutida', c: 'Victoza, Saxenda', p: 'Diabetes y control de peso', cat: 'antidiab', enf: 'diab' },
+    // ---- Tiroides ----
+    { g: 'Levotiroxina', c: 'Eutirox, Synthroid', p: 'Tiroides lenta (hipotiroidismo)', cat: 'levo', enf: 'tiro' },
+    { g: 'Metimazol', c: 'Tapazol', p: 'Tiroides acelerada (hipertiroidismo)', cat: '', enf: 'tiro', d: 'Si no está controlado, cuida la epinefrina del anestésico.' },
+    // ---- Asma y respiratorio ----
+    { g: 'Salbutamol', c: 'Ventolin', p: 'Asma: inhalador de rescate', cat: '', enf: 'asma', d: 'Que traiga su inhalador a la cita.' },
+    { g: 'Budesonida + formoterol', c: 'Symbicort', p: 'Asma o EPOC: inhalador diario', cat: '', enf: 'asma', d: 'Con corticoide: puede dar hongos en la boca. Que se enjuague después de usarlo.' },
+    { g: 'Fluticasona + salmeterol', c: 'Seretide', p: 'Asma o EPOC: inhalador diario', cat: '', enf: 'asma', d: 'Con corticoide: puede dar hongos en la boca. Que se enjuague después de usarlo.' },
+    { g: 'Beclometasona inhalada', c: '', p: 'Asma: inhalador diario', cat: '', enf: 'asma', d: 'Puede dar hongos en la boca: enjuague después de usarlo.' },
+    { g: 'Montelukast', c: 'Singulair', p: 'Asma y alergias respiratorias', cat: '', enf: 'asma' },
+    { g: 'Tiotropio', c: 'Spiriva', p: 'EPOC (enfisema, bronquitis crónica)', cat: '', enf: 'asma', d: 'Puede dar boca seca.' },
+    // ---- Estómago ----
+    { g: 'Omeprazol', c: 'Inhibitron, Ozoken', p: 'Gastritis, agruras y úlcera; protege el estómago', cat: '', enf: 'gastr' },
+    { g: 'Pantoprazol', c: 'Pantozol, Zurcal', p: 'Gastritis, agruras y úlcera; protege el estómago', cat: '', enf: 'gastr' },
+    { g: 'Esomeprazol', c: 'Nexium', p: 'Gastritis, agruras y úlcera', cat: '', enf: 'gastr' },
+    { g: 'Butilhioscina', c: 'Buscapina', p: 'Cólicos y dolor abdominal', cat: '', enf: '' },
+    { g: 'Metoclopramida', c: 'Plasil', p: 'Náusea y vómito', cat: '', enf: '' },
+    { g: 'Loperamida', c: 'Imodium', p: 'Diarrea', cat: '', enf: '' },
+    // ---- Dolor e inflamación (de uso diario) ----
+    { g: 'Paracetamol', c: 'Tempra, Tylenol', p: 'Dolor y fiebre', cat: '', enf: '', k: 'acetaminofen', d: 'Seguro con anticoagulantes; no pasar de la dosis máxima diaria (hígado).' },
+    { g: 'Ibuprofeno', c: 'Advil, Motrin', p: 'Dolor e inflamación (AINE)', cat: '', enf: '', d: 'Si además toma anticoagulantes o antiagregantes, sangra más.' },
+    { g: 'Naproxeno', c: 'Flanax', p: 'Dolor e inflamación (AINE)', cat: '', enf: '' },
+    { g: 'Diclofenaco', c: 'Voltaren, Cataflam', p: 'Dolor e inflamación (AINE)', cat: '', enf: '' },
+    { g: 'Ketorolaco', c: 'Dolac, Supradol', p: 'Dolor fuerte (AINE)', cat: '', enf: '' },
+    { g: 'Meloxicam', c: 'Mobicox', p: 'Dolor de articulaciones, artritis (AINE)', cat: '', enf: 'artr' },
+    { g: 'Celecoxib', c: 'Celebrex', p: 'Dolor de articulaciones, artritis (AINE)', cat: '', enf: 'artr' },
+    { g: 'Metamizol', c: 'Neo-Melubrina, Prodolina', p: 'Dolor y fiebre', cat: '', enf: '' },
+    { g: 'Tramadol', c: 'Tradol', p: 'Dolor fuerte (opioide)', cat: '', enf: '', d: 'Da somnolencia; evita sumarle otros sedantes.' },
+    { g: 'Pregabalina', c: 'Lyrica', p: 'Dolor de nervios (neuropático), fibromialgia', cat: '', enf: '' },
+    { g: 'Gabapentina', c: 'Neurontin', p: 'Dolor de nervios (neuropático) y convulsiones', cat: '', enf: '' },
+    // ---- Corticoides ----
+    { g: 'Prednisona', c: 'Meticorten', p: 'Corticoide: inflamación, alergias, enfermedades autoinmunes', cat: 'cortic', enf: '', d: 'Uso prolongado: más infecciones y cicatrización lenta.' },
+    { g: 'Dexametasona', c: 'Decadron, Alin', p: 'Corticoide: inflamación y alergias', cat: 'cortic', enf: '' },
+    { g: 'Deflazacort', c: 'Calcort', p: 'Corticoide: inflamación y enfermedades autoinmunes', cat: 'cortic', enf: '' },
+    { g: 'Metilprednisolona', c: 'Medrol', p: 'Corticoide: inflamación y alergias', cat: 'cortic', enf: '' },
+    // ---- Ánimo, ansiedad y sueño ----
+    { g: 'Sertralina', c: 'Altruline, Zoloft', p: 'Depresión y ansiedad', cat: 'antidep', enf: '', d: 'Puede dar boca seca (más caries).' },
+    { g: 'Fluoxetina', c: 'Prozac', p: 'Depresión y ansiedad', cat: 'antidep', enf: '', d: 'Puede dar boca seca y bruxismo.' },
+    { g: 'Escitalopram', c: 'Lexapro', p: 'Depresión y ansiedad', cat: 'antidep', enf: '', d: 'Puede dar boca seca y bruxismo.' },
+    { g: 'Paroxetina', c: 'Paxil', p: 'Depresión y ansiedad', cat: 'antidep', enf: '', d: 'Puede dar boca seca.' },
+    { g: 'Citalopram', c: '', p: 'Depresión y ansiedad', cat: 'antidep', enf: '' },
+    { g: 'Venlafaxina', c: 'Efexor', p: 'Depresión y ansiedad', cat: 'antidep', enf: '', d: 'Puede dar boca seca y bruxismo.' },
+    { g: 'Duloxetina', c: 'Cymbalta', p: 'Depresión, ansiedad y dolor crónico', cat: 'antidep', enf: '' },
+    { g: 'Amitriptilina', c: 'Anapsique', p: 'Depresión, dolor crónico, migraña e insomnio', cat: 'antidep', enf: '', d: 'Boca muy seca. Con epinefrina del anestésico, usa la menor cantidad.' },
+    { g: 'Bupropión', c: 'Wellbutrin', p: 'Depresión y dejar de fumar', cat: 'antidep', enf: '' },
+    { g: 'Mirtazapina', c: 'Remeron', p: 'Depresión e insomnio', cat: 'antidep', enf: '' },
+    { g: 'Alprazolam', c: 'Tafil, Xanax', p: 'Ansiedad (benzodiacepina)', cat: 'antidep', enf: '', d: 'Da somnolencia: no sumar otros sedantes.' },
+    { g: 'Clonazepam', c: 'Rivotril', p: 'Ansiedad, pánico y convulsiones (benzodiacepina)', cat: 'antidep', enf: '', d: 'Da somnolencia: no sumar otros sedantes.' },
+    { g: 'Lorazepam', c: 'Ativan', p: 'Ansiedad (benzodiacepina)', cat: 'antidep', enf: '' },
+    { g: 'Diazepam', c: 'Valium', p: 'Ansiedad, espasmo muscular (benzodiacepina)', cat: 'antidep', enf: '' },
+    { g: 'Quetiapina', c: 'Seroquel', p: 'Antipsicótico: bipolaridad, esquizofrenia, insomnio', cat: '', enf: '', d: 'Puede dar boca seca.' },
+    { g: 'Risperidona', c: 'Risperdal', p: 'Antipsicótico', cat: '', enf: '' },
+    { g: 'Litio (carbonato de litio)', c: 'Carbolit', p: 'Trastorno bipolar', cat: '', enf: '', d: 'Los AINEs suben el litio en sangre (riesgo de intoxicación): prefiere paracetamol.' },
+    { g: 'Metilfenidato', c: 'Ritalin, Concerta', p: 'TDAH (déficit de atención)', cat: '', enf: '', d: 'Puede dar boca seca y bruxismo.' },
+    // ---- Epilepsia y neurología ----
+    { g: 'Ácido valproico', c: 'Epival, Depakene', p: 'Epilepsia y trastorno bipolar', cat: '', enf: 'epil', d: 'Puede alterar la coagulación: cuidado en extracciones.' },
+    { g: 'Carbamazepina', c: 'Tegretol', p: 'Epilepsia y neuralgia del trigémino', cat: '', enf: 'epil' },
+    { g: 'Fenitoína', c: 'Epamin', p: 'Epilepsia', cat: '', enf: 'epil', d: 'Causa con frecuencia agrandamiento de encías (hiperplasia gingival).' },
+    { g: 'Levetiracetam', c: 'Keppra', p: 'Epilepsia', cat: '', enf: 'epil' },
+    { g: 'Lamotrigina', c: 'Lamictal', p: 'Epilepsia y trastorno bipolar', cat: '', enf: 'epil' },
+    { g: 'Topiramato', c: 'Topamax', p: 'Epilepsia y migraña', cat: '', enf: 'epil' },
+    { g: 'Levodopa + carbidopa', c: 'Sinemet', p: 'Parkinson', cat: '', enf: '' },
+    // ---- Huesos (osteoporosis) ----
+    { g: 'Alendronato', c: 'Fosamax', p: 'Osteoporosis (bifosfonato)', cat: 'bisf', enf: 'osteo', d: 'Riesgo de osteonecrosis de los maxilares; el movimiento dental es más lento.' },
+    { g: 'Risedronato', c: 'Actonel', p: 'Osteoporosis (bifosfonato)', cat: 'bisf', enf: 'osteo', d: 'Riesgo de osteonecrosis de los maxilares; el movimiento dental es más lento.' },
+    { g: 'Ibandronato', c: 'Bonviva', p: 'Osteoporosis (bifosfonato)', cat: 'bisf', enf: 'osteo', d: 'Riesgo de osteonecrosis de los maxilares.' },
+    { g: 'Ácido zoledrónico', c: 'Aclasta, Zometa', p: 'Osteoporosis o metástasis de cáncer en hueso (bifosfonato en vena)', cat: 'bisf', enf: 'osteo', d: 'Riesgo ALTO de osteonecrosis: evita extracciones; interconsulta.' },
+    { g: 'Denosumab', c: 'Prolia, Xgeva', p: 'Osteoporosis o cáncer en hueso (inyección)', cat: 'bisf', enf: 'osteo', d: 'No es bifosfonato pero tiene el mismo riesgo de osteonecrosis de los maxilares.' },
+    { g: 'Calcio + vitamina D', c: 'Caltrate', p: 'Suplemento para los huesos', cat: '', enf: '' },
+    // ---- Anticonceptivos y hormonas ----
+    { g: 'Etinilestradiol + levonorgestrel', c: 'Microgynon, Nordet', p: 'Anticonceptivo oral', cat: 'anticonc', enf: '', k: 'pastillas anticonceptivas', d: 'Algunos antibióticos pueden bajar su efecto: recomienda método de respaldo.' },
+    { g: 'Etinilestradiol + drospirenona', c: 'Yasmin, Yaz', p: 'Anticonceptivo oral', cat: 'anticonc', enf: '', k: 'pastillas anticonceptivas', d: 'Algunos antibióticos pueden bajar su efecto: recomienda método de respaldo.' },
+    { g: 'Etonogestrel (implante)', c: 'Implanon', p: 'Anticonceptivo en implante del brazo', cat: 'anticonc', enf: '' },
+    // ---- Defensas, artritis y trasplante ----
+    { g: 'Metotrexato', c: '', p: 'Artritis reumatoide, psoriasis o cáncer', cat: '', enf: 'artr', d: 'Baja las defensas y puede dar llagas en la boca.' },
+    { g: 'Hidroxicloroquina', c: 'Plaquenil', p: 'Artritis reumatoide y lupus', cat: '', enf: 'artr' },
+    { g: 'Adalimumab', c: 'Humira', p: 'Artritis, psoriasis o enfermedad intestinal (biológico)', cat: '', enf: 'inmuno', d: 'Baja las defensas: más riesgo de infección.' },
+    { g: 'Etanercept', c: 'Enbrel', p: 'Artritis o psoriasis (biológico)', cat: '', enf: 'inmuno', d: 'Baja las defensas: más riesgo de infección.' },
+    { g: 'Ciclosporina', c: 'Sandimmun', p: 'Trasplante o enfermedades autoinmunes', cat: '', enf: 'inmuno', d: 'Baja las defensas y causa agrandamiento de encías.' },
+    { g: 'Tacrolimus', c: 'Prograf', p: 'Trasplante de órgano', cat: '', enf: 'inmuno', d: 'Baja las defensas.' },
+    { g: 'Azatioprina', c: 'Imuran', p: 'Enfermedades autoinmunes o trasplante', cat: '', enf: 'inmuno', d: 'Baja las defensas.' },
+    { g: 'Tamoxifeno', c: '', p: 'Tratamiento de cáncer de mama', cat: '', enf: 'cancer' },
+    { g: 'Anastrozol', c: 'Arimidex', p: 'Tratamiento de cáncer de mama', cat: '', enf: 'cancer' },
+    // ---- VIH (antirretrovirales) ----
+    { g: 'Bictegravir/Emtricitabina/Tenofovir', c: 'Biktarvy', p: 'VIH (antirretroviral)', cat: '', enf: 'inmuno' },
+    { g: 'Emtricitabina/Tenofovir', c: 'Truvada, Descovy', p: 'VIH (antirretroviral) o prevención (PrEP)', cat: '', enf: 'inmuno' },
+    { g: 'Dolutegravir', c: 'Tivicay', p: 'VIH (antirretroviral)', cat: '', enf: 'inmuno' },
+    { g: 'Dolutegravir/Lamivudina', c: 'Dovato', p: 'VIH (antirretroviral)', cat: '', enf: 'inmuno' },
+    { g: 'Efavirenz/Emtricitabina/Tenofovir', c: 'Atripla', p: 'VIH (antirretroviral)', cat: '', enf: 'inmuno' },
+    { g: 'Atazanavir', c: 'Reyataz', p: 'VIH (antirretroviral, inhibidor de proteasa)', cat: '', enf: 'inmuno', d: 'Interactúa con muchos fármacos (macrólidos, midazolam): revisa antes de recetar.' },
+    { g: 'Darunavir', c: 'Prezista', p: 'VIH (antirretroviral, inhibidor de proteasa)', cat: '', enf: 'inmuno', d: 'Interactúa con muchos fármacos (macrólidos, midazolam): revisa antes de recetar.' },
+    { g: 'Ritonavir', c: 'Norvir', p: 'VIH (potenciador de antirretrovirales)', cat: '', enf: 'inmuno', d: 'Interactúa con muchos fármacos (macrólidos, midazolam): revisa antes de recetar.' },
+    { g: 'Lopinavir/Ritonavir', c: 'Kaletra', p: 'VIH (antirretroviral)', cat: '', enf: 'inmuno', d: 'Interactúa con muchos fármacos: revisa antes de recetar.' },
+    // ---- Otros frecuentes ----
+    { g: 'Loratadina', c: 'Clarityne', p: 'Alergias (antihistamínico)', cat: '', enf: '', d: 'Puede dar boca seca.' },
+    { g: 'Cetirizina', c: 'Zyrtec', p: 'Alergias (antihistamínico)', cat: '', enf: '', d: 'Puede dar boca seca.' },
+    { g: 'Alopurinol', c: 'Zyloprim', p: 'Gota (ácido úrico alto)', cat: '', enf: '' },
+    { g: 'Tamsulosina', c: 'Secotex', p: 'Próstata crecida', cat: '', enf: '', d: 'Puede marear al levantarse del sillón.' },
+    { g: 'Finasterida', c: 'Proscar, Propecia', p: 'Próstata crecida o caída de cabello', cat: '', enf: '' },
+    { g: 'Isotretinoína', c: 'Roaccutan', p: 'Acné severo', cat: '', enf: '', d: 'Labios y boca muy secos; cicatrización más lenta. Evita procedimientos agresivos de encía.' },
+    { g: 'Ácido fólico', c: '', p: 'Vitamina (embarazo, anemia)', cat: '', enf: '' },
+    { g: 'Sulfato ferroso', c: '', p: 'Anemia por falta de hierro', cat: '', enf: '' }
+];
+function pcCk(path, label, alerta, det){
+    const v = pcGet(path) || {}, on = v.si === true;
+    return `<label class="hc-ck${on ? ' on' : ''}${on && alerta ? ' alerta' : ''}"><input type="checkbox" ${on ? 'checked' : ''} onchange="pcCkSet('${path}', this.checked)"><span>${escHtml(label)}${on && v.txt && !det ? ' <i>· ' + escHtml(v.txt) + '</i>' : ''}</span></label>`
+        + (on && det ? `<input class="pc-in hc-det" value="${escHtml(v.txt || '')}" placeholder="${escHtml(det)}" oninput="pcSet('${path}.txt', this.value)">` : '');
+}
+function pcCkSet(path, on){ const o = Object.assign({}, pcGet(path) || {}); o.si = !!on; pcSet(path, o, true); }
+function pcCkLista(lista, base){ return `<div class="hc-grid">${lista.map(x => pcCk(base + x[0], x[1], x[2], x[3])).join('')}</div>`; }
+function pcCkArr(path, ops, sel){ sel = sel || []; return `<div class="hc-grid">${ops.map(o => `<label class="hc-ck${sel.includes(o) ? ' on' : ''}"><input type="checkbox" ${sel.includes(o) ? 'checked' : ''} onchange="pcToggle('${path}', ${JSON.stringify(o).replace(/"/g, '&quot;')})"><span>${escHtml(o)}</span></label>`).join('')}</div>`; }
+// "Otras…": escribir texto equivale a marcarlo (sin redibujar, para no perder el cursor)
+function pcOtro(path, v){ const o = Object.assign({}, pcGet(path) || {}); if(String(v).trim()){ o.txt = v; o.si = true; } else { delete o.txt; if(o.si === true) delete o.si; } pcSet(path, o); }
+function pcHfHtml(h){
+    const hf = h.hf || {}, on = k => !!(hf[k] && hf[k].si);
+    return `<div class="hc-grid">${PC_HF.map(x => `<label class="hc-ck${on(x[0]) ? ' on' : ''}"><input type="checkbox" ${on(x[0]) ? 'checked' : ''} onchange="pcHfSet('${x[0]}', this.checked)"><span>${x[1]}</span></label>`).join('')}</div>`
+        + PC_HF.filter(x => on(x[0])).map(x => `<div class="hc-quien"><b>${x[1]}:</b> ${PC_HF_QUIEN.map(q => `<span class="pc-chip${(hf[x[0]].who || {})[q[0]] ? ' on' : ''}" onclick="pcHfWho('${x[0]}', '${q[0]}')">${q[1]}</span>`).join('')}</div>`).join('')
+        + `<input class="pc-in" style="margin-top:8px;" value="${escHtml(h.hfOtros || '')}" placeholder="Otros antecedentes familiares" oninput="pcSet('hfOtros', this.value)">`;
+}
+function pcHfSet(k, on){ const h = pcHC(pcS.n); h.hf[k] = Object.assign({}, h.hf[k], { si: !!on }); pcGuardar(); pcRender(); }
+function pcHfWho(k, q){ const h = pcHC(pcS.n), o = h.hf[k]; if(!o) return; o.who = Object.assign({}, o.who); if(o.who[q]) delete o.who[q]; else o.who[q] = true; pcGuardar(); pcRender(); }
+const PC_MED_NO_DETECTAR = new Set(['actos']);   // marcas que también son palabras comunes
+function pcMedNorm(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim(); }
+// Reconoce medicamentos escritos libremente ("toma adalat y metformina") por genérico, marca u otra palabra clave
+function pcMedDetectar(texto){
+    const t = ' ' + pcMedNorm(texto) + ' ', out = [];
+    if(t.trim().length < 4) return out;
+    HC_RX_CATALOGO.forEach((m, i) => {
+        const nombres = [m.g].concat(String(m.c || '').split(','), m.k ? [m.k] : []).map(pcMedNorm).filter(x => x.length >= 4 && !PC_MED_NO_DETECTAR.has(x));
+        if(nombres.some(x => t.includes(' ' + x + ' '))) out.push(i);
+    });
+    // si reconoce una combinación (losartán + hidroclorotiazida), no repite sus componentes sueltos
+    return out.filter(i => !out.some(j => j !== i && pcMedNorm(HC_RX_CATALOGO[j].g).length > pcMedNorm(HC_RX_CATALOGO[i].g).length && (' ' + pcMedNorm(HC_RX_CATALOGO[j].g) + ' ').includes(' ' + pcMedNorm(HC_RX_CATALOGO[i].g) + ' ')))
+        .filter(i => !(HC_RX_CATALOGO[i].k === 'insulina' && out.some(j => j !== i && /^Insulina/.test(HC_RX_CATALOGO[j].g))));
+}
+function pcMedBuscar(q){
+    const box = document.getElementById('hcMedRes'); if(!box) return;
+    const nq = pcMedNorm(q); if(nq.length < 2){ box.innerHTML = ''; return; }
+    const ya = new Set(), hits = [];
+    const agrega = i => { if(!ya.has(i)){ ya.add(i); hits.push(i); } };
+    pcMedDetectar(q).forEach(agrega);
+    HC_RX_CATALOGO.forEach((m, i) => { if([m.g, m.c, m.p, m.k].some(x => pcMedNorm(x).includes(nq))) agrega(i); });
+    box.innerHTML = hits.length ? hits.slice(0, 14).map(i => { const m = HC_RX_CATALOGO[i]; return `<div class="hc-res" onclick="pcMedAgregar(${i})"><b>${escHtml(m.g)}</b>${m.c ? ' <span>(' + escHtml(m.c) + ')</span>' : ''}<small>${escHtml(m.p)}</small>${m.d ? `<small class="hc-res-d">🦷 ${escHtml(m.d)}</small>` : ''}</div>`; }).join('')
+        + (hits.length > 14 ? `<div class="odo-sub" style="margin-top:6px;">…y ${hits.length - 14} más. Escribe más letras.</div>` : '')
+        : '<div class="odo-sub" style="margin-top:6px;">No lo encontré. Anótalo en "Otros medicamentos".</div>';
+}
+function pcMedFicha(g){ return HC_RX_CATALOGO.find(m => m.g === g) || null; }
+function pcMedAgregar(i, sinPintar){
+    const m = HC_RX_CATALOGO[i], h = pcHC(pcS.n); if(!m) return false;
+    const nuevo = !h.medList.some(x => x.g === m.g);
+    if(nuevo) h.medList.push({ g: m.g, d: m.g + (m.c ? ' (' + m.c.split(',')[0].trim() + ')' : '') });
+    [m.cat, m.enf].forEach(k => { if(k) h.med[k] = Object.assign({}, h.med[k], { si: true }); });
+    if(!sinPintar){ pcGuardar(); pcRender(); }
+    return nuevo;
+}
+// Al terminar de escribir en "Otros medicamentos": lo que reconozca se agrega solo a la lista y marca su casilla
+function pcMedReconocer(texto){
+    const idx = pcMedDetectar(texto); if(!idx.length) return;
+    const nuevos = idx.filter(i => pcMedAgregar(i, true));
+    pcGuardar(); pcRender();
+    if(nuevos.length) try{ daToast('Reconocí: ' + nuevos.map(i => HC_RX_CATALOGO[i].g).join(', '), 'ok'); }catch(e){}
+}
+function pcMedBuscarEnter(ev, el){ if(ev.key !== 'Enter') return; ev.preventDefault(); const idx = pcMedDetectar(el.value); if(idx.length){ el.value = ''; pcMedReconocer(idx.map(i => HC_RX_CATALOGO[i].g).join(' , ')); } }
+let pcMedAbierto = null;
+function pcMedVer(i){ const h = pcHC(pcS.n), x = h.medList[i]; pcMedAbierto = x && pcMedAbierto !== x.g ? x.g : null; pcRender(); }
+function pcMedQuitar(i){ const h = pcHC(pcS.n); h.medList.splice(i, 1); pcMedAbierto = null; pcGuardar(); pcRender(); }
+function pcMedListaHtml(h){
+    if(!h.medList.length) return '';
+    const abierto = h.medList.findIndex(x => x.g === pcMedAbierto), f = abierto >= 0 ? pcMedFicha(h.medList[abierto].g) : null;
+    return `<div class="pc-chips" style="margin-top:8px;">${h.medList.map((m, i) => `<span class="pc-chip on" onclick="pcMedVer(${i})">${escHtml(m.d || m.g)} ${i === abierto ? '▴' : 'ⓘ'}</span>`).join('')}</div>`
+        + (abierto >= 0 ? `<div class="hc-med-info"><b>${escHtml(h.medList[abierto].d || h.medList[abierto].g)}</b>${f ? `<div>Para qué es: ${escHtml(f.p)}</div>${f.d ? `<div class="hc-res-d">🦷 ${escHtml(f.d)}</div>` : ''}` : '<div class="odo-sub">No está en el catálogo.</div>'}<button type="button" class="esc-mini" style="color:#e53e3e; margin-top:6px;" onclick="pcMedQuitar(${abierto})">Quitar de su lista</button></div>` : '');
+}
 function pcRender(){
     const n = pcS.n, p = pacientes[n], h = pcHC(n), edad = pcEdad(p);
     const nav = PC_PASOS.map((x, i) => `<span class="pc-tab${pcS.paso === x[0] ? ' on' : ''}${pcHecho(n, x[0]) ? ' ok' : ''}" onclick="pcIr('${x[0]}')"><i>${pcHecho(n, x[0]) ? '✓' : i + 1}</i>${x[1]}</span>`).join('');
@@ -10491,15 +10832,26 @@ function pcRender(){
             ${edad > 0 && edad < 18 ? `<label class="pc-lbl">Padre, madre o tutor (firma la historia clínica)</label>${pcTxt('tutor', 'Nombre completo del tutor')}` : `<label class="pc-lbl">Tutor (solo si es menor de edad)</label>${pcTxt('tutor', 'Nombre del tutor, si aplica')}`}
             <label class="pc-lbl">Notas de la plática</label>${pcTxt('plat.nota', 'Lo que te contó', 3)}`;
     } else if(pcS.paso === 'hc'){
-        c = `<h3>Datos médicos</h3>${PC_MED.map(m => pcSiNo('med.' + m[0], m[1], m[0] === 'meds' ? '¿Cuáles?' : null, m[2])).join('')}
-            <h3>Antecedentes dentales</h3>${PC_DENT.map(d => pcSiNo('dent.' + d[0], d[1], d[2])).join('')}
+        const otro = k => escHtml((h.med[k] || {}).txt || '');
+        c = `<h3>Enfermedades o padecimientos actuales</h3>${pcCkLista(PC_ENF, 'med.')}
+            <input class="pc-in" style="margin-top:8px;" value="${otro('enf')}" placeholder="Otras enfermedades o antecedentes" oninput="pcOtro('med.enf', this.value)">
+            <h3>Medicamentos que toma</h3>${pcCkLista(PC_RXG, 'med.')}
+            <label class="pc-lbl">¿Qué toma? Escribe el nombre o la marca (o "diabetes", "presión"…) y tócalo</label>
+            <input class="pc-in" placeholder="Ej. Adalat, metformina, insulina, para la presión…" oninput="pcMedBuscar(this.value)" onkeydown="pcMedBuscarEnter(event, this)"><div id="hcMedRes"></div>
+            ${pcMedListaHtml(h)}
+            <input class="pc-in" style="margin-top:8px;" value="${otro('meds')}" placeholder="Otros medicamentos (lo que reconozca se agrega solo)" oninput="pcOtro('med.meds', this.value)" onchange="pcMedReconocer(this.value)">
+            <h3>Alergias</h3>${pcCkLista(PC_ALG, 'med.')}
+            <input class="pc-in" style="margin-top:8px;" value="${otro('alergMed')}" placeholder="Otra alergia (medicamento, yodo, alimento…)" oninput="pcOtro('med.alergMed', this.value)">
+            <h3>Antecedentes heredofamiliares</h3>${pcHfHtml(h)}
+            <h3>Antecedentes dentales</h3>${pcCkLista(PC_DENT.map(d => [d[0], d[1], 0, d[2]]), 'dent.')}
             <label class="pc-lbl">Última visita al dentista</label>${pcTxt('dent.ultima', 'Ej. hace 6 meses, limpieza')}
-            <h3>Hábitos</h3>${pcChips('hab', PC_HAB, h.hab)}
-            <h3>ATM</h3>${pcChips('atm', PC_ATM, h.atm)}
+            <h3>Hábitos</h3>${pcCkArr('hab', PC_HAB, h.hab)}
+            <h3>ATM</h3>${pcCkArr('atm', PC_ATM, h.atm)}
             <h3>Higiene</h3><div class="pc-grid">
                 <div><label class="pc-lbl">Cepillados al día</label>${pcSeg('hig.cep', ['0', '1', '2', '3+'], h.hig.cep)}</div>
                 <div><label class="pc-lbl">Hilo dental</label>${pcSeg('hig.hilo', [['si', 'Sí'], ['no', 'No'], ['aveces', 'A veces']], h.hig.hilo)}</div>
-                <div><label class="pc-lbl">Sangrado de encías</label>${pcSeg('hig.sangra', [['si', 'Sí'], ['no', 'No']], h.hig.sangra)}</div></div>`;
+                <div><label class="pc-lbl">Sangrado de encías</label>${pcSeg('hig.sangra', [['si', 'Sí'], ['no', 'No']], h.hig.sangra)}</div></div>
+            <label class="pc-check hc-rev"><input type="checkbox" ${h.hcRev ? 'checked' : ''} onchange="pcSet('hcRev', this.checked ? Date.now() : null, true)"> Ya pregunté todo: lo que no está marcado, el paciente lo niega</label>`;
     } else if(pcS.paso === 'rev'){
         c = `<h3>Odontograma</h3><div id="pcOdoMini"></div><button type="button" class="btn-3d" style="width:100%; margin-top:8px;" onclick="odoAbrir(pcS.n)">Abrir odontograma</button>
             <div class="pc-grid" style="margin-top:12px;"><div><label class="pc-lbl">Encía</label>${pcSeg('rev.encia', ['Sana', 'Gingivitis', 'Recesiones', 'Sospecha de periodontitis'], h.rev.encia)}</div>
@@ -10830,7 +11182,16 @@ function pcCuerpoHistoria(n){
     const sn = (o, lbl) => o && o.si === true ? `<li><b>Sí</b> · ${e(lbl)}${o.txt ? ': ' + e(o.txt) : ''}</li>` : '';
     const niega = (lista, grupo) => lista.filter(x => grupo[x[0]] && grupo[x[0]].si === false).map(x => x[1].replace(/ \(.*\)/, '').toLowerCase());
     const sinResp = (lista, grupo) => lista.filter(x => !grupo[x[0]] || grupo[x[0]].si === undefined).length;
-    const medSi = PC_MED.map(m => sn(h.med[m[0]], m[1])).join(''), medNo = niega(PC_MED, h.med), dentSi = PC_DENT.map(d => sn(h.dent[d[0]], d[1])).join(''), dentNo = niega(PC_DENT, h.dent);
+    const medNo = h.hcRev ? [] : niega(PC_MED, h.med), dentNo = h.hcRev ? [] : niega(PC_DENT, h.dent);
+    // v149: listas de casillas marcadas
+    const marc = (lista, grupo) => lista.filter(x => grupo[x[0]] && grupo[x[0]].si === true).map(x => e(x[1]) + (grupo[x[0]].txt ? ' (' + e(grupo[x[0]].txt) + ')' : ''));
+    const otroTxt = k => h.med[k] && h.med[k].si === true ? (h.med[k].txt ? e(h.med[k].txt) : 'sí, sin especificar') : '';
+    const junta = (L, extra, etiqueta) => { const a = L.slice(); if(extra) a.push((etiqueta ? etiqueta + ': ' : '') + extra); return a.length ? a.join(', ') : (h.hcRev ? 'Niega' : ''); };
+    const enfTxt = junta(marc(PC_ENF, h.med), otroTxt('enf'), 'otras');
+    const rxTxt = junta(marc(PC_RXG, h.med).concat((h.medList || []).map(x => e(x.d || x.g))), otroTxt('meds'), 'otros');
+    const alTxt = junta(marc(PC_ALG, h.med), otroTxt('alergMed'), 'otra');
+    const hfTxt = junta(PC_HF.filter(x => h.hf[x[0]] && h.hf[x[0]].si).map(x => { const w = PC_HF_QUIEN.filter(q => (h.hf[x[0]].who || {})[q[0]]).map(q => q[1].toLowerCase()); return e(x[1]) + (w.length ? ' (' + w.join(', ') + ')' : ''); }), h.hfOtros ? e(h.hfOtros) : '', 'otros');
+    const dentTxt = junta(marc(PC_DENT, h.dent), '', '');
     const o = h.orto, lmT = (v, mm) => v === 'c' ? 'Centrada' : v === 'der' ? 'Desviada a la derecha' + (mm ? ' ' + mm + ' mm' : '') : v === 'izq' ? 'Desviada a la izquierda' + (mm ? ' ' + mm + ' mm' : '') : '—';
     const cl = v => v === 'nv' ? 'No valorable' : v ? 'Clase ' + v : '—';
     const fila = (a, b) => `<tr><th>${a}</th><td>${b || '—'}</td></tr>`;
@@ -10838,12 +11199,12 @@ function pcCuerpoHistoria(n){
     try{ odoImg = odoSvgImpresion(p); }catch(x){ console.error(x); }
     const plan = (p.plan || []).filter(t => !t.hecho).map(t => e(t.tipo) + (t.diente ? ' (' + e(t.diente) + ')' : '')).join(' · ');
     return `        <h1>HISTORIA CLÍNICA DE ORTODONCIA</h1>
-        <div class="sec"><h2>Ficha de identificación</h2><table>${fila('Paciente', e(n))}${fila('Fecha de nacimiento / edad', (p.nacimiento ? new Date(p.nacimiento + 'T12:00').toLocaleDateString('es-MX') : '—') + (edad ? ' · ' + edad + ' años' : ''))}${fila('Teléfono', e(p.telefono || ''))}${h.tutor ? fila('Padre, madre o tutor', e(h.tutor)) : ''}${fila('Fecha de elaboración', hoy)}</table></div>
+        <div class="sec"><h2>Ficha de identificación</h2><table>${fila('Paciente', e(n))}${fila('Fecha de nacimiento / edad', (p.nacimiento ? new Date(p.nacimiento + 'T12:00').toLocaleDateString('es-MX') : '—') + (edad ? ' · ' + edad + ' años' : ''))}${fila('Teléfono', e(p.telefono || ''))}${p.sexo ? fila('Sexo', ({ F: 'Femenino', M: 'Masculino', O: 'Otro' })[p.sexo] || e(p.sexo)) : ''}${p.ocupacion ? fila('Ocupación', e(p.ocupacion)) : ''}${perfilDireccionTexto(p) ? fila('Domicilio', e(perfilDireccionTexto(p))) : ''}${p.correo ? fila('Correo', e(p.correo)) : ''}${h.tutor ? fila('Padre, madre o tutor', e(h.tutor)) : ''}${fila('Fecha de elaboración', hoy)}</table></div>
         ${pcAlertas(p).length ? `<div class="al">${pcAlertas(p).map(x => '⚠ ' + e(x)).join('<br>')}</div>` : ''}
         <div class="sec"><h2>Motivo de consulta</h2><table>${fila('Motivo', e((h.plat.motivo || []).join(', ')))}${fila('Expectativas', e(h.plat.espera || ''))}${fila('Referido por', e(h.plat.refiere || ''))}${h.plat.nota ? fila('Notas', e(h.plat.nota)) : ''}</table></div>
-        <div class="sec"><h2>Antecedentes médicos</h2>${medSi ? '<ul>' + medSi + '</ul>' : ''}${medNo.length ? `<div class="niega">Niega: ${e(medNo.join(', '))}.</div>` : ''}${sinResp(PC_MED, h.med) ? `<div class="niega">Sin respuesta: ${sinResp(PC_MED, h.med)} pregunta(s).</div>` : ''}</div>
-        <div class="sec"><h2>Antecedentes dentales, hábitos y ATM</h2>${dentSi ? '<ul>' + dentSi + '</ul>' : ''}${dentNo.length ? `<div class="niega">Niega: ${e(dentNo.join(', '))}.</div>` : ''}
-            <table>${fila('Última visita al dentista', e(h.dent.ultima || ''))}${fila('Hábitos', e(h.hab.join(', ') || 'Ninguno referido'))}${fila('ATM', e(h.atm.join(', ')))}${fila('Higiene', [h.hig.cep ? h.hig.cep + ' cepillado(s) al día' : '', h.hig.hilo ? 'hilo dental: ' + ({ si: 'sí', no: 'no', aveces: 'a veces' })[h.hig.hilo] : '', h.hig.sangra ? 'sangrado: ' + (h.hig.sangra === 'si' ? 'sí' : 'no') : ''].filter(Boolean).join(' · '))}</table></div>
+        <div class="sec"><h2>Antecedentes médicos</h2><table>${fila('Enfermedades', enfTxt)}${fila('Medicamentos', rxTxt)}${fila('Alergias', alTxt)}${fila('Heredofamiliares', hfTxt)}</table>${medNo.length ? `<div class="niega">Niega: ${e(medNo.join(', '))}.</div>` : ''}${h.hcRev ? '<div class="niega">Interrogatorio completo: lo no mencionado fue negado por el paciente.</div>' : ''}</div>
+        <div class="sec"><h2>Antecedentes dentales, hábitos y ATM</h2>${dentNo.length ? `<div class="niega">Niega: ${e(dentNo.join(', '))}.</div>` : ''}
+            <table>${fila('Antecedentes dentales', dentTxt)}${fila('Última visita al dentista', e(h.dent.ultima || ''))}${fila('Hábitos', e(h.hab.join(', ') || 'Ninguno referido'))}${fila('ATM', e(h.atm.join(', ')))}${fila('Higiene', [h.hig.cep ? h.hig.cep + ' cepillado(s) al día' : '', h.hig.hilo ? 'hilo dental: ' + ({ si: 'sí', no: 'no', aveces: 'a veces' })[h.hig.hilo] : '', h.hig.sangra ? 'sangrado: ' + (h.hig.sangra === 'si' ? 'sí' : 'no') : ''].filter(Boolean).join(' · '))}</table></div>
         <div class="sec"><h2>Exploración intraoral</h2>${odoImg ? '<div class="odo-imp">' + odoImg + '</div>' : ''}<table>${fila('Encía', e(h.rev.encia || ''))}${fila('Higiene observada', e(h.rev.hig || ''))}${h.rev.nota ? fila('Notas', e(h.rev.nota)) : ''}${plan ? fila('Tratamientos pendientes', plan) : ''}</table></div>
         <div class="sec"><h2>Exploración de ortodoncia</h2><div class="dos"><table>${fila('Perfil', e(o.perfil || ''))}${fila('Simetría facial', e(o.simetria || ''))}${fila('Sonrisa gingival', o.ging === 'si' ? 'Sí' : o.ging === 'no' ? 'No' : '')}${fila('Línea media superior', lmT(o.lmSup, o.lmSupMm))}${fila('Línea media inferior', lmT(o.lmInf, o.lmInfMm))}${fila('Mordida vertical', e(o.vert || ''))}${fila('Overjet / overbite', (o.oj !== undefined ? o.oj + ' mm' : '—') + ' / ' + (o.ob !== undefined ? o.ob + ' mm' : '—'))}</table>
             <table>${fila('Clase molar der. / izq.', cl(o.molD) + ' / ' + cl(o.molI))}${fila('Clase canina der. / izq.', cl(o.canD) + ' / ' + cl(o.canI))}${fila('Mordida cruzada', e((o.cruz || []).join(', ') || 'No'))}${fila('Apiñamiento sup. / inf.', e((o.apSup || '—') + ' / ' + (o.apInf || '—')))}${fila('Diastemas', o.diast === 'si' ? 'Sí' + (o.diastTxt ? ': ' + e(o.diastTxt) : '') : o.diast === 'no' ? 'No' : '')}${fila('Extracción de premolares', ({ no: 'No', valorar: 'Valorar con estudios', si: 'Sí' })[o.extr] || '')}</table></div>${o.nota ? '<table>' + fila('Notas', e(o.nota)) + '</table>' : ''}</div>
@@ -11488,6 +11849,7 @@ function hoyTarjeta(c, tipo){
         <div class="hoy-cab">${hoyFotoHtml(c.paciente)}<div class="hoy-cab-t"><div class="hoy-hora">${hoyEsc(hora)}</div>${nomHtml}<div class="hoy-mot">${prim}${c.motivo ? 'Agendado: ' + hoyEsc(c.motivo) : ''}</div></div></div>
         ${recol}
         ${hoyAvisoGarantia(c.paciente)}
+        ${typeof avBloque === 'function' ? avBloque(c.paciente, false) : ''}
         ${hoyProgreso(p)}
         ${hoyInfoClinica(c, true)}
         ${hoyPendBloque(c.paciente)}
@@ -11968,7 +12330,7 @@ function cajaRender(){
         <div class="modal-header" style="margin-bottom:8px;"><h2 style="margin:0; color:var(--primary);">💰 Caja</h2><button class="close-btn" onclick="document.getElementById('cajaModal').style.display='none'">X</button></div>
         <div style="display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:12px;"><button class="btn-3d" style="width:auto; padding:6px 14px;" onclick="cajaCambiarMes(-1)">‹</button><b style="color:var(--primary); min-width:150px; text-align:center;">${cajaNombreMes(cajaMes)}</b><button class="btn-3d" style="width:auto; padding:6px 14px;" onclick="cajaCambiarMes(1)">›</button></div>
         <div class="caja-tot"><div><span>Ingresos</span><b style="color:#2f855a;">${cajaDinero(T.i)}</b><small>${T.ni} pago(s)</small></div><div><span>Gastos</span><b style="color:#c53030;">${cajaDinero(T.g)}</b><small>${T.ng} gasto(s)</small></div><div><span>Queda</span><b>${cajaDinero(T.i - T.g)}</b><small>&nbsp;</small></div></div>
-        <div class="pc-docs" style="margin-top:12px;"><button type="button" class="btn-3d pc-prim" onclick="cajaForm('i')">+ Ingreso</button><button type="button" class="btn-3d" onclick="cajaForm('g')">+ Gasto</button><button type="button" class="btn-3d" onclick="cajaExcel()">📊 Para el contador</button></div>
+        <div class="pc-docs" style="margin-top:12px;"><button type="button" class="btn-3d pc-prim" onclick="cajaForm('i')">+ Ingreso</button><button type="button" class="btn-3d" onclick="cajaForm('g')">+ Gasto</button><button type="button" class="btn-3d" onclick="cajaExcel()">📊 Para el contador</button><button type="button" class="btn-3d" onclick="cxDeudores()">👥 Quién me debe</button><button type="button" class="btn-3d" onclick="cajaCorteHoy()">📲 Corte de hoy</button></div>
         ${T.ni ? `<div class="odo-sub" style="margin-top:12px;"><b>Ingresos por forma de pago:</b> ${CAJA_FORMAS.filter(f => T.porForma[f[0]]).map(f => f[1] + ' ' + cajaDinero(T.porForma[f[0]])).join(' · ')}</div>` : ''}
         ${T.ng ? `<div class="odo-sub" style="margin-top:4px;"><b>Gastos por categoría:</b> ${Object.keys(T.porCat).sort((a, b) => T.porCat[b] - T.porCat[a]).map(c => e(c) + ' ' + cajaDinero(T.porCat[c])).join(' · ')}</div>` : ''}
         <div class="pc-chips" style="margin:14px 0 8px;">${[['todo', 'Todo'], ['i', 'Ingresos'], ['g', 'Gastos']].map(f => `<span class="pc-chip${cajaFiltro === f[0] ? ' on' : ''}" onclick="cajaFiltro='${f[0]}'; cajaRender()">${f[1]}</span>`).join('')}</div>
@@ -11984,7 +12346,7 @@ function cajaRender(){
 let cajaF = null;
 function cajaForm(tipo, pre){
     pre = pre || {};
-    cajaF = Object.assign({ tipo: tipo, fecha: fechaAISO(new Date()), monto: '', forma: 'efectivo', concepto: '', paciente: '', cat: '', prov: '', nota: '', recibo: true, foto: null }, pre);
+    cajaF = Object.assign({ tipo: tipo, fecha: fechaAISO(new Date()), monto: '', forma: 'efectivo', concepto: '', paciente: '', cat: '', prov: '', nota: '', recibo: true, foto: null, planId: null, pid: null }, pre);
     document.getElementById('cajaModal').style.display = 'flex';
     cajaFormRender();
 }
@@ -11994,7 +12356,7 @@ function cajaFormRender(){
     document.getElementById('cajaBody').innerHTML = `
         <div class="modal-header" style="margin-bottom:8px;"><h2 style="margin:0; color:var(--primary);">${ing ? '💵 Registrar ingreso' : '🧾 Registrar gasto'}</h2><button class="close-btn" onclick="abrirCaja(cajaClaveMes(cajaF.fecha))">X</button></div>
         <label class="pc-lbl">Monto</label><input class="pc-in" id="cjMonto" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1000" value="${e(String(f.monto))}" style="font-size:1.4rem; font-weight:bold;">
-        ${ing ? `<label class="pc-lbl">Paciente</label><input class="pc-in" id="cjPac" list="cjPacs" placeholder="Nombre del paciente (opcional)" value="${e(f.paciente)}"><datalist id="cjPacs">${pacs.map(n => `<option value="${e(n)}">`).join('')}</datalist>
+        ${ing ? `<label class="pc-lbl">Paciente</label><input class="pc-in" id="cjPac" list="cjPacs" placeholder="Nombre del paciente (opcional)" value="${e(f.paciente)}" onchange="cajaLeer(); cajaPlanBox()"><datalist id="cjPacs">${pacs.map(n => `<option value="${e(n)}">`).join('')}</datalist><div id="cjPlanBox"></div>
             <label class="pc-lbl">Concepto</label><input class="pc-in" id="cjConc" placeholder="Retiro de brackets, ajuste, colocación…" value="${e(f.concepto)}">
             <label class="pc-lbl">Forma de pago</label><div class="pc-seg">${CAJA_FORMAS.map(x => `<span class="${f.forma === x[0] ? 'on' : ''}" onclick="cajaLeer(); cajaF.forma='${x[0]}'; cajaFormRender()">${x[1]}</span>`).join('')}</div>`
         : `<label class="pc-lbl">Categoría</label><div class="pc-chips">${CAJA_CATS.map(c => `<span class="pc-chip${f.cat === c ? ' on' : ''}" onclick="cajaLeer(); cajaF.cat=${JSON.stringify(c).replace(/"/g, '&quot;')}; cajaFormRender()">${e(c)}</span>`).join('')}</div>
@@ -12005,6 +12367,7 @@ function cajaFormRender(){
         ${ing ? `<label class="pc-check" style="margin-top:12px;"><input type="checkbox" id="cjRecibo" ${f.recibo ? 'checked' : ''}> Hacer recibo para el paciente</label>` : ''}
         <button type="button" class="btn-3d pc-prim" style="width:100%; margin-top:14px;" onclick="cajaGuardarForm()">Guardar</button>`;
     setTimeout(() => { const m = document.getElementById('cjMonto'); if(m && !f.monto) m.focus(); }, 80);
+    if(ing) setTimeout(() => { try{ cajaPlanBox(); }catch(e){} }, 0);   // v149: ¿abono a su plan?
 }
 function cajaLeer(){ const g = id => { const el = document.getElementById(id); return el ? el.value : undefined; }; const f = cajaF;
     if(g('cjMonto') !== undefined) f.monto = g('cjMonto'); if(g('cjPac') !== undefined) f.paciente = g('cjPac').trim(); if(g('cjConc') !== undefined) f.concepto = g('cjConc').trim();
@@ -12027,8 +12390,10 @@ async function cajaGuardarForm(){
     const k = cajaClaveMes(f.fecha); await cajaCargar(k);
     const mov = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipo: f.tipo, fecha: f.fecha, monto: monto, t: Date.now() };
     if(f.tipo === 'i'){ Object.assign(mov, { forma: f.forma, concepto: f.concepto || 'Consulta', paciente: f.paciente }); if(f.recibo) mov.folio = await cajaFolio(); }
+    if(f.tipo === 'i' && f.planId && f.pid && pacientes[f.paciente] && pacientes[f.paciente].pid === f.pid) mov.abono = { pid: f.pid, id: cxId('ab'), planId: f.planId };   // v149
     else Object.assign(mov, { cat: f.cat, prov: f.prov, nota: f.nota, foto: f.foto || '' });
     cajaDatos[k].mov.push(mov); await cajaGuardar(k);
+    if(mov.abono) await cxAbonoDesdeCaja(mov, k);
     daToast((f.tipo === 'i' ? 'Ingreso' : 'Gasto') + ' guardado: ' + cajaDinero(monto), 'ok');
     cajaMes = k; cajaFiltro = 'todo'; cajaRender();
     if(mov.folio) cajaRecibo(mov.id);
@@ -12037,6 +12402,7 @@ async function cajaBorrar(id){
     const d = cajaDatos[cajaMes], x = d && d.mov.find(m => m.id === id); if(!x) return;
     if(!confirm('¿Borrar ' + (x.tipo === 'i' ? 'el ingreso' : 'el gasto') + ' de ' + cajaDinero(x.monto) + '?')) return;
     d.mov = d.mov.filter(m => m.id !== id); await cajaGuardar(cajaMes, [id]); cajaRender();
+    if(x.abono) cxQuitarAbonoDesdeCaja(x.abono);   // v149: también sale del expediente del paciente
 }
 // Desde las opciones de la cita: "Registrar pago"
 function cajaDesdeCita(){
@@ -12108,6 +12474,767 @@ async function cajaRecibo(id){
 async function cajaResumenMes(){ const k = cajaClaveMes(); const d = await cajaCargar(k); const T = cajaTotales(d); return { n: CAJA_MESES[+k.slice(5) - 1], i: T.i, g: T.g }; }
 (function esperar(){ if(typeof authListo !== 'undefined' && authListo && fbOK){ cajaCargar(cajaClaveMes()).then(() => { try{ widgetPublicar(); }catch(e){} }); } else setTimeout(esperar, 2000); })();
 
+</script>
+<script>
+// ===== COBROS, FACTURACIÓN, RECETAS E IMPORTAR DE SMILEFLOW (v149) =====
+// Lo privado de cada paciente vive en su propio documento agenda/cx_<pid>: planes, abonos, cargos, datos fiscales y recetas.
+// No va en agenda/principal (límite de 1 MB) ni a Mi Sonrisa. La colección "agenda" solo la abre la cuenta dueña: el equipo no la ve.
+// Cada abono también entra a la Caja del mes (mismo movimiento, ligado por id), así no se captura dos veces.
+const CX_REGIMENES = ['Sueldos y Salarios (605)', 'Personas Físicas con Actividades Empresariales (612)', 'Régimen Simplificado de Confianza RESICO (626)', 'Arrendamiento (606)', 'Sin obligaciones fiscales (616)', 'General de Ley Personas Morales (601)'];
+const CX_USOS = ['Honorarios médicos, dentales y hospitalarios (D01)', 'Gastos en general (G03)', 'Sin efectos fiscales (S01)'];
+const CX_PLANES_RAPIDOS = ['Colocación de brackets', 'Ortodoncia completa', 'Retenedores', 'Ortopedia', 'Alineadores'];
+let cxCache = {}, cxNombre = null, cxConfCache = null, cxSaldos = {};
+
+function cxDinero(n){ return '$' + (Math.round((+n || 0) * 100) / 100).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function cxId(pref){ return pref + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function cxHoy(){ return fechaAISO(new Date()); }
+function cxFechaCorta(iso){ if(!iso) return ''; const d = new Date(iso + 'T12:00'); return isNaN(d) ? iso : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function cxNum(v){ const n = Math.round(parseFloat(String(v == null ? '' : v).replace(/[$,\s]/g, '')) * 100) / 100; return isFinite(n) ? n : 0; }
+function cxEsDueno(){ try{ const e = window._equipoCfg, u = auth && auth.currentUser; return !(e && e.owner && u && e.owner !== u.uid); }catch(x){ return true; } }
+
+// Identificador estable del paciente (no cambia si le corriges el nombre). Se deriva de su fecha de creación para que dos dispositivos den el mismo.
+function cxPid(nombre, sinGuardar){
+    const p = pacientes[nombre]; if(!p) return null;
+    if(p.pid) return p.pid;
+    let pid = p.creado ? 'c' + p.creado : '';
+    if(!pid || Object.keys(pacientes).some(n => n !== nombre && (pacientes[n].pid === pid || (!pacientes[n].pid && pacientes[n].creado === p.creado)))) pid = cxId('p');
+    p.pid = pid;
+    try{ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); }catch(e){}
+    if(!sinGuardar) cxGuardarPid(nombre, pid);
+    return pid;
+}
+// Si en ese momento había otro guardado en camino, al terminar puede regresar al paciente sin "pid": se vuelve a poner y se guarda otra vez.
+function cxGuardarPid(nombre, pid){
+    try{ guardarAgendaEnNube().then(() => { const q = pacientes[nombre]; if(q && !q.pid){ q.pid = pid; try{ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); }catch(e){} guardarAgendaEnNube(); } }); }catch(e){}
+}
+async function cxEsperarGuardado(){ try{ if(typeof _guardandoNube !== 'undefined') await _guardandoNube; }catch(e){} }
+function cxNombreDePid(pid){ return Object.keys(pacientes).find(n => pacientes[n].pid === pid) || null; }
+function cxVacio(pid){ return { tipo: 'cobro', pid: pid, planes: [], abonos: [], cargos: [], sueltos: [], fiscal: {}, recetas: [], nota: '' }; }
+function cxNormal(d, pid){ d = Object.assign(cxVacio(pid), d || {}); ['planes', 'abonos', 'cargos', 'sueltos', 'recetas'].forEach(k => { if(!Array.isArray(d[k])) d[k] = []; }); if(!d.fiscal || typeof d.fiscal !== 'object') d.fiscal = {}; return d; }
+
+async function cxCargar(nombre, forzar){
+    const pid = cxPid(nombre); if(!pid) return null;
+    if(cxCache[pid] && cxCache[pid]._nube && !forzar) return cxCache[pid];
+    let d = null, deNube = false;
+    try{ if(fbOK && db && authListo){ const s = await db.collection('agenda').doc('cx_' + pid).get(); d = s.exists ? s.data() : null; deNube = true; } }catch(e){ console.warn('cx', e); }
+    if(!deNube){ try{ d = JSON.parse(localStorage.getItem('denti_cx_' + pid) || 'null'); }catch(e){} }
+    d = cxNormal(d, pid); d._nube = deNube; cxCache[pid] = d; return d;
+}
+function cxCuenta(d){
+    const suma = L => (L || []).reduce((a, x) => a + (+x.monto || 0), 0);
+    const plan = (d.planes || []).reduce((a, x) => a + (+x.costo || 0), 0), cargos = suma(d.cargos), abonado = suma(d.abonos), total = plan + cargos;
+    return { plan, cargos, abonado, total, saldo: Math.round((total - abonado) * 100) / 100 };
+}
+function cxCuentaPlan(d, id){
+    const pl = (d.planes || []).find(x => x.id === id) || { costo: 0 }, ab = (d.abonos || []).filter(a => a.planId === id);
+    const abonado = ab.reduce((a, x) => a + (+x.monto || 0), 0), total = +pl.costo || 0;
+    return { pl, total, abonado, saldo: Math.round((total - abonado) * 100) / 100, abonos: ab };
+}
+// Modifica el expediente privado leyendo primero lo último de la nube (dos dispositivos no se pisan)
+async function cxMod(nombre, fn){
+    const pid = cxPid(nombre); if(!pid) return null;
+    const ref = db.collection('agenda').doc('cx_' + pid);
+    const saldoAntes = cxSaldos[pid];
+    let res = null;
+    try{
+        await db.runTransaction(async t => {
+            const s = await t.get(ref), d = cxNormal(s.exists ? s.data() : null, pid);
+            fn(d);
+            const c = cxCuenta(d);
+            d.nombre = nombre; d.resumen = { total: c.total, abonado: c.abonado, saldo: c.saldo }; d.act = Date.now();
+            const limpio = JSON.parse(JSON.stringify(d)); delete limpio._nube;
+            t.set(ref, limpio); res = d;
+            t.set(db.collection('agenda').doc('cx_saldos'), { [pid]: c.saldo }, { merge: true });   // v150: para mostrar "debe" en la agenda sin abrir cada expediente
+        });
+    }catch(e){ console.error('cxMod', e); daToast('No se guardó. Revisa tu conexión e inténtalo de nuevo.', 'err'); return null; }
+    res._nube = true; cxCache[pid] = res; cxSaldos[pid] = res.resumen.saldo;
+    if((saldoAntes || 0) !== (res.resumen.saldo || 0)) cxRefrescarAgenda();
+    try{ const c = JSON.parse(JSON.stringify(res)); delete c._nube; localStorage.setItem('denti_cx_' + pid, JSON.stringify(c)); }catch(e){}
+    return res;
+}
+async function cxConf(forzar){
+    if(cxConfCache && !forzar) return cxConfCache;
+    let c = {}; try{ const s = await db.collection('agenda').doc('caja_conf').get(); c = s.exists ? s.data() : {}; }catch(e){}
+    cxConfCache = c; return c;
+}
+
+// ---------- Pestaña "Cobros" del expediente ----------
+async function cxRender(nombre){
+    const box = document.getElementById('cxPane'); if(!box) return;
+    cxNombre = nombre;
+    if(!cxEsDueno()){ box.innerHTML = '<div class="odo-sub" style="padding:20px; text-align:center;">Los cobros solo los ve la cuenta del consultorio.</div>'; return; }
+    box.innerHTML = '<div class="odo-sub" style="padding:24px; text-align:center;">Cargando cobros…</div>';
+    const d = await cxCargar(nombre);
+    if(cxNombre !== nombre || !d) return;   // ya se cambió de paciente mientras cargaba
+    cxPintar(nombre, d);
+}
+function cxPintar(nombre, d){
+    const box = document.getElementById('cxPane'); if(!box || cxNombre !== nombre) return;
+    const p = pacientes[nombre] || {}, e = escHtml, c = cxCuenta(d), f = d.fiscal || {};
+    const debeTxt = c.saldo > 0 ? 'DEBE' : c.saldo < 0 ? 'A FAVOR' : 'AL CORRIENTE', debeCol = c.saldo > 0 ? '#c53030' : c.saldo < 0 ? '#6b46c1' : '#2f855a';
+    const forma = k => (CAJA_FORMAS.find(x => x[0] === k) || [k, k || ''])[1];
+    const filaAbono = a => `<div class="caja-mov cx-ab" style="margin-bottom:6px;">
+            <div style="flex:1 1 170px; min-width:0;"><b style="color:#2f855a;">${cxDinero(a.monto)}</b> <span class="odo-sub">· ${e(cxFechaCorta(a.fecha))}${a.forma ? ' · ' + e(forma(a.forma)) : ''}${a.folio ? ' · Recibo ' + String(a.folio).padStart(4, '0') : ''}${a.factura ? ' · 🧾' : ''}${a.origen === 'sf' ? ' · de SmileFlow' : ''}</span>${a.nota ? `<div class="odo-sub">${e(a.nota)}</div>` : ''}</div>
+            <div class="cx-acc"><button class="esc-mini" onclick="cxWaAbono('${a.id}')">WhatsApp</button>${a.caja ? `<button class="esc-mini" onclick="cxReciboAbono('${a.id}')">Recibo</button>` : ''}<button class="esc-mini" style="color:#e53e3e;" onclick="cxQuitarAbono('${a.id}')">✕</button></div></div>`;
+    const planes = (d.planes || []).map(pl => {
+        const k = cxCuentaPlan(d, pl.id), pct = k.total > 0 ? Math.min(100, Math.round(k.abonado / k.total * 100)) : 100, liq = k.saldo <= 0;
+        return `<details class="ft-plegable cx-plan" ${liq ? '' : 'open'}><summary><span style="display:flex; justify-content:space-between; gap:8px; align-items:center;"><span>${liq ? '✅ ' : ''}${e(pl.concepto || 'Plan')}</span><span style="color:${liq ? '#2f855a' : '#c53030'}; white-space:nowrap;">${liq ? 'Liquidado' : 'Debe ' + cxDinero(k.saldo)}</span></span>
+                <div class="cx-barra"><i style="width:${pct}%"></i></div><div class="odo-sub" style="font-weight:normal;">${cxDinero(k.abonado)} de ${cxDinero(k.total)}${pl.fecha ? ' · desde ' + e(cxFechaCorta(pl.fecha)) : ''}</div></summary>
+            ${liq ? '' : `<div class="cx-abonar">
+                <input class="pc-in" id="cxMonto_${pl.id}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Monto del abono">
+                <div class="pc-seg cx-formas" id="cxForma_${pl.id}">${CAJA_FORMAS.map((x, i) => `<span class="${i === 0 ? 'on' : ''}" data-f="${x[0]}" onclick="cxElegirForma('${pl.id}', '${x[0]}')">${x[1]}</span>`).join('')}</div>
+                <input class="pc-in" id="cxNota_${pl.id}" placeholder="Nota (opcional): mensualidad de junio…">
+                <label class="pc-check"><input type="checkbox" id="cxRecibo_${pl.id}" checked> Hacer recibo</label>
+                <label class="pc-check"><input type="checkbox" id="cxFact_${pl.id}" ${p.requiereFactura ? 'checked' : ''}> 🧾 Pidió factura</label>
+                <button type="button" class="btn-3d pc-prim" style="width:100%;" onclick="cxAbonar('${pl.id}')">Registrar abono</button></div>`}
+            ${k.abonos.length ? k.abonos.slice().reverse().map(filaAbono).join('') : '<div class="odo-sub">Sin abonos todavía.</div>'}
+            <button type="button" class="esc-mini" style="color:#e53e3e; margin-top:6px;" onclick="cxQuitarPlan('${pl.id}')">Eliminar plan</button></details>`;
+    }).join('');
+    const sinPlan = (d.abonos || []).filter(a => !a.planId || !(d.planes || []).some(pl => pl.id === a.planId));
+    box.innerHTML = `
+        <div class="odo-sub" style="margin-bottom:8px;">🔒 Confidencial: evita mostrar esta pantalla al paciente.</div>
+        ${p.requiereFactura && !f.rfc ? `<div class="pc-alerta" style="border-color:#dd6b20; background:#fffaf0; color:#9c4221;">🧾 Pidió factura y aún no tiene datos fiscales. <a href="javascript:void(0)" onclick="cxIrFiscal()" style="color:#9c4221;">Capturarlos</a></div>` : ''}
+        <div class="caja-tot"><div><span>Total</span><b>${cxDinero(c.total)}</b><small>${c.cargos ? 'incluye ' + cxDinero(c.cargos) + ' de cargos' : '&nbsp;'}</small></div><div><span>Abonado</span><b style="color:#2f855a;">${cxDinero(c.abonado)}</b><small>${(d.abonos || []).length} abono(s)</small></div><div><span>${debeTxt}</span><b style="color:${debeCol};">${cxDinero(Math.abs(c.saldo))}</b><small>&nbsp;</small></div></div>
+        ${c.saldo < 0 ? '<div class="odo-sub" style="margin-top:6px; color:#6b46c1;">Pagó de más. Si faltó registrar un cargo (brackets despegados, una cita), agrégalo abajo; no bajes el costo del plan.</div>' : ''}
+        <div class="plan-box"><h5>📋 Planes de tratamiento</h5>${planes || '<div class="odo-sub">Sin planes todavía. Agrega el primero (ej. la colocación) con su costo total.</div>'}
+            <details class="ft-plegable"><summary>+ Nuevo plan</summary>
+                <div class="pc-chips" style="margin:8px 0;">${CX_PLANES_RAPIDOS.map(x => `<span class="pc-chip" onclick="document.getElementById('cxPlanConc').value=${JSON.stringify(x).replace(/"/g, '&quot;')}">${e(x)}</span>`).join('')}</div>
+                <input class="pc-in" id="cxPlanConc" placeholder="Concepto (ej. Colocación de brackets metálicos)">
+                <input class="pc-in" id="cxPlanCosto" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Costo total $" style="margin-top:8px;">
+                <button type="button" class="plan-add-btn" style="width:100%; margin-top:8px;" onclick="cxAgregarPlan()">Agregar plan</button></details></div>
+        <div class="plan-box"><h5>➕ Cargos extra <span class="odo-sub" style="font-weight:normal;">(brackets despegados, citas sueltas, urgencias)</span></h5>
+            ${(d.cargos || []).slice().reverse().map(x => `<div class="caja-mov" style="margin-bottom:6px;"><div style="flex:1;"><b>${cxDinero(x.monto)}</b> <span class="odo-sub">· ${e(x.concepto || '')} · ${e(cxFechaCorta(x.fecha))}</span></div><button class="esc-mini" style="color:#e53e3e;" onclick="cxQuitarCargo('${x.id}')">✕</button></div>`).join('')}
+            <div class="cx-fila"><input class="pc-in" id="cxCargoConc" placeholder="Concepto"><input class="pc-in" id="cxCargoMonto" type="number" inputmode="decimal" placeholder="$"><button type="button" class="plan-add-btn" style="width:auto;" onclick="cxAgregarCargo()">+</button></div></div>
+        ${sinPlan.length ? `<div class="plan-box"><h5>💵 Abonos sin plan</h5>${sinPlan.slice().reverse().map(filaAbono).join('')}</div>` : ''}
+        ${(d.sueltos || []).length ? `<div class="plan-box"><h5>🦷 Tratamientos cobrados aparte</h5>${d.sueltos.slice().reverse().map(x => `<div class="odo-sub" style="margin-bottom:4px;"><b>${cxDinero(x.monto)}</b> · ${e(x.concepto || '')} · ${e(cxFechaCorta(x.fecha))}</div>`).join('')}</div>` : ''}
+        <div class="plan-box"><h5>📝 Notas de pago</h5><textarea class="pc-in" id="cxNotaPago" rows="2" placeholder="Acuerdos, fechas de pago…" onchange="cxGuardarNota(this.value)">${e(d.nota || '')}</textarea></div>
+        <details class="ft-plegable" id="cxFiscalBox"><summary>🧾 Facturación ${f.rfc ? '· ' + e(f.rfc) : '(sin datos fiscales)'}</summary>
+            <div class="cx-pdf"><b>Cargar Constancia de Situación Fiscal (PDF)</b><div class="odo-sub">Llena RFC, nombre, C.P. y régimen solos.</div>
+                <input type="file" accept="application/pdf" id="cxCsfPdf" onchange="cxLeerConstancia(event)" style="margin-top:6px; width:100%;"><div id="cxCsfEstado" class="odo-sub" style="margin-top:4px;"></div></div>
+            <label class="pc-lbl">RFC</label><input class="pc-in" id="cxRFC" style="text-transform:uppercase; font-weight:bold;" value="${e(f.rfc || '')}">
+            <label class="pc-lbl">Nombre o razón social</label><input class="pc-in" id="cxFNom" value="${e(f.nom || '')}">
+            <label class="pc-lbl">Régimen fiscal</label><select class="pc-in" id="cxReg">${[''].concat(CX_REGIMENES, f.reg && !CX_REGIMENES.includes(f.reg) ? [f.reg] : []).map(x => `<option value="${e(x)}" ${x === (f.reg || '') ? 'selected' : ''}>${x ? e(x) : '—'}</option>`).join('')}</select>
+            <div class="cx-fila"><div style="flex:1;"><label class="pc-lbl">Código postal</label><input class="pc-in" id="cxCP" inputmode="numeric" value="${e(f.cp || '')}"></div>
+                <div style="flex:2;"><label class="pc-lbl">Uso de CFDI</label><select class="pc-in" id="cxUso">${CX_USOS.map(x => `<option value="${e(x)}" ${x === (f.uso || CX_USOS[0]) ? 'selected' : ''}>${e(x)}</option>`).join('')}</select></div></div>
+            <label class="pc-lbl">Correo para la factura</label><input class="pc-in" id="cxFMail" type="email" value="${e(f.email || p.correo || '')}">
+            <button type="button" class="btn-3d pc-prim" style="width:100%; margin-top:10px;" onclick="cxGuardarFiscal()">Guardar datos fiscales</button>
+            <h4 style="color:var(--primary); margin:18px 0 4px;">Pedir la factura al contador</h4>
+            <div class="cx-fila"><div style="flex:1;"><label class="pc-lbl">Monto</label><input class="pc-in" id="cxFacMonto" type="number" inputmode="decimal"></div><div style="flex:1;"><label class="pc-lbl">Fecha del pago</label><input class="pc-in" id="cxFacFecha" type="date" value="${cxHoy()}"></div></div>
+            <label class="pc-lbl">Forma de pago</label><select class="pc-in" id="cxFacForma">${CAJA_FORMAS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
+            <label class="pc-lbl">Concepto para el contador</label><input class="pc-in" id="cxFacConc" placeholder="Ej. Mensualidad de ortodoncia de junio">
+            <div class="cx-fila" style="margin-top:10px;"><button type="button" class="btn-3d" style="flex:1; color:#25D366;" onclick="cxPedirFactura('wa')">WhatsApp al contador</button><button type="button" class="btn-3d" style="flex:1;" onclick="cxPedirFactura('mail')">Correo al contador</button></div>
+            <div class="odo-sub" style="margin-top:6px;">El teléfono y correo del contador se ponen en Ajustes → Cobros y facturación.</div></details>`;
+}
+function cxElegirForma(planId, f){ document.querySelectorAll('#cxForma_' + planId + ' span').forEach(s => s.classList.toggle('on', s.dataset.f === f)); }
+function cxIrFiscal(){ const b = document.getElementById('cxFiscalBox'); if(b){ b.open = true; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+
+async function cxAgregarPlan(){
+    const n = cxNombre, conc = (document.getElementById('cxPlanConc').value || '').trim(), costo = cxNum(document.getElementById('cxPlanCosto').value);
+    if(!conc){ alert('Escribe el concepto del plan.'); return; }
+    if(!(costo > 0)){ alert('Escribe el costo total del plan.'); return; }
+    const d = await cxMod(n, x => { x.planes.push({ id: cxId('pl'), concepto: conc, costo: costo, fecha: cxHoy() }); });
+    if(d){ daToast('Plan agregado: ' + conc + ' · ' + cxDinero(costo), 'ok'); cxPintar(n, d); }
+}
+async function cxQuitarPlan(id){
+    const n = cxNombre, d0 = cxCache[cxPid(n)], k = cxCuentaPlan(d0, id);
+    if(!confirm(k.abonos.length ? `Este plan tiene ${k.abonos.length} abono(s) por ${cxDinero(k.abonado)}. ¿Eliminarlo? Los abonos se quedan como "abonos sin plan".` : '¿Eliminar este plan?')) return;
+    const d = await cxMod(n, x => { x.planes = x.planes.filter(pl => pl.id !== id); });
+    if(d) cxPintar(n, d);
+}
+async function cxAgregarCargo(){
+    const n = cxNombre, conc = (document.getElementById('cxCargoConc').value || '').trim(), monto = cxNum(document.getElementById('cxCargoMonto').value);
+    if(!(monto > 0)){ alert('Escribe el monto del cargo.'); return; }
+    const d = await cxMod(n, x => { x.cargos.push({ id: cxId('cg'), concepto: conc || 'Cargo', monto: monto, fecha: cxHoy() }); });
+    if(d) cxPintar(n, d);
+}
+async function cxQuitarCargo(id){ if(!confirm('¿Quitar este cargo?')) return; const n = cxNombre, d = await cxMod(n, x => { x.cargos = x.cargos.filter(c => c.id !== id); }); if(d) cxPintar(n, d); }
+async function cxGuardarNota(v){ const n = cxNombre; await cxMod(n, x => { x.nota = v; }); }
+
+// Abono: se guarda en el expediente y entra a la Caja del mes (con su recibo)
+async function cxAbonar(planId){
+    const n = cxNombre, monto = cxNum(document.getElementById('cxMonto_' + planId).value);
+    if(!(monto > 0)){ alert('Escribe el monto del abono.'); return; }
+    const fEl = document.querySelector('#cxForma_' + planId + ' span.on'), forma = fEl ? fEl.dataset.f : 'efectivo';
+    const nota = (document.getElementById('cxNota_' + planId).value || '').trim(), recibo = document.getElementById('cxRecibo_' + planId).checked, factura = document.getElementById('cxFact_' + planId).checked;
+    const pl = (cxCache[cxPid(n)].planes || []).find(x => x.id === planId) || {};
+    const fecha = cxHoy(), k = cajaClaveMes(fecha), abId = cxId('ab'), movId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const folio = recibo ? await cajaFolio() : null;
+    const ab = { id: abId, monto, fecha, planId, concepto: pl.concepto || '', forma, nota, caja: { k, id: movId } };
+    if(folio) ab.folio = folio; if(factura) ab.factura = true;
+    const d = await cxMod(n, x => { x.abonos.push(ab); });
+    if(!d) return;
+    await cajaCargar(k);
+    const mov = { id: movId, tipo: 'i', fecha, monto, t: Date.now(), forma, concepto: (pl.concepto || 'Abono') + (nota ? ' · ' + nota : ''), paciente: n, abono: { pid: cxPid(n), id: abId } };
+    if(folio) mov.folio = folio;
+    cajaDatos[k].mov.push(mov); await cajaGuardar(k);
+    daToast('Abono registrado: ' + cxDinero(monto) + ' · queda ' + cxDinero(Math.max(0, cxCuentaPlan(d, planId).saldo)), 'ok');
+    cxPintar(n, d);
+    if(factura) cxPrepararFactura(ab);
+    if(folio){ cajaMes = k; cajaRecibo(movId); }
+}
+function cxPrepararFactura(ab){
+    cxIrFiscal();
+    const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+    set('cxFacMonto', ab.monto); set('cxFacFecha', ab.fecha); set('cxFacForma', ab.forma || 'efectivo'); set('cxFacConc', (ab.concepto || 'Pago de tratamiento') + (ab.nota ? ' · ' + ab.nota : ''));
+    const f = (cxCache[cxPid(cxNombre)] || {}).fiscal || {};
+    daToast(f.rfc ? 'Revisa y envía la solicitud de factura al contador.' : 'Falta su RFC: carga su Constancia o captura los datos fiscales.', 'ok');
+}
+async function cxQuitarAbono(id){
+    const n = cxNombre, a = (cxCache[cxPid(n)].abonos || []).find(x => x.id === id); if(!a) return;
+    if(!confirm('¿Borrar el abono de ' + cxDinero(a.monto) + ' del ' + cxFechaCorta(a.fecha) + '?' + (a.caja ? '\n\nTambién se quita de la Caja.' : ''))) return;
+    const d = await cxMod(n, x => { x.abonos = x.abonos.filter(y => y.id !== id); });
+    if(!d) return;
+    if(a.caja){ const cd = await cajaCargar(a.caja.k); cd.mov = (cd.mov || []).filter(m => m.id !== a.caja.id); await cajaGuardar(a.caja.k, [a.caja.id]); }
+    cxPintar(n, d);
+}
+async function cxReciboAbono(id){ const a = (cxCache[cxPid(cxNombre)].abonos || []).find(x => x.id === id); if(!a || !a.caja) return; cajaMes = a.caja.k; await cajaCargar(a.caja.k); cajaRecibo(a.caja.id); }
+function cxWaAbono(id){
+    const n = cxNombre, p = pacientes[n] || {}, d = cxCache[cxPid(n)], a = (d.abonos || []).find(x => x.id === id); if(!a) return;
+    const k = a.planId ? cxCuentaPlan(d, a.planId) : null, saldo = k ? k.saldo : cxCuenta(d).saldo;
+    const msg = `Hola ${nombrePreferido(n)} 😊\n\nRecibimos tu pago de *${cxDinero(a.monto)}*${a.concepto ? ' por ' + a.concepto : ''} el ${cxFechaCorta(a.fecha)}.\n${saldo > 0 ? 'Saldo pendiente: *' + cxDinero(saldo) + '*.' : '¡Tu tratamiento está liquidado! 🎉'}\n\n¡Gracias! · Dentilike`;
+    abrirWa(p.telefono || '', msg);
+}
+async function cxGuardarFiscal(){
+    const n = cxNombre, g = id => (document.getElementById(id).value || '').trim();
+    const f = { rfc: g('cxRFC').toUpperCase(), nom: g('cxFNom'), reg: g('cxReg'), cp: g('cxCP'), uso: g('cxUso'), email: g('cxFMail') };
+    if(f.rfc && !/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(f.rfc) && !confirm('El RFC "' + f.rfc + '" no tiene el formato normal. ¿Guardarlo así?')) return;
+    const d = await cxMod(n, x => { x.fiscal = f; });
+    if(d){ daToast('Datos fiscales guardados.', 'ok'); cxPintar(n, d); cxIrFiscal(); }
+}
+async function cxPedirFactura(medio){
+    const n = cxNombre, d = cxCache[cxPid(n)] || {}, f = d.fiscal || {}, conf = await cxConf(), p = pacientes[n] || {};
+    if(!f.rfc){ alert('Este paciente no tiene datos fiscales. Captúralos (o carga su Constancia) y dale "Guardar datos fiscales".'); return; }
+    const g = id => (document.getElementById(id).value || '').trim(), forma = (CAJA_FORMAS.find(x => x[0] === g('cxFacForma')) || ['', g('cxFacForma')])[1];
+    if(!(cxNum(g('cxFacMonto')) > 0)){ alert('Escribe el monto a facturar.'); return; }
+    let msg = `Solicitud de factura\nFecha del pago: ${g('cxFacFecha')}\nPaciente: ${f.nom || n}\nRFC: ${f.rfc}\nRégimen fiscal: ${f.reg || '—'}\nCódigo postal: ${f.cp || '—'}\nUso de CFDI: ${f.uso || '—'}`;
+    const correo = f.email || p.correo || ''; if(correo) msg += `\nCorreo del paciente: ${correo}`;
+    msg += `\nMonto: ${cxDinero(cxNum(g('cxFacMonto')))}\nForma de pago: ${forma}\nConcepto: ${g('cxFacConc') || 'Honorarios dentales'}`;
+    if(medio === 'wa'){ if(!conf.contTel){ alert('Falta el WhatsApp del contador (Ajustes → Cobros y facturación).'); return; } abrirWa(conf.contTel, msg); }
+    else { if(!conf.contCorreo){ alert('Falta el correo del contador (Ajustes → Cobros y facturación).'); return; } window.open('mailto:' + encodeURIComponent(conf.contCorreo) + '?subject=' + encodeURIComponent('Factura ' + (f.nom || n)) + '&body=' + encodeURIComponent(msg)); }
+}
+
+// ---------- Constancia de Situación Fiscal (PDF del SAT): se lee en el dispositivo, sin IA ----------
+function cxCargarPdfJs(){
+    return new Promise((ok, mal) => {
+        if(window.pdfjsLib) return ok();
+        const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        s.onload = () => { try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(); }catch(e){ mal(e); } };
+        s.onerror = () => mal(new Error('No se pudo cargar el lector de PDF (revisa tu conexión).')); document.head.appendChild(s);
+    });
+}
+function cxParsearConstancia(items){
+    const toks = items.map(s => (s || '').trim()), idx = l => toks.findIndex(t => t === l);
+    const esEtiqueta = t => /^[A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ ()/]*:$/.test(t) || t === 'Datos del domicilio registrado' || t.startsWith('Actividades Económicas') || t.startsWith('Regímenes');
+    const valor = l => { const i = idx(l); if(i === -1) return ''; for(let k = i + 1; k < toks.length && k < i + 6; k++){ const t = toks[k]; if(!t) continue; if(esEtiqueta(t)) return ''; return t; } return ''; };
+    const rfc = valor('RFC:'), curp = valor('CURP:'), nombres = valor('Nombre (s):'), apP = valor('Primer Apellido:'), apM = valor('Segundo Apellido:');
+    const razon = valor('Denominación o Razón Social:') || valor('Denominación/Razón Social:') || valor('Razón Social:'), cp = valor('Código Postal:');
+    const nombre = (curp && (nombres || apP)) ? [nombres, apP, apM].filter(Boolean).join(' ') : razon;
+    let regimen = ''; const iR = toks.findIndex(t => t.startsWith('Regímenes'));
+    if(iR !== -1) for(let k = iR + 1; k < toks.length; k++){ const t = toks[k]; if(!t) continue; if(t.startsWith('Sus datos personales')) break; if(/^\d{2}\/\d{2}\/\d{4}$/.test(t) || ['Régimen', 'Fecha Inicio', 'Fecha Fin'].includes(t)) continue; regimen = t; break; }
+    return { rfc: rfc.toUpperCase(), curp, nombre, cp, regimen };
+}
+function cxRegimenDe(texto){
+    const t = String(texto || '').toLowerCase();
+    if(t.includes('sueldos')) return CX_REGIMENES[0]; if(t.includes('simplificado') || t.includes('resico')) return CX_REGIMENES[2];
+    if(t.includes('actividad empresarial') || t.includes('actividades empresariales')) return CX_REGIMENES[1]; if(t.includes('arrendamiento')) return CX_REGIMENES[3];
+    if(t.includes('sin obligaciones')) return CX_REGIMENES[4]; if(t.includes('general de ley')) return CX_REGIMENES[5];
+    return texto || '';
+}
+async function cxLeerConstancia(ev){
+    const file = ev.target.files && ev.target.files[0], est = document.getElementById('cxCsfEstado'); if(!file) return;
+    if(est) est.textContent = 'Leyendo PDF…';
+    try{
+        await cxCargarPdfJs();
+        const doc = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, items = [];
+        for(let i = 1; i <= doc.numPages; i++){ const c = await (await doc.getPage(i)).getTextContent(); c.items.forEach(it => items.push(it.str)); }
+        const x = cxParsearConstancia(items);
+        if(!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(x.rfc)){ if(est) est.innerHTML = '<span style="color:#c53030;">No reconocí este PDF como Constancia del SAT. Llena los datos a mano.</span>'; return; }
+        const set = (id, v) => { const el = document.getElementById(id); if(el && v) el.value = v; };
+        set('cxRFC', x.rfc); set('cxFNom', x.nombre); set('cxCP', x.cp);
+        const reg = cxRegimenDe(x.regimen), sel = document.getElementById('cxReg');
+        if(reg && sel){ if(![...sel.options].some(o => o.value === reg)){ const o = document.createElement('option'); o.value = o.textContent = reg; sel.appendChild(o); } sel.value = reg; }
+        if(est) est.innerHTML = '<span style="color:#2f855a;">✓ Listo: RFC, nombre, C.P.' + (reg ? ' y régimen' : '') + '. Revisa y dale "Guardar datos fiscales".</span>';
+    }catch(e){ console.error(e); if(est) est.innerHTML = '<span style="color:#c53030;">' + escHtml(e.message || 'No se pudo leer el PDF.') + '</span>'; }
+    finally{ ev.target.value = ''; }
+}
+
+// ---------- Caja: abonos desde "+ Ingreso", quién debe y corte de hoy ----------
+async function cajaPlanBox(){
+    const box = document.getElementById('cjPlanBox'); if(!box || !cajaF || cajaF.tipo !== 'i') return;
+    const n = (document.getElementById('cjPac') || {}).value; const nombre = n && pacientes[n.trim()] ? n.trim() : null;
+    if(!nombre || !cxEsDueno()){ box.innerHTML = ''; cajaF.planId = null; cajaF.pid = null; return; }
+    const d = await cxCargar(nombre); if(!d || !document.getElementById('cjPlanBox')) return;
+    const abiertos = (d.planes || []).map(pl => cxCuentaPlan(d, pl.id)).filter(k => k.saldo > 0);
+    if(!abiertos.length){ box.innerHTML = ''; cajaF.planId = null; cajaF.pid = null; return; }
+    if(cajaF.pid !== d.pid){ cajaF.pid = d.pid; cajaF.planId = abiertos.length === 1 ? abiertos[0].pl.id : null; }
+    box.innerHTML = `<label class="pc-lbl">¿Es abono a su plan?</label><div class="pc-chips">${abiertos.map(k => `<span class="pc-chip${cajaF.planId === k.pl.id ? ' on' : ''}" onclick="cajaF.planId='${k.pl.id}'; cajaPlanBox()">${escHtml(k.pl.concepto)} · debe ${cxDinero(k.saldo)}</span>`).join('')}<span class="pc-chip${!cajaF.planId ? ' on' : ''}" onclick="cajaF.planId=null; cajaPlanBox()">No es abono</span></div>`;
+}
+async function cxAbonoDesdeCaja(mov, k){
+    const nombre = cxNombreDePid(mov.abono.pid) || mov.paciente;
+    const d = await cxMod(nombre, x => { x.abonos.push({ id: mov.abono.id, monto: mov.monto, fecha: mov.fecha, planId: mov.abono.planId, concepto: mov.concepto || '', forma: mov.forma, caja: { k, id: mov.id }, folio: mov.folio || undefined }); });
+    if(d && cxNombre === nombre) cxPintar(nombre, d);
+}
+async function cxQuitarAbonoDesdeCaja(ref){
+    const nombre = cxNombreDePid(ref.pid); if(!nombre) return;
+    const d = await cxMod(nombre, x => { x.abonos = x.abonos.filter(a => a.id !== ref.id); });
+    if(d && cxNombre === nombre) cxPintar(nombre, d);
+}
+async function cxDeudores(){
+    document.getElementById('cajaModal').style.display = 'flex';
+    const body = document.getElementById('cajaBody'); body.innerHTML = '<div class="odo-sub" style="padding:30px; text-align:center;">Buscando saldos…</div>';
+    let L = [];
+    try{ const q = await db.collection('agenda').where('tipo', '==', 'cobro').get(); q.forEach(s => { const d = s.data(); if(d && d.resumen && d.resumen.saldo > 0) L.push(d); }); }catch(e){ body.innerHTML = '<div class="odo-sub" style="padding:30px;">No pude leer los saldos. Revisa tu conexión.</div>'; return; }
+    L.sort((a, b) => b.resumen.saldo - a.resumen.saldo);
+    const faltan = {}; L.forEach(d => { if(cxSaldos[d.pid] !== d.resumen.saldo) faltan[d.pid] = d.resumen.saldo; });
+    if(Object.keys(faltan).length){ Object.assign(cxSaldos, faltan); try{ db.collection('agenda').doc('cx_saldos').set(faltan, { merge: true }); }catch(e){} }
+    const tot = L.reduce((a, d) => a + d.resumen.saldo, 0), e = escHtml;
+    body.innerHTML = `<div class="modal-header" style="margin-bottom:8px;"><h2 style="margin:0; color:var(--primary);">👥 Quién me debe</h2><button class="close-btn" onclick="abrirCaja()">X</button></div>
+        <div class="odo-sub" style="margin-bottom:10px;">${L.length} paciente(s) · en total <b style="color:#c53030;">${cxDinero(tot)}</b></div>
+        ${L.map(d => { const n = cxNombreDePid(d.pid) || d.nombre, ult = (d.abonos || []).map(a => a.fecha).sort().pop();
+            return `<div class="caja-mov" style="cursor:pointer;" onclick="cxAbrirExpediente(${JSON.stringify(n).replace(/"/g, '&quot;')})"><div style="flex:1; min-width:0;"><div style="font-weight:bold; color:var(--primary);">${e(n || '—')}</div><div class="odo-sub">Último abono: ${ult ? e(cxFechaCorta(ult)) : 'ninguno'}</div></div><b style="color:#c53030; white-space:nowrap;">${cxDinero(d.resumen.saldo)}</b></div>`; }).join('') || '<div class="odo-sub" style="text-align:center; padding:20px;">Nadie te debe. 🎉</div>'}`;
+}
+function cxAbrirExpediente(n){
+    if(!n || !pacientes[n]){ alert('Ese paciente ya no está en el directorio.'); return; }
+    document.getElementById('cajaModal').style.display = 'none';
+    document.getElementById('directorioModal').style.display = 'flex';
+    abrirEditorDirectorio(n); fichaTab('cobros');
+}
+async function cajaCorteHoy(){
+    const hoy = cxHoy(), k = cajaClaveMes(hoy), d = await cajaCargar(k), L = (d.mov || []).filter(x => x.tipo === 'i' && x.fecha === hoy);
+    if(!L.length){ alert('Hoy no hay ingresos registrados.'); return; }
+    const forma = f => (CAJA_FORMAS.find(x => x[0] === f) || ['', f])[1], tot = L.reduce((a, x) => a + (+x.monto || 0), 0), porF = {};
+    L.forEach(x => { porF[x.forma] = (porF[x.forma] || 0) + (+x.monto || 0); });
+    let t = `*Corte del día ${new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}*\n\n`;
+    L.forEach(x => { t += `• ${x.paciente || x.concepto || 'Ingreso'}: ${cxDinero(x.monto)} (${forma(x.forma)})\n`; });
+    t += `\n*TOTAL: ${cxDinero(tot)}* — ${L.length} pago(s)\n` + Object.keys(porF).map(f => `${forma(f)}: ${cxDinero(porF[f])}`).join(' · ');
+    window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+}
+
+// ---------- Recetas ----------
+const RCX_CATALOGO = [
+    { grupo:'AINEs / Analgésicos', meds:[
+        { lbl:'Ketorolaco 10mg | Dolor agudo moderado-severo', rx:'Ketorolaco 10mg - 1 tableta cada 8 horas por 3 días. (Para el dolor)', ain:true },
+        { lbl:'Ibuprofeno 400mg | Desinflamatorio, dolor leve/moderado', rx:'Ibuprofeno 400mg - 1 tableta cada 8 horas por 5 días. (Para el dolor e inflamación)', ain:true },
+        { lbl:'Naproxeno 250mg | Antiinflamatorio prolongado', rx:'Naproxeno Sódico 250mg - 1 tableta cada 12 horas por 5 días. (Para el dolor)', ain:true },
+        { lbl:'Diclofenaco 100mg | Analgésico y antirreumático', rx:'Diclofenaco 100mg - 1 gragea cada 12 horas por 3 días. (Para el dolor)', ain:true },
+        { lbl:'Celecoxib 200mg | Inhibidor COX-2, cuidado gástrico', rx:'Celecoxib 200mg - 1 cápsula cada 12 horas por 3 días. (Para el dolor)', ain:true },
+        { lbl:'Paracetamol 500mg | Seguro, antipirético, dolor leve', rx:'Paracetamol 500mg - 1 tableta cada 8 horas por 3 días. (Para el dolor y fiebre)' },
+        { lbl:'Clonixinato de Lisina 250mg | Alternativa si alergia a AINEs', rx:'Clonixinato de Lisina 250mg - 1 tableta cada 8 horas por 3 días. (Para el dolor)' },
+    ]},
+    { grupo:'Relajantes musculares / ATM-bruxismo', meds:[
+        { lbl:'Metocarbamol 750mg | Relajante muscular puro', rx:'Metocarbamol 750mg - 1 tableta cada 8 horas por 5 a 7 días. (Para el espasmo/tensión muscular)' },
+        { lbl:'Robax Gold (Metocarbamol/Diclofenaco) | Relajante + antiinflamatorio', rx:'Robax Gold (Metocarbamol 380mg / Diclofenaco sódico 50mg) - 1 tableta cada 8 horas por 5 días, tomar con alimentos. (Para el dolor y espasmo muscular masticatorio, ej. dolor miofascial/ATM)' },
+        { lbl:'Tizanidina 2mg | Central, útil en bruxismo nocturno', rx:'Tizanidina 2mg - 1 tableta antes de dormir por 5 a 7 días (puede dar somnolencia, no manejar ni operar maquinaria). (Para el espasmo muscular y bruxismo)' },
+        { lbl:'Ciclobenzaprina 10mg | Dolor miofascial', rx:'Ciclobenzaprina 10mg - 1/2 a 1 tableta cada 12 horas por 5 a 7 días (puede dar somnolencia). (Para el dolor y espasmo muscular)' },
+    ]},
+    { grupo:'Coadyuvantes articulares / ATM (no son relajantes)', meds:[
+        { lbl:'Glucosamina + Condroitina | Regenerador de cartílago, efecto a largo plazo', rx:'Glucosamina 500mg / Condroitina 400mg - 1 tableta cada 12 horas, tratamiento continuo mínimo de 4 a 6 semanas. (Coadyuvante para desgaste/protección del cartílago articular de la ATM; no alivia el dolor de inmediato, es de efecto acumulado y a largo plazo)' },
+        { lbl:'Colágeno tipo II (UC-II) | Regenerador de cartílago, alternativa a glucosamina', rx:'Colágeno tipo II no desnaturalizado (UC-II) 40mg - 1 cápsula al día, tratamiento continuo mínimo de 6 a 8 semanas. (Coadyuvante para regeneración del cartílago articular; efecto acumulado, no analgésico inmediato)' },
+        { lbl:'MSM (Metilsulfonilmetano) | Antiinflamatorio natural, suele combinarse con glucosamina', rx:'MSM (Metilsulfonilmetano) 1000mg - 1 tableta cada 12 horas con alimentos, tratamiento continuo mínimo de 4 semanas. (Coadyuvante antiinflamatorio articular de efecto gradual)' },
+        { lbl:'Magnesio (citrato/glicinato) | Coadyuvante de relajación muscular de fondo', rx:'Magnesio (citrato o glicinato) 300mg - 1 tableta al día, de preferencia por la noche, tratamiento continuo mínimo de 4 semanas. (Coadyuvante para tensión/relajación muscular de fondo en bruxismo; no sustituye al relajante muscular en el episodio agudo)' },
+        { lbl:'Ácido hialurónico oral | Lubricación articular', rx:'Ácido hialurónico oral 200mg - 1 tableta al día, tratamiento continuo mínimo de 4 semanas. (Coadyuvante para lubricación del espacio articular de la ATM)' },
+        { lbl:'Omega 3 | Antiinflamatorio general, uso crónico', rx:'Omega 3 (EPA/DHA) 1000mg - 1 cápsula al día con alimentos, tratamiento continuo. (Coadyuvante antiinflamatorio de fondo en dolor articular crónico)' },
+        { lbl:'Vitamina D3 + Calcio | Salud ósea de base (útil si hay antecedente de osteoporosis)', rx:'Vitamina D3 2000 UI / Calcio 600mg - 1 tableta al día, tratamiento continuo. (Coadyuvante para salud ósea de base; valorar en pacientes con osteoporosis o factores de riesgo óseo)' },
+        { lbl:'Interconsulta con fisioterapia | Sugerencia de manejo complementario ATM', rx:'Se sugiere interconsulta con fisioterapeuta para terapia manual, ejercicios de reeducación mandibular y manejo de la articulación temporomandibular.' },
+        { lbl:'Masaje local / termoterapia | Sugerencia de manejo complementario ATM', rx:'Aplicar calor local húmedo sobre músculos maseteros y temporales durante 10 a 15 minutos, 2 veces al día, seguido de masaje suave circular por 5 minutos. Evitar en caso de inflamación aguda reciente (primeras 48 horas, usar frío en su lugar).' },
+    ]},
+    { grupo:'Antibióticos', meds:[
+        { lbl:'Amoxicilina 500mg | Inf. odontogénicas, 1ª elección', rx:'Amoxicilina 500mg - 1 cápsula cada 8 horas por 7 días. (Para la infección)', atb:true, pen:true },
+        { lbl:'Amoxicilina + Ác. Clavulánico 875/125mg | Inf. extensas', rx:'Amoxicilina 875mg / Ácido Clavulánico 125mg - 1 tableta cada 12 horas por 7 días. (Para la infección)', atb:true, pen:true },
+        { lbl:'Cefalexina 500mg | Cefalosporina', rx:'Cefalexina 500mg - 1 cápsula cada 6 horas por 7 días. (Para la infección)', atb:true, ces:true },
+        { lbl:'Clindamicina 300mg | Alérgicos a penicilina, penetra hueso', rx:'Clindamicina 300mg - 1 cápsula cada 8 horas por 7 días. (Para la infección)', atb:true },
+        { lbl:'Azitromicina 500mg | Alérgicos a penicilina', rx:'Azitromicina 500mg - 1 tableta al día por 3 a 5 días. (Para la infección)', atb:true },
+        { lbl:'Metronidazol 500mg | Anaerobios, periodontitis agresiva', rx:'Metronidazol 500mg - 1 tableta cada 8 horas por 7 días. (Para la infección anaerobia)', atb:true },
+        { lbl:'Doxiciclina 100mg | Terapia periodontal', rx:'Doxiciclina 100mg - 1 tableta al día por 14 días. (Para la infección)', atb:true },
+    ]},
+    { grupo:'Tópicos / Enjuagues', meds:[
+        { lbl:'Clorhexidina 0.12% | Antiséptico post-cirugía', rx:'Clorhexidina 0.12% - Enjuague con 15ml durante 1 minuto cada 12 horas.' },
+        { lbl:'Bexident Encías | Coadyuvante periodontal', rx:'Bexident Encías - Enjuague o gel 3 veces al día.' },
+        { lbl:'Nistatina 100,000 UI | Candidiasis oral', rx:'Nistatina 100,000 UI - 5ml en boca 2 minutos y tragar, cada 6 horas.' },
+    ]},
+    { grupo:'Auxiliares de higiene', meds:[
+        { lbl:'Enjuague Periogard (Colgate) | Clorhexidina 0.12%, control de placa/gingivitis', rx:'Enjuague Periogard (clorhexidina 0.12%) - Enjuagar con 15 ml durante 30 segundos, 2 veces al día, después del cepillado. No enjuagar con agua después. Uso por 7 a 14 días (puede pigmentar dientes de forma temporal y reversible).' },
+        { lbl:'Enjuague Oral-B | Uso diario, refuerza higiene', rx:'Enjuague Oral-B - Enjuagar con 20 ml durante 30 segundos, 2 veces al día después del cepillado. Uso diario continuo.' },
+        { lbl:'Enjuague GUM | Coadyuvante en salud de encías', rx:'Enjuague GUM - Enjuagar con 15 ml durante 30 segundos, 2 veces al día. Uso diario continuo.' },
+        { lbl:'Enjuague para gingivitis | Control de inflamación gingival', rx:'Enjuague antiséptico para gingivitis - Enjuagar con 15 ml durante 30 segundos, 2 veces al día, después del cepillado. Uso por 10 a 14 días o según indicación.' },
+        { lbl:'Cepillos interproximales | Limpieza entre dientes y brackets', rx:'Cepillos interproximales - Usar 1 vez al día, pasando suavemente entre cada espacio interdental (usar la medida que ajuste sin forzar). Ideal en ortodoncia, puentes e implantes.' },
+        { lbl:'SuperFloss Oral-B | Hilo para brackets, puentes e implantes', rx:'SuperFloss (Oral-B) - Usar 1 vez al día. Pasar el extremo rígido bajo el alambre/puente, limpiar con la parte esponjosa y el hilo normal en cada espacio.' },
+    ]},
+];
+let rcxN = null, rcxBorrador = {}, rcxDesb = null;
+// v150: alergia directa = bloqueo. Cruzadas e interacciones = solo aviso.
+const RCX_REGLAS = [
+    { al: 'pen', nombre: 'penicilinas', re: /amoxicilina|ampicilina|penicilina|clavul|dicloxacilina/ },
+    { al: 'ain', nombre: 'AINEs', re: /ibuprofeno|ketorolaco|naproxeno|diclofenaco|celecoxib|meloxicam|aspirina|acetilsalic|robax|piroxicam|nimesulida|etoricoxib/ },
+    { al: 'sulfa', nombre: 'sulfas', re: /sulfametoxazol|trimetoprima|cotrimoxazol|bactrim|celecoxib|\bsulfa\b/ }
+];
+const RCX_NO_ALERGENO = new Set(['medicamentos', 'medicamento', 'alergia', 'alergico', 'alimentos', 'algunos', 'otros', 'ninguno']);
+function rcxBloqueos(txt, al){
+    txt = String(txt || '').toLowerCase(); const out = [];
+    RCX_REGLAS.forEach(r => { if(al[r.al]){ const m = txt.match(r.re); if(m) out.push({ nombre: r.nombre, farmaco: m[0] }); } });
+    if(al.otra){ const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const tx = norm(txt);
+        norm(al.otra.toLowerCase()).split(/[^a-zñ]+/).filter(w => w.length >= 5 && !RCX_NO_ALERGENO.has(w)).forEach(w => { if(tx.includes(w) && !out.some(o => o.farmaco === w)) out.push({ nombre: al.otra, farmaco: w }); }); }
+    return out;
+}
+function rcxEstaBloqueada(){
+    const t = document.getElementById('rcxTxt'); if(!t || !rcxN) return null;
+    const b = rcxBloqueos(t.value, rcxAlergias(pacientes[rcxN] || {})); if(!b.length) return null;
+    const desb = rcxDesb && rcxDesb.n === rcxN && b.every(x => rcxDesb.alergias.includes(x.nombre));
+    return desb ? null : b;
+}
+function rcxDesbloquear(){
+    const b = rcxBloqueos(document.getElementById('rcxTxt').value, rcxAlergias(pacientes[rcxN] || {})); if(!b.length) return;
+    const motivo = prompt('La receta incluye algo a lo que ' + nombrePreferido(rcxN) + ' es alérgico (' + b.map(x => x.farmaco).join(', ') + ').\n\nEscribe por qué la recetas de todos modos. Queda guardado en su expediente:');
+    if(motivo === null) return;
+    if(motivo.trim().length < 5){ alert('Escribe el motivo (al menos unas palabras).'); return; }
+    rcxDesb = { n: rcxN, motivo: motivo.trim(), alergias: b.map(x => x.nombre), farmacos: b.map(x => x.farmaco), t: Date.now() };
+    rcxRevisar();
+}
+function rcxAlergias(p){
+    const m = ((p && p.hc) || {}).med || {}, si = k => !!(m[k] && m[k].si === true);
+    return { pen: si('alPen'), ain: si('alAin'), sulfa: si('alSulfa'), lat: si('latex'), niquel: si('niquel'), otra: si('alergMed') ? ((m.alergMed || {}).txt || 'medicamentos') : '' };
+}
+async function rcxAbrir(n){
+    n = n || dirNombreActual; if(!n || !pacientes[n]) return;
+    rcxN = n; const p = pacientes[n], al = rcxAlergias(p), e = escHtml, edad = pcEdad(p);
+    const alL = [al.pen && 'Penicilinas', al.ain && 'AINEs', al.sulfa && 'Sulfas', al.lat && 'Látex', al.niquel && 'Níquel', al.otra].filter(Boolean);
+    const opciones = RCX_CATALOGO.map(g => `<optgroup label="${e(g.grupo)}">${g.meds.map((m, i) => { const bl = rcxBloqueos(m.rx, al).length > 0; const mark = bl ? '⛔ ' : (m.ces && al.pen) ? '🟡 ' : ''; return `<option value="${e(m.rx)}" ${bl ? 'disabled' : ''}>${mark}${e(m.lbl)}${bl ? ' — ALÉRGICO' : ''}</option>`; }).join('')}</optgroup>`).join('');
+    const toma = ((p.hc || {}).medList || []).map(x => x.d || x.g), tomaOtros = ((((p.hc || {}).med || {}).meds || {}).txt || '').trim();
+    rcxDesb = null;
+    document.getElementById('rcxModal').style.display = 'flex';
+    document.getElementById('rcxBody').innerHTML = `
+        <div class="modal-header" style="margin-bottom:8px;"><div><h2 style="margin:0; color:var(--primary);">💊 Receta</h2><div class="odo-sub">${e(n)}${edad ? ' · ' + edad + ' años' : ''}</div></div><button class="close-btn" onclick="rcxCerrar()">X</button></div>
+        ${alL.length ? `<div class="pc-alerta">Alergias registradas: ${e(alL.join(', '))}</div>` : '<div class="odo-sub" style="margin-bottom:8px;">Sin alergias registradas en su historia clínica.</div>'}
+        ${toma.length || tomaOtros ? `<div class="rcx-toma"><b>Toma actualmente:</b> ${e(toma.concat(tomaOtros ? [tomaOtros] : []).join(' · '))}</div>` : ''}
+        <label class="pc-lbl">Catálogo (⛔ = es alérgico, no se puede elegir)</label>
+        <select class="pc-in" id="rcxSel" onchange="rcxAgregar(this)"><option value="">Elige un fármaco para agregarlo…</option>${opciones}</select>
+        <label class="pc-lbl">Receta</label><textarea class="pc-in" id="rcxTxt" rows="8" oninput="rcxRevisar()" placeholder="Escribe o agrega del catálogo"></textarea>
+        <div id="rcxBloq"></div><div id="rcxAlertas"></div><div id="rcxAtb" class="odo-sub" style="margin-top:8px;"></div>
+        <div class="pc-docs" style="margin-top:12px;"><button type="button" class="btn-3d pc-prim" id="rcxBtnImp" onclick="rcxImprimir()">🖨️ Imprimir / PDF</button><button type="button" class="btn-3d" id="rcxBtnWa" style="color:#25D366;" onclick="rcxWhatsApp()">WhatsApp</button></div>
+        <h4 style="color:var(--primary); margin:18px 0 6px;">Recetas anteriores</h4><div id="rcxHist" class="odo-sub">Cargando…</div>`;
+    document.getElementById('rcxTxt').value = rcxBorrador[n] || '';
+    rcxRevisar();
+    const d = await cxCargar(n); if(rcxN !== n) return; rcxPintarHist(d);
+}
+function rcxCerrar(){ if(rcxN){ const t = document.getElementById('rcxTxt'); rcxBorrador[rcxN] = t ? t.value : ''; } document.getElementById('rcxModal').style.display = 'none'; }
+function rcxPintarHist(d){
+    const box = document.getElementById('rcxHist'); if(!box) return;
+    const L = (d && d.recetas) || [];
+    box.innerHTML = L.length ? L.slice(0, 10).map(r => `<div class="caja-mov" style="margin-bottom:6px;"><div style="flex:1; min-width:0; white-space:pre-line; font-size:.8rem;">${escHtml(new Date(r.t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }))} · ${escHtml((r.txt || '').slice(0, 140))}${(r.txt || '').length > 140 ? '…' : ''}${r.desbloqueo ? `<div style="color:#c53030; font-weight:bold;">⚠️ Desbloqueada (alergia a ${escHtml(r.desbloqueo.alergias.join(', '))}): ${escHtml(r.desbloqueo.motivo)}</div>` : ''}</div><button class="esc-mini" onclick="rcxUsar('${r.id}')">Usar</button></div>`).join('') : 'Todavía no hay recetas guardadas.';
+}
+function rcxUsar(id){ const r = ((cxCache[cxPid(rcxN)] || {}).recetas || []).find(x => x.id === id); if(!r) return; document.getElementById('rcxTxt').value = r.txt; rcxRevisar(); }
+function rcxAgregar(sel){ const v = sel.value; if(!v) return; if(rcxBloqueos(v, rcxAlergias(pacientes[rcxN] || {})).length){ sel.value = ''; alert('Bloqueado: el paciente es alérgico a este medicamento.'); return; } const t = document.getElementById('rcxTxt'); t.value += (t.value.trim() ? '\n\n' : '') + v; sel.value = ''; rcxRevisar(); }
+const RCX_ATB = /amoxicilina|clavul|cefalexina|clindamicina|azitromicina|metronidazol|doxiciclina|ampicilina|penicilina|claritromicina|eritromicina|ciprofloxacino/;
+function rcxRevisar(){
+    const txtEl = document.getElementById('rcxTxt'); if(!txtEl) return;
+    const txt = txtEl.value.toLowerCase(), p = pacientes[rcxN] || {}, al = rcxAlergias(p), h = p.hc || {}, m = h.med || {}, toma = k => !!(m[k] && m[k].si === true);
+    const lista = ((h.medList || []).map(x => x.g).join(' ') + ' ' + ((m.meds || {}).txt || '')).toLowerCase();
+    const rojas = [], amarillas = [];
+
+    if(al.pen && txt.includes('cefalexina')) amarillas.push('Alérgico a penicilina: la cefalexina tiene riesgo bajo de reacción cruzada (~1-2%). Valora alternativa.');
+
+    const aine = /ibuprofeno|ketorolaco|naproxeno|diclofenaco|celecoxib|aspirina|acetilsalic|robax/.test(txt), metro = txt.includes('metronidazol'), atb = RCX_ATB.test(txt), macro = /claritromicina|eritromicina|azitromicina/.test(txt);
+    if(aine && toma('anticoag')) rojas.push('INTERACCIÓN: toma anticoagulantes y estás recetando un AINE. Riesgo alto de sangrado; prefiere paracetamol.');
+    if(metro && toma('anticoag')) rojas.push('INTERACCIÓN: el metronidazol potencia los anticoagulantes (warfarina). Riesgo de sangrado.');
+    if(aine && toma('aspirina')) rojas.push('INTERACCIÓN: toma aspirina/antiagregante y agregas un AINE: más sangrado y daño gástrico.');
+    if(aine && toma('antihiper')) amarillas.push('Toma antihipertensivos: los AINEs pueden reducir su efecto y afectar el riñón. Vigila o prefiere paracetamol.');
+    if(aine && toma('cortic')) amarillas.push('AINE + corticoide: más riesgo de úlcera o sangrado gástrico. Considera protección gástrica.');
+    if(atb && toma('anticonc')) amarillas.push('Algunos antibióticos pueden reducir la eficacia de anticonceptivos orales: recomienda método de respaldo.');
+    if(aine && /litio/.test(lista)) amarillas.push('AINE + litio: los AINEs suben los niveles de litio (toxicidad). Evita o monitorea.');
+    if(macro && toma('anticoag')) amarillas.push('Los macrólidos pueden potenciar anticoagulantes. Vigila sangrado.');
+    const arv = /ritonavir|atazanavir|darunavir|lopinavir|kaletra|reyataz|prezista|norvir/.test(lista);
+    if(arv && macro) amarillas.push('Toma antirretrovirales (inhibidor de proteasa): los macrólidos pueden alcanzar niveles altos.');
+    if(arv && /midazolam|triazolam/.test(txt)) rojas.push('Antirretroviral + midazolam/triazolam: sedación peligrosa y prolongada. Evita.');
+    if(toma('emb') && /ibuprofeno|ketorolaco|naproxeno|diclofenaco|celecoxib|doxiciclina|tetraciclina/.test(txt)) amarillas.push('Embarazo o lactancia registrado: revisa este fármaco (AINEs y tetraciclinas suelen evitarse).');
+    const box = document.getElementById('rcxAlertas');
+    box.innerHTML = (rojas.length ? `<div class="pc-alerta">🔴 ${rojas.map(escHtml).join('<br>🔴 ')}</div>` : '') + (amarillas.length ? `<div class="pc-alerta" style="border-color:#d69e2e; background:#fffff0; color:#975a16;">🟡 ${amarillas.map(escHtml).join('<br>🟡 ')}</div>` : '')
+        + (rojas.length || amarillas.length ? '<div class="odo-sub" style="margin-top:-4px;">Alertas de referencia (interacciones y alergias más comunes en odontología). La decisión final es tuya.</div>' : '');
+    const bl = rcxBloqueos(txt, al), bloq = rcxEstaBloqueada(), bx = document.getElementById('rcxBloq');
+    const alt = { penicilinas: 'clindamicina o azitromicina', AINEs: 'paracetamol o clonixinato de lisina' };
+    if(bx) bx.innerHTML = bloq ? `<div class="rcx-bloq">⛔ Receta bloqueada: es alérgico a ${escHtml(Array.from(new Set(bloq.map(x => x.nombre))).join(', '))} y la receta incluye ${escHtml(bloq.map(x => x.farmaco).join(', '))}.${bloq.map(x => alt[x.nombre]).filter(Boolean).length ? ' Considera ' + escHtml(Array.from(new Set(bloq.map(x => alt[x.nombre]).filter(Boolean))).join(' / ')) + '.' : ''}<br><button type="button" class="esc-mini" style="margin-top:8px;" onclick="rcxDesbloquear()">Desbloquear con motivo</button></div>`
+        : (bl.length && rcxDesb && rcxDesb.n === rcxN ? `<div class="pc-alerta">⚠️ Desbloqueada por ti: "${escHtml(rcxDesb.motivo)}". Quedará registrado con la receta.</div>` : '');
+    ['rcxBtnImp', 'rcxBtnWa'].forEach(id => { const b = document.getElementById(id); if(b) b.disabled = !!bloq; });
+    const a = document.getElementById('rcxAtb');
+    if(a) a.innerHTML = atb ? '💊 Antibiótico detectado: se imprime <b>original (farmacia) + copia (paciente)</b> en una hoja carta.' : 'Se imprime en <b>media carta</b>.';
+}
+function rcxHtml(n, txt){
+    const p = pacientes[n] || {}, e = escHtml, edad = pcEdad(p), atb = RCX_ATB.test(txt.toLowerCase());
+    const fecha = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const bloque = copia => `<section class="rx">
+        <div class="enc"><img src="${PC_LOGO}" alt=""><div class="dr"><b>${e(PC_DR.nombre)}</b><br>${e(PC_DR.esp)}<br>Céd. Prof. ${e(PC_DR.cedP)} (${e(PC_DR.cedPU)}) · Céd. Esp. ${e(PC_DR.cedE)} (${e(PC_DR.cedEU)})</div></div>
+        ${copia ? '<div class="et rojo">COPIA PARA EL PACIENTE · NO VÁLIDA PARA SURTIR</div>' : (atb ? '<div class="et">Original · farmacia</div>' : '')}
+        <div class="px"><span><b>Paciente:</b> ${e(n)}</span><span><b>Edad:</b> ${edad ? edad + ' años' : '______'}</span><span><b>Fecha:</b> ${fecha}</span></div>
+        <div class="cuerpo"><div class="sim">R<small>x</small></div><div class="txt">${e(txt).replace(/\n/g, '<br>')}</div></div>
+        <div class="firma"><div class="linea"></div><b>${e(PC_DR.nombre)}</b><br>Céd. Prof. ${e(PC_DR.cedP)} · Céd. Esp. ${e(PC_DR.cedE)}</div>
+        <div class="pie">Dentilike · ${e(PC_DR.dir)} · Tel. ${e(PC_DR.tel)}</div></section>`;
+    const css = `@page{ size: ${atb ? 'letter' : '8.5in 5.5in'}; margin: 0; } *{ box-sizing:border-box; } body{ margin:0; font-family: Arial, Helvetica, sans-serif; color:#1a202c; }
+        .rx{ height:${atb ? '139.7mm' : '139.7mm'}; padding:9mm 12mm 7mm; display:flex; flex-direction:column; page-break-inside:avoid; overflow:hidden; } .rx + .rx{ border-top:1px dashed #a0aec0; }
+        .enc{ display:flex; justify-content:space-between; align-items:center; gap:14px; border-bottom:2.5px solid #124578; padding-bottom:6px; } .enc img{ height:46px; } .dr{ text-align:right; font-size:8pt; color:#2d3748; line-height:1.35; } .dr b{ font-size:11pt; color:#124578; }
+        .et{ text-align:right; font-size:7.5pt; color:#718096; margin-top:3px; } .et.rojo{ text-align:center; color:#c53030; font-weight:bold; }
+        .px{ display:flex; gap:18px; flex-wrap:wrap; background:#edf2f7; border-radius:4px; padding:5px 9px; margin:6px 0; font-size:9pt; } .px b{ color:#124578; }
+        .cuerpo{ flex:1; display:flex; gap:8px; overflow:hidden; } .sim{ font:italic bold 22pt Georgia, serif; color:#124578; line-height:1; } .sim small{ font-size:12pt; } .txt{ font-size:10.5pt; line-height:1.45; padding-top:4px; }
+        .firma{ align-self:flex-end; text-align:center; font-size:8pt; color:#2d3748; width:60mm; } .firma .linea{ border-top:1px solid #1a202c; margin-bottom:3px; } .firma b{ font-size:8.5pt; }
+        .pie{ text-align:center; font-size:7pt; color:#718096; margin-top:4px; } .imp{ position:fixed; top:8px; right:8px; padding:8px 14px; } @media print{ .imp{ display:none; } }`;
+    return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Receta - ${e(n)}</title><style>${css}</style></head><body><button class="imp" onclick="window.print()">Imprimir</button>${bloque(false)}${atb ? bloque(true) : ''}
+        <script>window.onload=function(){ setTimeout(function(){ try{ window.print(); }catch(e){} }, 400); };<\/script></body></html>`;
+}
+async function rcxGuardarHist(n, txt){
+    const desb = rcxDesb && rcxDesb.n === n && rcxBloqueos(txt, rcxAlergias(pacientes[n] || {})).length ? { motivo: rcxDesb.motivo, alergias: rcxDesb.alergias, farmacos: rcxDesb.farmacos } : null;
+    const d = await cxMod(n, x => { if(!desb && x.recetas[0] && x.recetas[0].txt === txt && Date.now() - x.recetas[0].t < 6 * 3600000) return; const r = { id: cxId('rx'), t: Date.now(), txt }; if(desb) r.desbloqueo = desb; x.recetas.unshift(r); x.recetas = x.recetas.slice(0, 30); });
+    if(d && rcxN === n) rcxPintarHist(d);
+    if(d && dirNombreActual === n) rcxPintarFicha(n, d);
+}
+function rcxImprimir(){
+    const n = rcxN, txt = (document.getElementById('rcxTxt').value || '').trim(); if(!txt){ alert('La receta está vacía.'); return; }
+    if(rcxEstaBloqueada()){ alert('Receta bloqueada por alergia. Quita el medicamento o desbloquéala con motivo.'); return; }
+    const html = rcxHtml(n, txt), w = window.open('', '_blank');
+    if(w){ w.document.open(); w.document.write(html); w.document.close(); }
+    else { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0;'; document.body.appendChild(f);
+        f.contentDocument.open(); f.contentDocument.write(html.replace(/<script>[\s\S]*?<\/script>/, '')); f.contentDocument.close();
+        setTimeout(() => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(() => f.remove(), 60000); }, 700); }
+    rcxBorrador[n] = ''; rcxGuardarHist(n, txt);
+}
+function rcxWhatsApp(){
+    const n = rcxN, txt = (document.getElementById('rcxTxt').value || '').trim(); if(!txt){ alert('La receta está vacía.'); return; }
+    if(rcxEstaBloqueada()){ alert('Receta bloqueada por alergia. Quita el medicamento o desbloquéala con motivo.'); return; }
+    abrirWa((pacientes[n] || {}).telefono || '', `Hola ${nombrePreferido(n)}, esta es tu receta (${new Date().toLocaleDateString('es-MX')}):\n\n${txt}\n\n${PC_DR.nombre} · Céd. Prof. ${PC_DR.cedP}`);
+    rcxBorrador[n] = ''; rcxGuardarHist(n, txt);
+}
+async function rcxPintarFicha(n, d){
+    const box = document.getElementById('rcxFicha'); if(!box || dirNombreActual !== n) return;
+    if(!d){ box.innerHTML = '<div class="odo-sub">Cargando…</div>'; d = await cxCargar(n); if(dirNombreActual !== n) return; }
+    const L = (d && d.recetas) || [];
+    box.innerHTML = L.length ? L.slice(0, 3).map(r => `<div class="odo-sub" style="margin-bottom:4px;">${escHtml(new Date(r.t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }))} · ${escHtml((r.txt || '').split('\n')[0].slice(0, 70))}</div>`).join('') : '<div class="odo-sub">Sin recetas todavía.</div>';
+}
+
+// ---------- Importar desde SmileFlow (una sola vez; se puede repetir sin duplicar) ----------
+let sfiDatos = null;
+function sfiNorm(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-zñ0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function sfiFecha(v){
+    if(!v) return ''; v = String(v).trim();
+    let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(m){ const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); }
+    const d = new Date(v); return isNaN(d) ? '' : fechaAISO(d);
+}
+async function sfiDescifrar(pkg, pass){
+    const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(pkg.s), iterations: 150000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(pkg.i) }, key, b(pkg.d)));
+}
+function sfiTieneCobros(sp){ return !!((sp.planes || []).length || (sp.abonos || []).length || (sp.cargos || []).length || (sp.tratamientosExtra || []).length || parseFloat(sp.costoTotal) > 0 || (sp.factData && sp.factData.rfc)); }
+function sfiEmparejar(sf){
+    const daN = Object.keys(pacientes), porNom = {}; daN.forEach(n => { porNom[sfiNorm(n)] = n; });
+    return Object.values(sf.pats || {}).filter(sp => sp && (sp.name || '').trim()).map(sp => {
+        const nom = sp.name.trim(), t = ultimos10(sp.phone), r = { sp, nom, da: null, como: 'nuevo', sel: false };
+        const mismoTel = t ? daN.filter(n => ultimos10(pacientes[n].telefono) === t) : [];
+        if(mismoTel.length === 1){ r.da = mismoTel[0]; r.como = 'tel'; }
+        else if(mismoTel.length > 1){ r.da = mismoTel.find(n => sfiNorm(n) === sfiNorm(nom)) || mismoTel[0]; r.como = mismoTel.some(n => sfiNorm(n) === sfiNorm(nom)) ? 'tel' : 'duda'; }
+        else if(porNom[sfiNorm(nom)]){ r.da = porNom[sfiNorm(nom)]; r.como = 'nombre'; }
+        else {
+            const a = sfiNorm(nom).split(' ').filter(w => w.length > 2);
+            const cand = daN.find(n => { const b = sfiNorm(n).split(' ').filter(w => w.length > 2); const [x, y] = a.length <= b.length ? [a, b] : [b, a]; return x.length >= 2 && x.every(w => y.includes(w)); });
+            if(cand){ r.da = cand; r.como = 'duda'; }
+        }
+        r.sel = r.como === 'tel' || r.como === 'nombre' || (r.como === 'nuevo' && sfiTieneCobros(sp));
+        return r;
+    });
+}
+async function sfiElegirArchivo(){
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+    i.onchange = async () => { const f = i.files && i.files[0]; if(!f) return;
+        let obj; try{ obj = JSON.parse(await f.text()); }catch(e){ alert('Ese archivo no es un respaldo de SmileFlow (.json).'); return; }
+        if(obj && obj.sf_enc){ const pass = prompt('Este respaldo está protegido. Escribe su contraseña:'); if(pass === null) return;
+            try{ obj = JSON.parse(await sfiDescifrar(obj, pass)); }catch(e){ alert('Contraseña incorrecta o archivo dañado.'); return; } }
+        if(!obj || !obj.pats || typeof obj.pats !== 'object'){ alert('Ese archivo no parece un respaldo de SmileFlow (no trae pacientes).'); return; }
+        sfiDatos = { sf: obj, filas: sfiEmparejar(obj), opc: { perfil: true, hc: true, cobros: true } }; sfiPintar(); };
+    i.click();
+}
+function sfiPintar(){
+    const S = sfiDatos, e = escHtml; document.getElementById('sfiModal').style.display = 'flex';
+    const grupos = [['tel', '✅ Mismo teléfono'], ['nombre', '✅ Mismo nombre'], ['duda', '🤔 Parecidos: confirma uno por uno'], ['nuevo', '➕ No están en DentiAgenda (se crearían)']];
+    const fila = (r, i) => `<label class="caja-mov" style="cursor:pointer; margin-bottom:6px;"><input type="checkbox" ${r.sel ? 'checked' : ''} onchange="sfiDatos.filas[${i}].sel = this.checked; sfiResumen()" style="width:20px; height:20px;">
+        <div style="flex:1; min-width:0;"><b style="color:var(--primary);">${e(r.nom)}</b>${r.da && r.da !== r.nom ? ` <span class="odo-sub">→ ${e(r.da)}</span>` : ''}<div class="odo-sub">${e(r.sp.phone || 'sin teléfono')}${sfiTieneCobros(r.sp) ? ' · 💰 con cobros' : ''}${(r.sp.abonos || []).length ? ' · ' + r.sp.abonos.length + ' abono(s)' : ''}</div></div></label>`;
+    document.getElementById('sfiBody').innerHTML = `
+        <div class="modal-header" style="margin-bottom:8px;"><h2 style="margin:0; color:var(--primary);">Importar de SmileFlow</h2><button class="close-btn" onclick="document.getElementById('sfiModal').style.display='none'">X</button></div>
+        <div class="odo-sub" style="margin-bottom:10px;">${S.filas.length} pacientes en el respaldo. Solo se llena lo que está vacío en DentiAgenda: no se borra ni se sobrescribe nada. Si lo vuelves a importar, no se duplica.</div>
+        <label class="pc-check"><input type="checkbox" ${S.opc.perfil ? 'checked' : ''} onchange="sfiDatos.opc.perfil = this.checked"> Datos personales (nacimiento, sexo, ocupación, correo, dirección, tutor)</label>
+        <label class="pc-check"><input type="checkbox" ${S.opc.hc ? 'checked' : ''} onchange="sfiDatos.opc.hc = this.checked"> Historia clínica (enfermedades, medicamentos, alergias, hábitos)</label>
+        <label class="pc-check"><input type="checkbox" ${S.opc.cobros ? 'checked' : ''} onchange="sfiDatos.opc.cobros = this.checked"> Cobros (planes, abonos, cargos) y datos fiscales</label>
+        <div class="odo-sub" style="margin:4px 0 12px;">Los abonos viejos quedan en el expediente de cada paciente, pero <b>no</b> se suman a la Caja (para no duplicar ingresos que ya registraste).</div>
+        ${grupos.map(([k, t]) => { const L = S.filas.map((r, i) => [r, i]).filter(([r]) => r.como === k); return L.length ? `<h4 style="color:var(--primary); margin:14px 0 6px;">${t} (${L.length})</h4>${L.map(([r, i]) => fila(r, i)).join('')}` : ''; }).join('')}
+        <div id="sfiRes" class="odo-sub" style="margin-top:12px;"></div>
+        <button type="button" class="btn-3d pc-prim" id="sfiBtn" style="width:100%; margin-top:10px;" onclick="sfiImportar()">Importar seleccionados</button>`;
+    sfiResumen();
+}
+function sfiResumen(){ const el = document.getElementById('sfiRes'); if(el){ const L = sfiDatos.filas.filter(r => r.sel); el.innerHTML = `Seleccionados: <b>${L.length}</b> (${L.filter(r => r.como === 'nuevo').length} nuevos)`; } }
+const SFI_ENF = { mdHipertension: 'hiper', mdDiabetes: 'diab', mdTiroides: 'tiro', mdCardio: 'cardio', mdCoagulacion: 'coag', mdAsma: 'asma', mdRenal: 'renal', mdHepatico: 'hepat', mdEpilepsia: 'epil', mdEmbarazo: 'emb', mdInmuno: 'inmuno', mdCancer: 'cancer', mdOsteoporosis: 'osteo', mdArtritis: 'artr', mdGastrico: 'gastr',
+    rxAnticoag: 'anticoag', rxAntihiper: 'antihiper', rxDiabetes: 'antidiab', rxTiroides: 'levo', rxBifosfonatos: 'bisf', rxCorticoides: 'cortic', rxAntidepre: 'antidep', rxAnticoncep: 'anticonc', rxAspirina: 'aspirina' };
+const SFI_HF = { hfDiabetes: 'diab', hfHipertension: 'hiper', hfCardio: 'cardio', hfCancer: 'cancer', hfTiroides: 'tiro', hfAlergias: 'alerg', hfPsiquiatricos: 'psiq' };
+const SFI_HAB = { hbTabaco: 'Tabaquismo', hbAlcohol: 'Alcohol', hbDrogas: 'Otras sustancias', hbBruxismo: 'Bruxismo o apretamiento', hbDeglucion: 'Empuje lingual o deglución atípica', hbApnea: 'Respiración bucal o ronquido', hbRespBucal: 'Respiración bucal o ronquido', hbOnicofagia: 'Se muerde las uñas', hbLabios: 'Se muerde labio o mejilla', hbChuparDedo: 'Succión de dedo o chupón', hbMorderObj: 'Muerde objetos (lápices, etc.)' };
+function sfiPerfil(p, sp){
+    const vacio = k => !p[k];
+    const nac = sfiFecha(sp.birth); if(nac && vacio('nacimiento')) p.nacimiento = nac;
+    if(vacio('telefono') && ultimos10(sp.phone)) p.telefono = ultimos10(sp.phone);
+    if(vacio('apodo') && sp.apodo) p.apodo = sp.apodo;
+    const sx = ({ Femenino: 'F', Masculino: 'M', Otro: 'O' })[sp.sex]; if(sx && vacio('sexo')) p.sexo = sx;
+    const oc = ((sp.med || {}).hcOcupacion || '').trim(); if(oc && vacio('ocupacion')) p.ocupacion = oc;
+    if(sp.email && vacio('correo')) p.correo = String(sp.email).trim();
+    const a = sp.addr || {}, dir = { calle: (a.calle || '').trim() || (!a.col && !a.ciudad ? (sp.address || '').trim() : ''), col: (a.col || '').trim(), ciudad: (a.ciudad || '').trim() };
+    Object.keys(dir).forEach(k => { if(!dir[k]) delete dir[k]; });
+    if(Object.keys(dir).length && !p.dir) p.dir = dir;
+    if(sp.guardian && String(sp.guardian).trim()){ p.hc = p.hc || {}; if(!p.hc.tutor) p.hc.tutor = String(sp.guardian).trim(); }
+    if(sp.factReq) p.requiereFactura = true;
+}
+function sfiHC(p, sp){
+    const m = sp.med || {}, al = { alPen: sp.alPen, alAin: sp.alAin, alSulfa: sp.alSulfa, latex: sp.alLat };
+    const hayAlgo = Object.keys(SFI_ENF).some(k => m[k]) || Object.keys(SFI_HF).some(k => m[k]) || Object.keys(SFI_HAB).some(k => m[k]) || Object.values(al).some(Boolean) || m.mdOtras || m.rxOtros || sp.alOther || (sp.medList || []).length || m.hcMotivo || m.hbCepillado || m.hbHilo;
+    if(!hayAlgo) return false;
+    p.hc = p.hc || {}; const h = p.hc;
+    ['plat', 'med', 'dent', 'hig', 'hf'].forEach(k => { if(!h[k] || typeof h[k] !== 'object') h[k] = {}; });
+    if(!Array.isArray(h.hab)) h.hab = []; if(!Array.isArray(h.medList)) h.medList = [];
+    const marca = k => { h.med[k] = Object.assign({}, h.med[k], { si: true }); };
+    Object.keys(SFI_ENF).forEach(k => { if(m[k]) marca(SFI_ENF[k]); });
+    Object.keys(al).forEach(k => { if(al[k]) marca(k); });
+    const txt = (k, v) => { v = String(v || '').trim(); if(!v) return; const o = Object.assign({}, h.med[k]); if(!o.txt) o.txt = v; else if(!o.txt.includes(v)) o.txt += '; ' + v; o.si = true; h.med[k] = o; };
+    txt('enf', m.mdOtras); txt('meds', m.rxOtros); txt('alergMed', sp.alOther);
+    (sp.medList || []).forEach(x => { if(x && x.g && !h.medList.some(y => y.g === x.g)) h.medList.push({ g: x.g, d: x.display || x.g }); });
+    Object.keys(SFI_HF).forEach(k => { if(!m[k]) return; const o = Object.assign({}, h.hf[SFI_HF[k]], { si: true }); const w = (m.hfWho || {})[k]; if(w) o.who = Object.assign({}, o.who, w); h.hf[SFI_HF[k]] = o; });
+    if(m.hfOtros && !h.hfOtros) h.hfOtros = m.hfOtros;
+    Object.keys(SFI_HAB).forEach(k => { if(m[k] && !h.hab.includes(SFI_HAB[k])) h.hab.push(SFI_HAB[k]); });
+    if(m.hbBruxismo && !h.hab.includes('Bruxismo o apretamiento')) h.hab.push('Bruxismo o apretamiento');
+    const cep = ({ '1 vez al día': '1', '2 veces al día': '2', '3 o más veces al día': '3+' })[m.hbCepillado]; if(cep && !h.hig.cep) h.hig.cep = cep;
+    const hilo = ({ 'Diario': 'si', 'Ocasional': 'aveces', 'No usa': 'no' })[m.hbHilo]; if(hilo && !h.hig.hilo) h.hig.hilo = hilo;
+    if(m.hcMotivo && !(h.plat.nota || '').includes(m.hcMotivo)) h.plat.nota = ((h.plat.nota ? h.plat.nota + '\n' : '') + 'Motivo (SmileFlow): ' + m.hcMotivo).trim();
+    h.t = Date.now();
+    return true;
+}
+function sfiCobros(x, sp){
+    const ya = new Set([].concat(x.planes, x.abonos, x.cargos, x.sueltos).map(o => o.id));
+    let planes = sp.planes;
+    if(!Array.isArray(planes)){ planes = []; if(parseFloat(sp.costoTotal) > 0) planes.push({ id: 'plan_' + (sp.id || 'x') + '_migrado', concepto: sp.brackets || 'Plan de tratamiento', costoTotal: sp.costoTotal }); }
+    const idsPlan = new Set();
+    planes.forEach(pl => { const id = 'sf_' + pl.id; idsPlan.add(pl.id); if(ya.has(id)) return; x.planes.push({ id, concepto: pl.concepto || 'Plan de tratamiento', costo: cxNum(pl.costoTotal), fecha: sfiFecha(pl.creado), origen: 'sf' }); });
+    const sinPlanMigrado = !Array.isArray(sp.planes) && planes.length;
+    (sp.abonos || []).forEach((a, i) => { const id = 'sf_' + (a.id || ('ab' + i + '_' + a.fecha)); if(ya.has(id) || !(cxNum(a.monto) > 0)) return;
+        const pid = a.planId && idsPlan.has(a.planId) ? 'sf_' + a.planId : (sinPlanMigrado ? 'sf_' + planes[0].id : null);
+        x.abonos.push({ id, monto: cxNum(a.monto), fecha: sfiFecha(a.fecha), planId: pid, concepto: a.concepto || '', nota: a.notaDia || '', origen: 'sf' }); });
+    (sp.cargos || []).forEach((c, i) => { const id = 'sf_' + (c.id || ('cg' + i)); if(ya.has(id) || !(cxNum(c.monto) > 0)) return; x.cargos.push({ id, concepto: c.concepto || 'Cargo', monto: cxNum(c.monto), fecha: sfiFecha(c.fecha), origen: 'sf' }); });
+    (sp.tratamientosExtra || []).forEach((t, i) => { const id = 'sf_' + (t.id || ('tx' + i)); if(ya.has(id)) return; x.sueltos.push({ id, concepto: t.concepto || 'Tratamiento', monto: cxNum(t.costo), fecha: sfiFecha(t.fecha), origen: 'sf' }); });
+    const f = sp.factData || {}; if(f.rfc && !x.fiscal.rfc) x.fiscal = { rfc: String(f.rfc).toUpperCase(), nom: f.nom || '', reg: f.reg || '', cp: f.cp || '', uso: f.uso || '', email: f.email || '' };
+    if(sp.notaPago && !(x.nota || '').includes(sp.notaPago)) x.nota = ((x.nota ? x.nota + '\n' : '') + sp.notaPago).trim();
+}
+async function sfiImportar(){
+    const S = sfiDatos, L = S.filas.filter(r => r.sel), btn = document.getElementById('sfiBtn'), res = document.getElementById('sfiRes');
+    if(!L.length){ alert('No hay pacientes seleccionados.'); return; }
+    if(!confirm('¿Importar ' + L.length + ' paciente(s) de SmileFlow?')) return;
+    btn.disabled = true; if(res) res.textContent = 'Preparando…';
+    await cxEsperarGuardado();   // que ningún guardado pendiente regrese datos de antes encima de lo importado
+    let act = 0, nuevos = 0, conCobros = 0, nAb = 0, sumAb = 0, fallos = [];
+    for(const r of L){
+        let n = r.da;
+        if(!n || r.como === 'nuevo'){
+            n = r.nom; let k = 2; while(pacientes[n]) n = r.nom + ' (' + (k++) + ')';
+            pacientes[n] = { creado: Date.now() + nuevos, telefono: ultimos10(r.sp.phone), foto: null, codigo: generarCodigo(), apodo: '' }; nuevos++;
+        }
+        r._n = n; const p = pacientes[n];
+        if(S.opc.perfil) sfiPerfil(p, r.sp);
+        if(S.opc.hc) sfiHC(p, r.sp);
+        if(S.opc.cobros && sfiTieneCobros(r.sp)) cxPid(n, true);   // se fija aquí y viaja en el mismo guardado
+        act++;
+    }
+    try{ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); }catch(e){}
+    guardarAgendaEnNube();
+    if(S.opc.cobros){
+        const conC = L.filter(r => sfiTieneCobros(r.sp));
+        for(let i = 0; i < conC.length; i++){
+            const r = conC[i], n = r._n;
+            if(res) res.textContent = 'Pasando cobros ' + (i + 1) + ' de ' + conC.length + '…';
+            if(!n){ fallos.push(r.nom); continue; }
+            const d = await cxMod(n, x => sfiCobros(x, r.sp));
+            if(!d){ fallos.push(r.nom); continue; }
+            conCobros++; const nuevosAb = d.abonos.filter(a => a.origen === 'sf'); nAb += nuevosAb.length; sumAb += nuevosAb.reduce((a, x) => a + (+x.monto || 0), 0);
+        }
+    }
+    const conf = await cxConf(), cfg = S.sf.cfg || {}, cambios = {};
+    if(cfg.contPhone && !conf.contTel) cambios.contTel = ultimos10(cfg.contPhone) || cfg.contPhone; if(cfg.contEmail && !conf.contCorreo) cambios.contCorreo = cfg.contEmail;
+    if(Object.keys(cambios).length){ try{ await db.collection('agenda').doc('caja_conf').set(cambios, { merge: true }); cxConfCache = null; }catch(e){} }
+    try{ renderListaContactos(); }catch(e){}
+    btn.disabled = false;
+    if(res) res.innerHTML = `<b style="color:#2f855a;">✓ Listo.</b> ${act} paciente(s) revisados (${nuevos} nuevos). Cobros en ${conCobros} expediente(s): ${nAb} abono(s) de SmileFlow por ${cxDinero(sumAb)}.${fallos.length ? '<br><span style="color:#c53030;">No se pudieron pasar los cobros de: ' + escHtml(fallos.join(', ')) + '. Revisa tu conexión y vuelve a importar (no se duplica).</span>' : ''}`;
+    daToast('Importación terminada', 'ok');
+}
+
+// ---------- Ajustes: contador ----------
+async function cxAjustesCargar(){
+    const c = await cxConf(true);
+    const t = document.getElementById('confContTel'), m = document.getElementById('confContCorreo');
+    if(t) t.value = c.contTel || ''; if(m) m.value = c.contCorreo || '';
+}
+async function cxAjustesGuardar(){
+    const tel = (document.getElementById('confContTel').value || '').trim(), correo = (document.getElementById('confContCorreo').value || '').trim();
+    try{ await db.collection('agenda').doc('caja_conf').set({ contTel: tel, contCorreo: correo }, { merge: true }); cxConfCache = null; daToast('Datos del contador guardados.', 'ok'); }
+    catch(e){ daToast('No se guardó. Revisa tu conexión.', 'err'); }
+}
+
+// ---------- v150: alergias, alertas médicas y saldo visibles en la agenda ----------
+function pcAlergiasLista(p){
+    const m = ((p && p.hc) || {}).med || {}, si = k => !!(m[k] && m[k].si === true), L = [];
+    if(si('alPen')) L.push('penicilina'); if(si('alAin')) L.push('AINEs'); if(si('alSulfa')) L.push('sulfas'); if(si('latex')) L.push('látex'); if(si('niquel')) L.push('níquel');
+    if(si('alergMed')) L.push((m.alergMed && m.alergMed.txt) || 'medicamentos');
+    return L;
+}
+function cxSaldoDe(nombre){ const p = pacientes[nombre]; return p && p.pid ? (+cxSaldos[p.pid] || 0) : 0; }
+function avOtrasAlertas(p){ return pcAlertas(p).filter(x => !/^Alergia/.test(x)); }
+// Etiquetas chicas: en la lista del día (con saldo) y en el directorio (sin saldo)
+function avTags(nombre, conSaldo, chico){
+    const p = pacientes[nombre]; if(!p) return '';
+    const al = pcAlergiasLista(p), otras = avOtrasAlertas(p), debe = conSaldo ? cxSaldoDe(nombre) : 0; let h = '';
+    if(al.length) h += ` <span class="av-tag av-rojo" title="Alérgico a: ${escAttr(al.join(', '))}">🔴 ${chico ? 'Alergia' : 'Alérgico: ' + escHtml(al.join(', '))}</span>`;
+    if(otras.length && !chico) h += ` <span class="av-tag av-ambar" title="${escAttr(otras.join(' | '))}">⚠️ ${otras.length === 1 ? escHtml(otras[0].split(' · ')[0]) : otras.length + ' alertas médicas'}</span>`;
+    if(debe > 0) h += ` <span class="av-tag av-debe">💰 Debe ${cxDinero(debe)}</span>`;
+    return h;
+}
+// Bloque completo: en el detalle de la cita (con saldo) y en "Pacientes de hoy" (sin saldo, por si la pantalla la ve el paciente)
+function avBloque(nombre, conSaldo){
+    const p = pacientes[nombre]; if(!p) return '';
+    const al = pcAlergiasLista(p), otras = avOtrasAlertas(p), debe = conSaldo ? cxSaldoDe(nombre) : 0; let h = '';
+    if(al.length) h += `<div class="av-bloque"><b>🔴 ALÉRGICO: ${escHtml(al.join(', ').toUpperCase())}</b>${pcAlertas(p).filter(x => /^Alergia/.test(x)).map(escHtml).join('<br>')}</div>`;
+    if(otras.length) h += `<div class="av-bloque ambar"><b>⚠️ Alertas médicas</b>${otras.map(escHtml).join('<br>')}</div>`;
+    if(debe > 0) h += `<div class="av-bloque ambar" style="cursor:pointer;" onclick="try{ closeModal('opcionesCitaModal'); }catch(e){} cxAbrirExpediente(${JSON.stringify(nombre).replace(/"/g, '&quot;')})"><b>💰 Debe ${cxDinero(debe)}</b>Toca para ver sus cobros</div>`;
+    return h;
+}
+let _cxAgTimer = null;
+function cxRefrescarAgenda(){
+    if(_cxAgTimer) clearTimeout(_cxAgTimer);
+    _cxAgTimer = setTimeout(() => { _cxAgTimer = null; try{
+        const vis = id => { const el = document.getElementById(id); return el && el.style.display === 'flex'; };
+        if(!selectedDate || !vis('dayModalOverlay') || typeof openDay !== 'function') return;
+        if(vis('formularioOverlay') || vis('opcionesCitaModal') || editandoAhora){ _cxAgTimer = setTimeout(cxRefrescarAgenda, 3000); return; }   // no interrumpir una cita a medio capturar
+        openDay(selectedDate);
+    }catch(e){} }, 300);
+}
+(function cxEscucharSaldos(){
+    if(typeof authListo !== 'undefined' && authListo && fbOK && db){
+        try{ db.collection('agenda').doc('cx_saldos').onSnapshot(sn => { const d = sn.exists ? (sn.data() || {}) : {}; const cambio = JSON.stringify(d) !== JSON.stringify(cxSaldos); cxSaldos = d; if(cambio) cxRefrescarAgenda(); }, e => console.warn('saldos', e)); }catch(e){ console.warn(e); }
+    } else setTimeout(cxEscucharSaldos, 2000);
+})();
+// ---------- Enganches con el expediente ----------
+(function(){
+    const o = window.fichaTab; if(typeof o === 'function' && !o._cx){
+        const w = function(t){ const r = o.apply(this, arguments); try{ if(t === 'cobros') cxRender(dirNombreActual); if(t === 'trat') rcxPintarFicha(dirNombreActual); }catch(e){ console.error(e); } return r; };
+        w._cx = 1; window.fichaTab = w;
+    }
+    const a = window.abrirEditorDirectorio; if(typeof a === 'function' && !a._cx){
+        const w = function(n){ cxNombre = null; const box = document.getElementById('cxPane'); if(box) box.innerHTML = ''; const r = a.apply(this, arguments);
+            try{ const tab = document.querySelector('#fichaTabs .ft-tab[data-t="cobros"]'); if(tab) tab.style.display = cxEsDueno() ? '' : 'none'; }catch(e){} return r; };
+        w._cx = 1; window.abrirEditorDirectorio = w;
+    }
+    const c = window.cerrarEditorDirectorio; if(typeof c === 'function' && !c._cx){
+        const w = function(){ cxNombre = null; const box = document.getElementById('cxPane'); if(box) box.innerHTML = ''; return c.apply(this, arguments); };
+        w._cx = 1; window.cerrarEditorDirectorio = w;
+    }
+})();
 </script>
 </body>
 </html>
