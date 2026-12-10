@@ -714,6 +714,14 @@
         /* ===== v151: datos generales ===== */
         .hc-tutor { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--accent); background: rgba(0,180,180,.07); display: flex; flex-direction: column; gap: 8px; }
         .hc-fnac-err { color: #c53030 !important; font-weight: bold; }
+        /* ===== v152: documentos ===== */
+        #docsModal { z-index: 1170; } #docsModal .modal { max-width: 640px; padding: 1.3rem; }
+        .doc-fila { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 8px; border-radius: 12px; background: var(--bg-color); box-shadow: 2px 2px 5px var(--shadow-dark), -2px -2px 5px var(--shadow-light); }
+        .doc-fila label { flex: 1; display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; } .doc-fila input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--primary); }
+        .doc-fila span { display: flex; flex-direction: column; min-width: 0; } .doc-fila b { color: var(--primary); font-size: .92rem; } .doc-fila small { color: var(--text-muted); font-size: .74rem; }
+        .doc-aviso { font-size: .78rem; color: #9c4221; margin: 4px 4px 0; } .doc-aviso a { color: #9c4221; font-weight: bold; }
+        #docsModal textarea { margin-top: 6px; } .doc-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; } .doc-dos .btn-3d { font-size: .85rem; padding: 10px 6px; }
+        #docsBtn:disabled { opacity: .5; }
     </style>
 </head>
 <body>
@@ -877,6 +885,7 @@
             <button class="btn-3d status-btn" style="color: var(--primary); font-weight:bold;" onclick="agendarSiguienteDesdeOpciones()">📅 Agendar siguiente cita</button>
             <button class="btn-3d status-btn" style="color: var(--accent);" onclick="verExpedienteDesdeCita()">📋 Ver expediente completo</button>
             <button class="btn-3d status-btn" style="color: var(--primary); font-weight:bold;" onclick="hcDesdeCita()">🩺 Historia clínica</button>
+            <button class="btn-3d status-btn" style="color: var(--primary);" onclick="docsDesdeCita()">🖨️ Documentos y resumen clínico</button>
             <button class="btn-3d status-btn" style="color: var(--primary);" onclick="prepararEdicion()">Editar Cita</button>
             <button class="btn-3d status-btn" style="color: #25D366;" onclick="enviarWhatsAppConfirmacion()">Confirmar por WhatsApp</button>
             <button class="btn-3d status-btn" style="color: var(--accent);" onclick="agregarACalendarDirecto()">📅 Agregar a Google Calendar</button>
@@ -1336,6 +1345,7 @@
     <div class="modal-overlay" id="cajaModal"><div class="modal" id="cajaBody"></div></div>
     <div class="modal-overlay" id="rcxModal"><div class="modal" id="rcxBody"></div></div>
     <div class="modal-overlay" id="sfiModal"><div class="modal" id="sfiBody"></div></div>
+    <div class="modal-overlay" id="docsModal"><div class="modal" id="docsBody"></div></div>
     <div class="modal-overlay" id="trModal"><div class="modal" id="trBody"></div></div>
     <div class="modal-overlay" id="pcModal"><div class="modal pc-modal" id="pcBody"></div></div>
     <div class="modal-overlay" id="odoModal"><div class="modal odo-modal" id="odoBody"></div></div>
@@ -3870,7 +3880,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v151';
+        const DA_VERSION = 'v152';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -10840,6 +10850,7 @@ function fnacISO(txt){
 function fnacTeclear(el){ let v = el.value.replace(/\D/g, '').slice(0, 8); if(v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4); else if(v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2); el.value = v; }
 function pcEsMenor(p){ if(!p) return false; return p.nacimiento ? pcEdad(p) < 18 : !!(p.hc && p.hc.menor); }
 function hcCompleta(n){ return !!pacientes[n] && PC_PASOS_HC.every(x => pcHecho(n, x[0])); }
+function docsDesdeCita(){ const c = citas.find(x => x.id === citaSeleccionadaId); if(!c) return; if(!pacientes[c.paciente]){ alert('Este paciente no está en el directorio.'); return; } closeModal('opcionesCitaModal'); docsAbrir(c.paciente); }
 function hcDesdeCita(){ const c = citas.find(x => x.id === citaSeleccionadaId); if(!c) return; if(!pacientes[c.paciente]){ alert('Este paciente no está en el directorio.'); return; } closeModal('opcionesCitaModal'); hcAbrir(c.paciente); }
 function pcGenTocar(k){ pcS.tocados = pcS.tocados || {}; pcS.tocados[k] = true; }
 function pcSetP(k, v){ const p = pacientes[pcS.n]; if(!p) return; v = String(v == null ? '' : v).trim(); if(v) p[k] = v; else delete p[k]; pcGenTocar('perfil'); pcGuardar(); }
@@ -10933,7 +10944,7 @@ function pcRender(){
             <label class="pc-lbl">¿Quién lo refiere?</label>${pcTxt('plat.refiere', 'Dentista, familiar, redes…')}
             <label class="pc-lbl">Padecimiento actual / notas de la plática</label>${pcTxt('plat.nota', 'Lo que te contó', 3)}
             ${esHC ? `<h3 style="margin-top:18px;">Imprimir para firmar</h3><div class="odo-sub">Sale con tus datos y los del paciente${pcEsMenor(p) ? '; la firma el padre, madre o tutor' : ''}.</div>
-                <button type="button" class="btn-3d" style="width:100%; margin-top:8px;" onclick="pcImprimirDocs(['hc'])">🖨️ Imprimir historia clínica</button>` : ''}`;
+                <div class="pc-docs" style="margin-top:8px;"><button type="button" class="btn-3d" onclick="pcImprimirDocs(['hc'])">🖨️ Historia clínica</button><button type="button" class="btn-3d pc-prim" onclick="docsAbrir(pcS.n)">Todos los documentos</button></div>` : ''}`;
     } else if(pcS.paso === 'hc'){
         const otro = k => escHtml((h.med[k] || {}).txt || '');
         c = `<h3>Enfermedades o padecimientos actuales</h3>${pcCkLista(PC_ENF, 'med.')}
@@ -10998,6 +11009,7 @@ function pcRender(){
             <div class="odo-sub">Salen con tu logo, tus datos y los del paciente. Se firman en papel y les tomas foto para guardarlas en Estudios.</div>
             <div class="pc-docs">${Object.keys(PC_DOCS).map(k => `<button type="button" class="btn-3d" onclick="pcImprimirDocs(['${k}'])">${(h.docs || {})[k] ? '✓ ' : ''}${PC_DOCS[k][0]}</button>`).join('')}</div>
             <button type="button" class="btn-3d pc-prim" style="width:100%; margin-top:8px;" onclick="pcImprimirDocs(['ap', 'hc', 'ci'])">Imprimir los tres</button>
+            <button type="button" class="btn-3d" style="width:100%; margin-top:8px;" onclick="docsAbrir(pcS.n)">📄 Resumen clínico y más documentos</button>
             <label class="pc-check" style="margin-top:12px;"><input type="checkbox" ${h.firmados ? 'checked' : ''} onchange="pcSet('firmados', this.checked ? Date.now() : null, true)"> Ya están firmados y guardados en su expediente</label>`;
     }
     const falt = esHC ? PC_PASOS_HC.filter(x => !pcHecho(n, x[0])) : pcFaltantes(n), al = pcAlertas(p);
@@ -11240,7 +11252,7 @@ function pcBanner(n){
     const hechos = p.hc ? PC_PASOS.filter(x => pcHecho(n, x[0])).length : 0;
     box.innerHTML = (al.length ? `<div class="pc-alerta">${al.map(a => '⚠️ ' + escHtml(a)).join('<br>')}</div>` : '') +
         (() => { const fh = PC_PASOS_HC.filter(x => !pcHecho(n, x[0])).map(x => x[1].toLowerCase()); return `<button type="button" class="btn-3d" style="width:100%; margin-bottom:8px; font-weight:bold; ${fh.length ? 'background:var(--primary); color:#fff;' : 'color:#2f855a;'}" onclick="hcAbrir()">🩺 Historia clínica${fh.length ? ' · falta: ' + escHtml(fh.join(', ')) : ' ✓ completa'}</button>`; })() +
-        `<button type="button" class="btn-3d" style="width:100%; margin-bottom:10px;" onclick="pcAbrir(null, null, 'pc')">🦷 ${p.hc ? 'Primera cita · ' + hechos + ' de ' + PC_PASOS.length : 'Primera cita: revisión, fotos y estudios'}</button>` +
+        `<div class="doc-dos"><button type="button" class="btn-3d" onclick="pcAbrir(null, null, 'pc')">🦷 ${p.hc ? 'Primera cita · ' + hechos + '/' + PC_PASOS.length : 'Primera cita'}</button><button type="button" class="btn-3d" onclick="docsAbrir()">🖨️ Documentos</button></div>` +
         (falt.length && p.hc ? `<div class="odo-sub" style="margin:-4px 0 10px;">Falta: ${escHtml(falt.join(' · '))}</div>` : '');
 }
 
@@ -11394,15 +11406,18 @@ function pcCuerpoAviso(n){
         </div>
         <div class="firmas"><div>${e(h.tutor || n)}<br>${h.tutor ? 'Nombre y firma del padre, madre o tutor' : 'Nombre y firma del titular'}</div><div>Fecha: ____ / ____ / ________</div></div>`;
 }
-const PC_DOCS = { hc: ['Historia clínica', pcCuerpoHistoria], ci: ['Consentimiento informado', pcCuerpoConsent], ap: ['Aviso de privacidad', pcCuerpoAviso] };
-function pcImprimirDocs(tipos){
-    const n = pcS.n, h = pcHC(n), e = escHtml;
+const PC_DOCS = { hc: ['Historia clínica', pcCuerpoHistoria], ci: ['Consentimiento informado', pcCuerpoConsent], ap: ['Aviso de privacidad', pcCuerpoAviso], rc: ['Resumen clínico', pcCuerpoResumen] };
+function pcImprimirDocs(tipos, nombre){
+    const n = nombre || pcS.n, h = pcHC(n), e = escHtml; if(!n || !h) return;
     const hojas = tipos.map(t => `<section class="hoja">${pcEnc()}${PC_DOCS[t][1](n)}<div class="pie">Dentilike · ${e(PC_DR.dir)} · ${PC_DR.tel}</div></section>`).join('');
     const titulo = tipos.length === 1 ? PC_DOCS[tipos[0]][0] : 'Documentos';
-    const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${titulo} - ${e(n)}</title><style>${PC_HOJA_CSS}</style></head><body>
+    const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${titulo} - ${e(n)}</title><style>${PC_HOJA_CSS}${PC_HOJA_CSS_RC}</style></head><body>
         <button class="imp" onclick="window.print()">Imprimir</button>${hojas}
         <script>window.onload=function(){ setTimeout(function(){ try{ window.print(); }catch(e){} }, 400); };<\/script></body></html>`;
-    h.docs = Object.assign({}, h.docs); tipos.forEach(t => { h.docs[t] = Date.now(); }); pcGuardar(); try{ pcRender(); }catch(x){}
+    h.docs = Object.assign({}, h.docs); tipos.forEach(t => { h.docs[t] = Date.now(); });
+    if(n === pcS.n) pcGuardar(); else { try{ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); }catch(x){} guardarAgendaEnNube(); }
+    try{ if(document.getElementById('pcModal').style.display === 'flex') pcRender(); }catch(x){}
+    try{ if(document.getElementById('docsModal').style.display === 'flex') docsPintar(); }catch(x){}
     const w = window.open('', '_blank');
     if(w){ w.document.open(); w.document.write(html); w.document.close(); return; }
     // si el navegador bloquea ventanas nuevas: imprimir desde un marco oculto
@@ -11411,6 +11426,84 @@ function pcImprimirDocs(tipos){
     setTimeout(() => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(() => f.remove(), 60000); }, 700);
 }
 function pcImprimir(){ pcImprimirDocs(['hc']); }
+// ---------- v152: Resumen clínico (citas y avances, con firmas del doctor y del paciente o tutor) ----------
+const PC_HOJA_CSS_RC = `
+        .tcitas th, .tcitas td{ width:auto; font-size:8.8pt; padding:3px 5px; } .tcitas thead th{ background:#edf2f7; color:#124578; font-weight:bold; } .tcitas tr{ break-inside: avoid; }
+        .tcitas td.f{ white-space:nowrap; } .falto{ color:#c53030; } .acudio{ color:#2f855a; } .lineas div{ border-bottom:1px solid #a0aec0; height:24px; } .obs{ white-space:pre-wrap; }
+        .barra{ height:9px; background:#e2e8f0; border-radius:5px; overflow:hidden; margin:3px 0; } .barra i{ display:block; height:100%; background:#124578; }`;
+function pcCuerpoResumen(n){
+    const p = pacientes[n] || {}, h = pcHC(n), e = escHtml, edad = pcEdad(p), menor = pcEsMenor(p);
+    const hoyISO = fechaAISO(new Date()), hoy = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+    const fecha = iso => { const d = new Date(iso + 'T12:00'); return isNaN(d) ? e(iso || '') : d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }); };
+    const fila = (a, b) => `<tr><th>${a}</th><td>${b || '—'}</td></tr>`;
+    const suyas = citas.filter(c => c.paciente === n).sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.horaInicio).localeCompare(String(b.horaInicio)));
+    const pasadas = suyas.filter(c => c.fecha <= hoyISO), proximas = suyas.filter(c => c.fecha > hoyISO && c.estado !== 'status-red');
+    const acudio = pasadas.filter(c => c.asistencia === 'si').length, falto = pasadas.filter(c => c.asistencia === 'no').length, canc = pasadas.filter(c => c.estado === 'status-red').length;
+    const inicio = (pasadas.find(c => c.asistencia === 'si') || pasadas[0] || {}).fecha;
+    // Ortodoncia
+    let orto = '';
+    if(p.ortodoncia){
+        const tipo = p.ortoTipoCaso || 'sin_extracciones', arcos = p.ortoArcos || {}, sec = (typeof ORTO_SECUENCIAS !== 'undefined' && (ORTO_SECUENCIAS[tipo] || ORTO_SECUENCIAS.sin_extracciones)) || [];
+        let r = { porcentaje: 0, fase: '' }; try{ r = calcularProgresoOrto(tipo, arcos); }catch(x){}
+        const lista = ar => sec.filter(x => (arcos[x.id] || {})[ar]).map(x => e(x.name)).join(' → ') || 'Ninguno aún';
+        let actual = ''; try{ actual = arcoActualOrto(tipo, arcos); }catch(x){}
+        orto = `<div class="sec"><h2>Tratamiento de ortodoncia</h2><table>
+            ${fila('Tipo de caso', tipo === 'con_extracciones' ? 'Con extracciones' : 'Sin extracciones')}
+            ${fila('Brackets', (() => { try{ return bracketsColocados(p) ? 'Colocados' : 'Pendientes de colocar'; }catch(x){ return '—'; } })())}
+            ${fila('Avance', `<b>${r.porcentaje}%</b> · ${e(r.fase || '')}<div class="barra"><i style="width:${Math.min(100, r.porcentaje)}%"></i></div>`)}
+            ${fila('Arco actual', e(actual || ''))}${fila('Arcos superiores', lista('sup'))}${fila('Arcos inferiores', lista('inf'))}</table></div>`;
+    }
+    // Diagnóstico (si se exploró en Primera cita)
+    const o = h.orto || {}, cl = v => v === 'nv' ? 'no valorable' : v ? 'Clase ' + v : '';
+    const diag = [o.molD || o.molI ? 'Relación molar der. / izq.: ' + (cl(o.molD) || '—') + ' / ' + (cl(o.molI) || '—') : '', o.canD || o.canI ? 'Relación canina der. / izq.: ' + (cl(o.canD) || '—') + ' / ' + (cl(o.canI) || '—') : '',
+        o.apSup || o.apInf ? 'Apiñamiento sup. / inf.: ' + (o.apSup || '—') + ' / ' + (o.apInf || '—') : '', (o.cruz || []).length ? 'Mordida cruzada: ' + o.cruz.join(', ') : '', o.vert ? 'Mordida vertical: ' + o.vert : '', o.perfil ? 'Perfil: ' + o.perfil : ''].filter(Boolean);
+    const plan = p.plan || [], hechos = plan.filter(t => t.hecho), pend = plan.filter(t => !t.hecho), tx = t => e(t.tipo) + (t.diente ? ' (' + e(t.diente) + ')' : '');
+    const asist = c => c.estado === 'status-red' ? '<span class="falto">Cancelada</span>' : c.asistencia === 'si' ? '<span class="acudio">Acudió</span>' : c.asistencia === 'no' ? '<span class="falto">No acudió</span>' : '—';
+    const det = c => [c.realizado ? 'Se hizo: ' + e(c.realizado) : '', Array.isArray(c.recol) && c.recol.length ? 'Recolocó bracket: ' + e(c.recol.join(', ')) : '', c.obs ? e(c.obs) : ''].filter(Boolean).join('<br>');
+    const MAX = 45, mostrar = pasadas.slice(-MAX);
+    const obs = String(h.rcObs || '').trim();
+    return `        <h1>RESUMEN CLÍNICO</h1>
+        <div class="sec"><h2>Datos del paciente</h2><table>${fila('Paciente', e(n))}${fila('Fecha de nacimiento / edad', (p.nacimiento ? fecha(p.nacimiento) : '—') + (edad ? ' · ' + edad + ' años' : ''))}${fila('Teléfono', e(p.telefono || ''))}${h.tutor ? fila('Padre, madre o tutor', e(h.tutor) + (h.tutorPar ? ' (' + e(h.tutorPar.toLowerCase()) + ')' : '')) : ''}${fila('Inicio de atención', inicio ? fecha(inicio) : '—')}${fila('Fecha de este resumen', hoy)}</table></div>
+        ${pcAlertas(p).length ? `<div class="al">${pcAlertas(p).map(x => '⚠ ' + e(x)).join('<br>')}</div>` : ''}
+        ${(h.plat && (h.plat.motivo || []).length) || diag.length ? `<div class="sec"><h2>Motivo y diagnóstico</h2><table>${(h.plat && (h.plat.motivo || []).length) ? fila('Motivo de consulta', e(h.plat.motivo.join(', '))) : ''}${diag.length ? fila('Diagnóstico', e(diag.join(' · '))) : ''}</table></div>` : ''}
+        ${orto}
+        ${plan.length ? `<div class="sec"><h2>Otros tratamientos</h2><table>${fila('Realizados', hechos.map(tx).join(' · '))}${fila('Pendientes', pend.map(tx).join(' · '))}</table></div>` : ''}
+        <div class="sec"><h2>Citas y avances</h2><div class="niega" style="margin-bottom:4px;">${pasadas.length} cita(s) hasta hoy: ${acudio} acudió · ${falto} no acudió · ${canc} cancelada(s)${proximas.length ? ' · Próxima: ' + fecha(proximas[0].fecha) + ' ' + e(formatearHoraAmPm(proximas[0].horaInicio)) : ''}${pasadas.length > MAX ? ' · se muestran las últimas ' + MAX : ''}</div>
+            ${mostrar.length ? `<table class="tcitas"><thead><tr><th>Fecha</th><th>Motivo</th><th>Asistencia</th><th>Avance / notas</th></tr></thead><tbody>${mostrar.map(c => `<tr><td class="f">${fecha(c.fecha)}</td><td>${e(c.motivo || '')}</td><td>${asist(c)}</td><td>${det(c)}</td></tr>`).join('')}</tbody></table>` : '<div class="niega">Sin citas registradas.</div>'}</div>
+        <div class="sec"><h2>Observaciones y recomendaciones</h2>${obs ? `<div class="obs">${e(obs)}</div>` : '<div class="lineas"><div></div><div></div><div></div></div>'}</div>
+        <div class="lugar">San Luis Potosí, S.L.P., a ${hoy}</div>
+        <div class="firmas"><div>${e(h.tutor && menor ? h.tutor : n)}<br>${h.tutor && menor ? 'Nombre y firma del padre, madre o tutor' : 'Nombre y firma del paciente'}</div><div>${e(PC_DR.nombre)}<br>Céd. Prof. ${PC_DR.cedP} · Céd. Esp. ${PC_DR.cedE}</div></div>
+`;
+}
+// ---------- v152: Documentos para imprimir y firmar, a la mano desde el expediente ----------
+const DOCS_INFO = { hc: 'Datos generales, salud, motivo y exploración', ci: 'Riesgos y compromisos del tratamiento', ap: 'Uso de sus datos personales', rc: 'Citas, avances del tratamiento y firmas' };
+let docsN = null, docsSel = {};
+function docsAbrir(nombre){
+    nombre = nombre || dirNombreActual || pcS.n; if(!nombre || !pacientes[nombre]) return;
+    if(docsN !== nombre){ const h = pacientes[nombre].hc || {}, d = h.docs || {}; docsSel = { hc: !d.hc, ci: !d.ci, ap: !d.ap, rc: false }; }
+    docsN = nombre; document.getElementById('docsModal').style.display = 'flex'; docsPintar();
+}
+function docsPintar(){
+    const n = docsN, p = pacientes[n]; if(!p) return; const h = pcHC(n), d = h.docs || {}, e = escHtml, menor = pcEsMenor(p);
+    const faltHC = PC_PASOS_HC.filter(x => !pcHecho(n, x[0])).map(x => x[1].toLowerCase());
+    const cuando = t => d[t] ? 'Impreso el ' + new Date(d[t]).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Sin imprimir';
+    const fila = t => `<div class="doc-fila"><label><input type="checkbox" ${docsSel[t] ? 'checked' : ''} onchange="docsSel['${t}'] = this.checked; docsBoton()"><span><b>${PC_DOCS[t][0]}</b><small>${DOCS_INFO[t]} · ${cuando(t)}</small></span></label><button type="button" class="esc-mini" onclick="docsImprimir(['${t}'])">Imprimir</button></div>`
+        + (t === 'hc' && faltHC.length ? `<div class="doc-aviso">Le falta: ${e(faltHC.join(', '))} · <a href="javascript:void(0)" onclick="document.getElementById('docsModal').style.display='none'; hcAbrir(docsN)">completar</a></div>` : '')
+        + (t === 'rc' ? `<textarea class="pc-in" rows="3" placeholder="Observaciones y recomendaciones (opcional). Si lo dejas vacío salen renglones para escribir a mano." oninput="docsObs(this.value)">${e(h.rcObs || '')}</textarea>` : '');
+    document.getElementById('docsBody').innerHTML = `
+        <div class="modal-header" style="margin-bottom:8px;"><div><h2 style="margin:0; color:var(--primary);">🖨️ Documentos</h2><div class="odo-sub">${e(n)} · firma ${menor && h.tutor ? 'el tutor: ' + e(h.tutor) : menor ? '<b style="color:#c53030;">el tutor (falta su nombre en Datos generales)</b>' : 'el paciente'} y tú</div></div><button class="close-btn" onclick="document.getElementById('docsModal').style.display='none'">X</button></div>
+        ${['hc', 'ci', 'ap', 'rc'].map(fila).join('')}
+        <button type="button" class="btn-3d pc-prim" id="docsBtn" style="width:100%; margin-top:12px;" onclick="docsImprimir()"></button>
+        <label class="pc-check" style="margin-top:12px;"><input type="checkbox" ${h.firmados ? 'checked' : ''} onchange="docsFirmados(this.checked)"> Historia, consentimiento y aviso ya firmados y guardados en su expediente</label>
+        <div class="odo-sub" style="margin-top:6px;">Salen con tu logo y tus datos. Se firman en papel; si quieres, tómales foto y guárdalas en Estudios.</div>`;
+    docsBoton();
+}
+function docsBoton(){ const b = document.getElementById('docsBtn'); if(!b) return; const L = Object.keys(docsSel).filter(k => docsSel[k]); b.disabled = !L.length; b.textContent = L.length ? 'Imprimir ' + (L.length === 1 ? PC_DOCS[L[0]][0].toLowerCase() : L.length + ' documentos juntos') : 'Elige qué imprimir'; }
+function docsImprimir(tipos){ tipos = tipos || ['hc', 'ci', 'ap', 'rc'].filter(k => docsSel[k]); if(!tipos.length) return; pcImprimirDocs(tipos, docsN); }
+let _docsTimer = null;
+function docsObs(v){ const h = pcHC(docsN); if(!h) return; if(String(v).trim()) h.rcObs = v; else delete h.rcObs; try{ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); }catch(e){} if(_docsTimer) clearTimeout(_docsTimer); _docsTimer = setTimeout(() => { _docsTimer = null; guardarAgendaEnNube(); }, 900); }
+function docsFirmados(on){ const h = pcHC(docsN); if(!h) return; if(on) h.firmados = Date.now(); else delete h.firmados; try{ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); }catch(e){} guardarAgendaEnNube(); try{ pcBanner(docsN); }catch(e){} }
+
 (function(){ const o = window.abrirEditorDirectorio; if(typeof o !== 'function' || o._pc) return;
     const w = function(){ const r = o.apply(this, arguments); try{ pcBanner(dirNombreActual); renderFotosClinFicha(dirNombreActual); }catch(e){ console.error(e); } return r; };
     w._pc = 1; window.abrirEditorDirectorio = w; })();
