@@ -1,8 +1,8 @@
 // Service Worker ÚNICO de DentiAgenda: arranque instantáneo (caché) + notificaciones push (FCM).
 // ⚠️ La app debe registrar SOLO este archivo. Dos service workers en el mismo alcance
 //    se reemplazan entre sí y las notificaciones dejan de mostrarse.
-const CACHE_NAME = "dentiagenda-v154";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./badge.png"];
+const CACHE_NAME = "dentiagenda-v155";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./badge.png", "./aviso.mp3"];
 
 
 /* ---------- Avisos propios (van ANTES de cargar Firebase a propósito) ----------

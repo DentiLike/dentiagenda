@@ -1264,6 +1264,19 @@
                     </label>
                 </div>
                 <button class="btn-3d btn-submit" id="btnProbarPush" style="margin-top:8px; display:none; color:var(--accent);" onclick="probarNotificacion()">🧪 Probar notificación</button>
+                <div style="margin-top:10px; padding:12px 14px; background:var(--bg-color); border-radius:12px; box-shadow:inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light); text-align:left;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <label style="display:flex; gap:8px; align-items:center; font-size:0.86rem; flex:1; cursor:pointer;"><input type="checkbox" id="sonidoAvisos" onchange="daSonidoSet(this.checked)" style="width:18px; height:18px;"> 🔊 Sonido Dentilike en los avisos</label>
+                        <button type="button" class="esc-mini" onclick="daSonarAviso(true)">▶ Escuchar</button>
+                    </div>
+                    <details style="margin-top:8px; font-size:0.78rem; color:var(--text-muted); line-height:1.5;"><summary style="cursor:pointer; color:var(--primary); font-weight:bold;">Con la app cerrada (que suene también así)</summary>
+                        <div style="margin-top:6px;">Con la app abierta suena solo. Con la app cerrada, el teléfono usa el sonido que tenga elegido para DentiAgenda; una página web no lo puede cambiar, pero tú sí, una sola vez:
+                        <ol style="margin:6px 0 0 18px; padding:0;">
+                            <li><a href="aviso.mp3" download="Dentilike aviso.mp3" style="color:var(--primary); font-weight:bold;">Descarga el sonido</a>.</li>
+                            <li>En <b>Mis archivos</b>, muévelo de Descargas a la carpeta <b>Notifications</b> (en Almacenamiento interno).</li>
+                            <li>Ajustes del teléfono → <b>Notificaciones</b> → <b>DentiAgenda</b> (o Chrome, si no la instalaste como app) → toca la categoría de avisos → <b>Sonido</b> → elige <b>Dentilike aviso</b>.</li>
+                        </ol></div></details>
+                </div>
                 <div style="margin-top:12px; padding:12px 14px; background:var(--bg-color); border-radius:12px; box-shadow:inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light); text-align:left;">
                     <div style="font-weight:bold; color:var(--primary); font-size:0.88rem; margin-bottom:8px;">¿Qué avisos quieres recibir?</div>
                     <label style="display:flex; gap:8px; align-items:center; font-size:0.85rem; margin:6px 0;"><input type="checkbox" id="prefSolicitud"> Paciente pide una cita nueva</label>
@@ -1488,6 +1501,24 @@
         // ===== Avisos cuando la app está ABIERTA y a la vista =====
         // Firebase NO muestra la notificación del sistema si la app está en pantalla:
         // se la entrega a la página. Aquí la mostramos nosotros.
+        // v155: sonido propio de los avisos (aviso.mp3). Con la app abierta suena este; con la app cerrada, el que elijas en el celular.
+        let _daSonido = null;
+        function daSonidoActivo(){ try{ return localStorage.getItem('da_sonido_avisos') !== '0'; }catch(e){ return true; } }
+        function daSonidoSet(on){ try{ localStorage.setItem('da_sonido_avisos', on ? '1' : '0'); }catch(e){} if(on) daSonarAviso(true); }
+        // Devuelve una promesa: true si sí sonó (para silenciar el sonido del sistema y que no suenen dos)
+        function daSonarAviso(forzar){
+            if(!forzar && !daSonidoActivo()) return Promise.resolve(false);
+            try{
+                if(!_daSonido){ _daSonido = new Audio('aviso.mp3'); _daSonido.preload = 'auto'; }
+                _daSonido.currentTime = 0;
+                const p = _daSonido.play();
+                return (p && p.then) ? p.then(() => true).catch(() => false) : Promise.resolve(true);
+            }catch(e){ return Promise.resolve(false); }
+        }
+        function daAvisoLocal(titulo, cuerpo){
+            daSonarAviso().then(sono => { try{ if(window.Notification && Notification.permission === 'granted') new Notification(titulo, { body: cuerpo, icon: 'favicon.png', silent: sono }); }catch(e){} });
+        }
+        try{ const el = document.getElementById('sonidoAvisos'); if(el) el.checked = daSonidoActivo(); }catch(e){}
         let daAvisosPrimerPlanoListo = false;
         function daRegistrarAvisosEnPrimerPlano(){
             if(daAvisosPrimerPlanoListo || !messaging) return;
@@ -1501,13 +1532,14 @@
             const d = (payload && payload.data) || {};
             const titulo = n.title || d.title || 'DentiAgenda';
             const cuerpo = n.body || d.body || '';
-            // 1) aviso del sistema (barra, sonido y vibración), igual que con la app cerrada
+            // 1) aviso del sistema (barra y vibración). Suena el sonido de Dentilike; si el teléfono no lo dejó sonar, suena el del sistema
             try{
                 if('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator){
-                    navigator.serviceWorker.ready
-                        .then(reg => reg.showNotification(titulo, { body: cuerpo, icon: 'favicon.png', badge: 'badge.png', data: { title: titulo, body: cuerpo, accion: ((titulo + ' ' + cuerpo).toLowerCase().indexOf('solicitud') !== -1 ? 'solicitudes' : 'hoy') } }))
+                    let sono = false;
+                    daSonarAviso().then(ok => { sono = ok; return navigator.serviceWorker.ready; })
+                        .then(reg => reg.showNotification(titulo, { body: cuerpo, icon: 'favicon.png', badge: 'badge.png', silent: sono, data: { title: titulo, body: cuerpo, accion: ((titulo + ' ' + cuerpo).toLowerCase().indexOf('solicitud') !== -1 ? 'solicitudes' : 'hoy') } }))
                         .catch(()=>{});
-                }
+                } else daSonarAviso();
             }catch(e){}
             // 2) y un aviso visible dentro de la app, sin bloquear lo que estés haciendo
             daMostrarToastAviso(titulo, cuerpo);
@@ -1704,11 +1736,13 @@
             try{
                 // usar el service worker para mostrarla (funciona mejor en móvil)
                 const reg = await navigator.serviceWorker.getRegistration();
+                const sono = await daSonarAviso();
                 if(reg){
                     await reg.showNotification('🦷 Prueba DentiAgenda', {
                         body: 'Si ves esto, tus notificaciones funcionan correctamente. ✓',
                         icon: 'favicon.png',
                         badge: 'badge.png',
+                        silent: sono,
                         data: { title: '🦷 Prueba DentiAgenda', body: 'prueba', accion: 'hoy' }
                     });
                 } else {
@@ -2057,7 +2091,7 @@
         function avisoCitaBorrada(c, disp){
             const txt = 'Se borró la cita de ' + (c.paciente || '?') + ' (' + formatearFechaLegible(c.fecha) + ', ' + formatearHoraAmPm(c.horaInicio) + ') desde tu ' + (disp || 'otro dispositivo') + '. Si no fuiste tú, restáurala en Escritorio > Papelera > Citas borradas.';
             try{ daToast(txt, 'err'); }catch(e){}
-            try{ if(window.Notification && Notification.permission === 'granted') new Notification('DentiAgenda: cita borrada', { body: txt }); }catch(e){}
+            try{ daAvisoLocal('DentiAgenda: cita borrada', txt); }catch(e){}
         }
         function restaurarCitaBorrada(i){
             const lista = citasBorradas.slice().sort((a, b) => b.t - a.t), x = lista[i]; if(!x || !x.cita) return;
@@ -2120,7 +2154,7 @@
                             cambio = true;
                             const txt = (x.editadoNombre || 'Otro doctor') + ' movió la cita de ' + c.paciente + ' al ' + formatearFechaLegible(x.fecha) + ' ' + formatearHoraAmPm(x.horaInicio) + '. Confírmala con el paciente.';
                             try{ daToast(txt, 'ok'); }catch(e){}
-                            try{ if(window.Notification && Notification.permission === 'granted') new Notification('DentiAgenda: cita movida', { body: txt }); }catch(e){}
+                            try{ daAvisoLocal('DentiAgenda: cita movida', txt); }catch(e){}
                         }
                     }
                 });
@@ -3887,7 +3921,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v154';
+        const DA_VERSION = 'v155';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
