@@ -53,6 +53,13 @@
             </intent-filter>
         </service>
 
+        <!-- v1.8: Android 13+ pide aquí el permiso de notificaciones cuando DentiAgenda toca "Activar avisos" -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Vincular el widget: DentiAgenda abre dentiagenda://vincular?t=CODIGO -->
         <activity
             android:name=".VincularActivity"
