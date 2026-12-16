@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de las notificaciones (barra de estado): muela blanca. Android lo pinta del color del sistema. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7,2C4.8,2 3,3.9 3,6.3C3,8.4 3.8,10.2 4.4,12.3C5,14.6 5.2,17.5 5.9,19.9C6.2,21.1 7,22 7.9,22C9.1,22 9.6,20.6 9.9,19.2C10.3,17.3 10.7,15 12,15C13.3,15 13.7,17.3 14.1,19.2C14.4,20.6 14.9,22 16.1,22C17,22 17.8,21.1 18.1,19.9C18.8,17.5 19,14.6 19.6,12.3C20.2,10.2 21,8.4 21,6.3C21,3.9 19.2,2 17,2C15.3,2 14.2,3 12,3C9.8,3 8.7,2 7,2Z" />
+</vector>

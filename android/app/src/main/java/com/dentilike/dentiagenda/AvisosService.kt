@@ -39,6 +39,8 @@ class AvisosService : DelegationService() {
             b.setDefaults(notification.defaults and Notification.DEFAULT_SOUND.inv())
             @Suppress("DEPRECATION")
             b.setSound(Avisos.sonido(this))
+            @Suppress("DEPRECATION")
+            b.setVibrate(longArrayOf(0, 250, 120, 250, 120, 450))
         }
         nm.notify(platformTag, platformId, b.build())
         return true
@@ -47,7 +49,7 @@ class AvisosService : DelegationService() {
 
 object Avisos {
     /** Si algún día cambia el sonido, hay que cambiar este id: Android no deja cambiar el sonido de un canal ya creado. */
-    const val CANAL = "avisos_dentilike_1"
+    const val CANAL = "avisos_dentilike_2"   // v1.9: con vibración propia
 
     fun sonido(ctx: Context): Uri = Uri.parse("android.resource://" + ctx.packageName + "/" + R.raw.aviso)
 
@@ -66,10 +68,11 @@ object Avisos {
                 .build()
         )
         c.enableVibration(true)
+        c.vibrationPattern = longArrayOf(0, 250, 120, 250, 120, 450)   // corto-corto-largo
         nm.createNotificationChannel(c)
         try {
             nm.notificationChannels
-                .filter { it.id != CANAL && it.id.endsWith("_channel_id") }
+                .filter { it.id != CANAL && (it.id.endsWith("_channel_id") || it.id.startsWith("avisos_dentilike_")) }
                 .forEach { nm.deleteNotificationChannel(it.id) }
         } catch (e: Exception) {
         }
