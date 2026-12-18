@@ -3921,7 +3921,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v156';
+        const DA_VERSION = 'v157';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -13576,12 +13576,23 @@ function cobroListaHoy(){
     box.innerHTML = `<div class="modal" style="max-width:420px;">
         <div class="modal-header"><h2 style="margin:0; color:var(--primary);">💰 Pagos por registrar</h2><button class="close-btn" onclick="document.getElementById('cobroPregunta').style.display='none'">X</button></div>
         ${L.map(n => { const a = JSON.stringify(n).replace(/"/g, '&quot;'); return `<div class="caja-mov"><div style="flex:1; min-width:0; font-weight:bold; color:var(--primary);">${escHtml(n)}</div>
-            <button class="esc-mini" onclick="cobroRegistrar(${a})">Registrar</button><button class="esc-mini" onclick="cobroDespQuitar(${a}); cobroListaHoy(); if(!cobroDespLista().length) document.getElementById('cobroPregunta').style.display='none'; try{ hoyRender(true); }catch(e){}">No cobré</button></div>`; }).join('')}
+            <button class="esc-mini" onclick="cobroRegistrar(${a})">Registrar</button><button class="esc-mini" onclick="cobroDespQuitar(${a}); cobroNoAgregar(${a}); cobroListaHoy(); if(!cobroDespLista().length) document.getElementById('cobroPregunta').style.display='none'; try{ hoyRender(true); }catch(e){}">No cobré</button></div>`; }).join('')}
     </div>`;
     box.style.display = 'flex';
 }
+function cobroNoLista(){ try{ const o = JSON.parse(localStorage.getItem('da_cobro_no') || 'null'); return o && o.fecha === cxHoy() && Array.isArray(o.n) ? o.n : []; }catch(e){ return []; } }
+function cobroNoAgregar(nombre){ const L = cobroNoLista(); if(L.indexOf(nombre) < 0) L.push(nombre); try{ localStorage.setItem('da_cobro_no', JSON.stringify({ fecha: cxHoy(), n: L })); }catch(e){} }
+function cobroBotonDia(c){
+    if(!c || c.asistencia !== 'si' || c.fecha !== cxHoy() || !cxEsDueno() || cobroDespLista().indexOf(c.paciente) < 0) return '';
+    return `<div style="margin:8px 0 0 22px;"><button class="btn-plano" style="border-color:#d69e2e; color:#975a16; background:#fffbea;" onclick="event.stopPropagation(); cobroRegistrar(this.dataset.n)" data-n="${escAttr(c.paciente)}">💰 Registrar pago</button></div>`;
+}
+function cobroRefrescar(){
+    try{ if(typeof hoyRender === 'function') hoyRender(true); }catch(e){}
+    try{ if(cobroVis('dayModalOverlay') && selectedDate) openDay(selectedDate); }catch(e){}
+}
 function cobroIniciar(c){
-    if(!c || !c.paciente || !cxEsDueno()) return;
+    if(!c || !c.paciente || !cxEsDueno() || c.fecha !== cxHoy() || cobroNoLista().indexOf(c.paciente) >= 0) return;
+    if(cobroPend && cobroPend.paciente === c.paciente){ cobroRevisar(); return; }
     cobroPend = { paciente: c.paciente, concepto: String(c.realizado || c.motivo || '').trim(), fecha: cxHoy(), t: Date.now() };
     cobroGuardarPend(); cobroRevisar();
 }
@@ -13632,9 +13643,9 @@ function cobroCerrar(como){
     const box = document.getElementById('cobroPregunta'); if(!box) return;
     const p = box._p; box.style.display = 'none';
     if(!p) return;
-    if(como === 'despues'){ const L = cobroDespLista(); if(L.indexOf(p.paciente) < 0) L.push(p.paciente); cobroDespSet(L); daToast('Te queda el botón 💰 en "Pacientes de hoy"', 'ok'); }
-    else if(como === 'no') cobroDespQuitar(p.paciente);
-    try{ if(typeof hoyRender === 'function') hoyRender(true); }catch(e){}
+    if(como === 'despues'){ const L = cobroDespLista(); if(L.indexOf(p.paciente) < 0) L.push(p.paciente); cobroDespSet(L); daToast('Te queda el botón 💰 Registrar pago en su cita', 'ok'); }
+    else if(como === 'no'){ cobroDespQuitar(p.paciente); cobroNoAgregar(p.paciente); }
+    cobroRefrescar();
 }
 function cobroAgendarPrimero(){
     const box = document.getElementById('cobroPregunta'); const p = box && box._p; if(!p) return;
@@ -13645,14 +13656,20 @@ function cobroAgendarPrimero(){
 function cobroRegistrar(nombre){
     const box = document.getElementById('cobroPregunta'); const p = (box && box._p && box._p.paciente === nombre) ? box._p : { paciente: nombre, concepto: '', fecha: cxHoy() };
     if(box) box.style.display = 'none';
-    cobroDespQuitar(nombre);
+    const L = cobroDespLista(); if(L.indexOf(nombre) < 0){ L.push(nombre); cobroDespSet(L); }
     if(!p.concepto){ const c = (citas || []).filter(x => x && x.paciente === nombre && x.fecha === cxHoy()).pop(); if(c) p.concepto = String(c.realizado || c.motivo || '').trim(); }
     cajaForm('i', { paciente: nombre, concepto: p.concepto || '', fecha: cxHoy() });
 }
 (function(){
-    // Terminar consulta: empieza a esperar
-    const tf = window.hoyTerminarYa;
-    if(typeof tf === 'function') window.hoyTerminarYa = function(id){ let c = null; try{ c = hoyCita(id); }catch(e){} const r = tf.apply(this, arguments); try{ cobroIniciar(c); }catch(e){} return r; };
+    // v157: empieza al marcar "Sí acudió" desde donde sea (opciones de la cita, ✓ Sí de la agenda, Terminar consulta en Pacientes de hoy)
+    const ma = window.marcarAsistencia;
+    if(typeof ma === 'function') window.marcarAsistencia = function(id, valor){ const r = ma.apply(this, arguments); if(valor === 'si'){ try{ cobroIniciar(citas.find(x => String(x.id) === String(id))); }catch(e){} } return r; };
+    // ...y al usar "Agendar siguiente cita" en una cita de hoy a la que ya marcaste que acudió
+    const ao = window.agendarSiguienteDesdeOpciones;
+    if(typeof ao === 'function') window.agendarSiguienteDesdeOpciones = function(){ let c = null; try{ c = citas.find(x => x.id === citaSeleccionadaId); }catch(e){} const r = ao.apply(this, arguments); try{ if(c && c.asistencia === 'si') cobroIniciar(c); }catch(e){} return r; };
+    // En la agenda del día, la cita que dejaste en "Después" muestra 💰 Registrar pago
+    const ba = window.botonesAsistencia;
+    if(typeof ba === 'function') window.botonesAsistencia = function(c){ const r = ba.apply(this, arguments); return r || cobroBotonDia(c); };
     // Cualquier ventana del flujo que se cierra o se abre: volver a revisar
     const cm = window.closeModal;
     if(typeof cm === 'function') window.closeModal = function(id){ const r = cm.apply(this, arguments); if(cobroPend && COBRO_FLUJO.indexOf(id) >= 0) cobroRevisar(); return r; };
@@ -13663,7 +13680,7 @@ function cobroRegistrar(nombre){
     // Si registra el pago por otro lado (Caja o Cobros), ya no aparece el botón de "Después"
     const cg = window.cajaGuardarForm;
     if(typeof cg === 'function') window.cajaGuardarForm = async function(){ const f = cajaF; const r = await cg.apply(this, arguments);
-        try{ if(f && f.tipo === 'i' && f.paciente && f.fecha === cxHoy() && cobroDespLista().indexOf(f.paciente) >= 0){ cobroDespQuitar(f.paciente); if(typeof hoyRender === 'function') hoyRender(true); } }catch(e){} return r; };
+        try{ if(f && f.tipo === 'i' && f.paciente && f.fecha === cxHoy() && cobroDespLista().indexOf(f.paciente) >= 0){ cobroDespQuitar(f.paciente); cobroRefrescar(); } }catch(e){} return r; };
     // Si la página se recargó a medio flujo (por ejemplo al volver de WhatsApp), retomar
     try{ const g = JSON.parse(sessionStorage.getItem('da_cobro_pend') || 'null'); if(g && g.paciente){ cobroPend = g; if(cobroVigente()) setTimeout(() => cobroRevisar(0), 4000); else { cobroPend = null; cobroGuardarPend(); } } }catch(e){}
 })();
