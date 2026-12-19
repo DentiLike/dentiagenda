@@ -606,6 +606,14 @@
         .hoy-pend-it { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-top: 1px solid #f3e6c8; cursor: pointer; font-size: 1rem; }
         .hoy-pend-it:first-child { border-top: 0; } .hoy-pend-it em { margin-left: auto; font-style: normal; font-size: .72rem; font-weight: 700; color: #a32d2d; background: #fcebeb; border-radius: 99px; padding: 2px 8px; }
         .hoy-ck { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid #c9d6e6; background: #fff; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; }
+        .hoy-ph { margin-left: auto; flex: none; border: 1.5px solid #c9d6e6; background: #fff; color: #124578; border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: .9rem; cursor: pointer; }
+        .hoy-ph.on { background: #46c3b6; border-color: #46c3b6; color: #fff; }
+        #hoyModal.hoy-est-D .hoy-ph { background: #1f2f40; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-ph.on { background: #46c3b6; border-color: #46c3b6; color: #0f1923; }
+        .ph-pill .ph-l { display: block; } .ph-pill .ph-l.h { opacity: .6; text-decoration: line-through; }
+        .ix-fila { display: flex; align-items: center; gap: 6px; } .ix-fila.ix-sug { background: #fffbea; border-radius: 10px; } .ix-hoy { display: inline-block; font-style: normal; font-weight: bold; background: #d69e2e; color: #fff; border-radius: 8px; padding: 1px 7px; font-size: .72rem; }
+        .ix-wa { color: #fff !important; background: #25d366 !important; border-color: #25d366 !important; }
+        .ph-chip { border: 1.5px solid #b8cce4; background: #eef4fb; color: var(--primary); border-radius: 999px; padding: 9px 14px; font-weight: bold; font-size: .95rem; cursor: pointer; }
+        .ph-chip.on { background: #46c3b6; border-color: #46c3b6; color: #fff; }
         .hoy-pend-it.h .hoy-ck { background: #378add; border-color: #378add; } .hoy-pend-it.h span:not(.hoy-ck) { text-decoration: line-through; color: #8a97ab; }
         .hoy-fotos-btn { display: block; width: 100%; margin-top: 2px; border: 1px solid #d3deea; background: #f3f8fc; color: #124578; border-radius: 14px; padding: 11px; font-size: .95rem; font-weight: 700; cursor: pointer; }
         .hoy-fotos-btn:disabled { opacity: .5; cursor: default; font-weight: 500; }
@@ -907,6 +915,7 @@
                 <button class="btn-3d status-btn" id="btnAsistQuitar" style="margin-top: 8px; font-size: 0.8rem; display: none;" onclick="marcarAsistenciaDesdeOpciones('')">↩ Quitar la marca</button>
             </div>
             <button class="btn-3d status-btn" id="btnArcosCita" style="margin-top: 14px; display:none; color:var(--accent);" onclick="abrirArcosDesdeOpciones()">🦷 Registrar arcos de hoy</button>
+            <button class="btn-3d status-btn" id="btnPlanCita" style="margin-top: 10px; display:none; color:var(--primary);" onclick="phDesdeOpciones()">📋 Elegir qué se hará en esta cita</button>
             <button class="btn-3d status-btn" style="margin-top: 10px; color:#2f855a;" onclick="cajaDesdeCita()">💵 Registrar pago</button>
             <button class="btn-3d status-btn" style="margin-top: 20px; color: #e53e3e;" onclick="eliminarCita()">Borrar Cita</button>
         </div>
@@ -3921,7 +3930,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v157';
+        const DA_VERSION = 'v158';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -11960,7 +11969,7 @@ function hoyPendBloque(n){
     const hechos = (Array.isArray(p.plan) ? p.plan : []).map((t, i) => ({ t, i })).filter(x => x.t && x.t.hecho && hoyHechosHoy.has(n + '|' + x.i));
     if(!pend.length && !hechos.length) return '';
     const ab = hoyPendAbierto.has(n) || (!pend.length && hechos.length);
-    const lista = pend.concat(hechos).map(x => `<div class="hoy-pend-it ${x.t.hecho ? 'h' : ''}" onclick="hoyPlanToggle(this.dataset.n, ${x.i})" data-n="${q}"><span class="hoy-ck">${x.t.hecho ? '✓' : ''}</span><span>${hoyEsc(hoyPlanTxt(x.t))}</span>${x.t.prioridad === 'urgente' ? '<em>Urgente</em>' : ''}</div>`).join('');
+    const lista = pend.concat(hechos).map(x => `<div class="hoy-pend-it ${x.t.hecho ? 'h' : ''}" onclick="hoyPlanToggle(this.dataset.n, ${x.i})" data-n="${q}"><span class="hoy-ck">${x.t.hecho ? '✓' : ''}</span><span>${hoyEsc(hoyPlanTxt(x.t))}</span>${x.t.prioridad === 'urgente' ? '<em>Urgente</em>' : ''}${typeof phBotonPend === 'function' ? phBotonPend(n, x) : ''}</div>`).join('');
     return `${pend.length ? `<button class="hoy-pend-btn" onclick="hoyPendToggle(this.dataset.n)" data-n="${q}">${ab ? 'Ocultar' : 'Ver'} tratamientos pendientes (${pend.length})</button>` : `<div class="hoy-pend-ok">Sin tratamientos pendientes</div>`}
         ${ab ? `<div class="hoy-pend-lista">${lista}</div>` : ''}`;
 }
@@ -12083,7 +12092,7 @@ function hoyTarjeta(c, tipo){
     const est = hoyEstilo(), [nombres, apellidos] = hoyPartes(c.paciente);
     const nomHtml = est === 'A' || !apellidos ? `<div class="hoy-nom">${hoyEsc(c.paciente)}</div>` : `<div class="hoy-nom">${hoyEsc(nombres)}</div><div class="hoy-ape">${hoyEsc(apellidos)}</div>`;
     let etq = '', cls = 'hoy-actual', acc = '';
-    const exp = `<button onclick="hcAbrir(this.dataset.n)" data-n="${q}">🩺 Historia</button><button onclick="hoyExpediente(this.dataset.n)" data-n="${q}">Expediente</button>`;
+    const exp = `<button onclick="hcAbrir(this.dataset.n)" data-n="${q}">🩺 Historia</button><button onclick="hoyExpediente(this.dataset.n)" data-n="${q}">Expediente</button><button onclick="ixAbrir(this.dataset.n)" data-n="${q}">📄 Indicaciones</button>`;
     const pc = hoyEsPrimera(c) ? `<button onclick="pcAbrir(this.dataset.n)" data-n="${q}">Primera cita</button>` : '';
     if(tipo === 'actual'){
         etq = `<span class="hoy-latido"></span>En consulta${est === 'D' ? `<span class="hoy-reloj">${hoyEsc(new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true }))}</span>` : ''}`;
@@ -13593,7 +13602,7 @@ function cobroRefrescar(){
 function cobroIniciar(c){
     if(!c || !c.paciente || !cxEsDueno() || c.fecha !== cxHoy() || cobroNoLista().indexOf(c.paciente) >= 0) return;
     if(cobroPend && cobroPend.paciente === c.paciente){ cobroRevisar(); return; }
-    cobroPend = { paciente: c.paciente, concepto: String(c.realizado || c.motivo || '').trim(), fecha: cxHoy(), t: Date.now() };
+    cobroPend = { paciente: c.paciente, concepto: String(c.realizado || (typeof phTextoCita === 'function' ? phTextoCita(c) : '') || c.motivo || '').trim(), fecha: cxHoy(), t: Date.now() };
     cobroGuardarPend(); cobroRevisar();
 }
 // Se llama cada vez que se cierra o se abre algo del flujo: espera a que el doctor termine de agendar
@@ -13657,7 +13666,7 @@ function cobroRegistrar(nombre){
     const box = document.getElementById('cobroPregunta'); const p = (box && box._p && box._p.paciente === nombre) ? box._p : { paciente: nombre, concepto: '', fecha: cxHoy() };
     if(box) box.style.display = 'none';
     const L = cobroDespLista(); if(L.indexOf(nombre) < 0){ L.push(nombre); cobroDespSet(L); }
-    if(!p.concepto){ const c = (citas || []).filter(x => x && x.paciente === nombre && x.fecha === cxHoy()).pop(); if(c) p.concepto = String(c.realizado || c.motivo || '').trim(); }
+    if(!p.concepto){ const c = (citas || []).filter(x => x && x.paciente === nombre && x.fecha === cxHoy()).pop(); if(c) p.concepto = String(c.realizado || (typeof phTextoCita === 'function' ? phTextoCita(c) : '') || c.motivo || '').trim(); }
     cajaForm('i', { paciente: nombre, concepto: p.concepto || '', fecha: cxHoy() });
 }
 (function(){
@@ -13683,6 +13692,322 @@ function cobroRegistrar(nombre){
         try{ if(f && f.tipo === 'i' && f.paciente && f.fecha === cxHoy() && cobroDespLista().indexOf(f.paciente) >= 0){ cobroDespQuitar(f.paciente); cobroRefrescar(); } }catch(e){} return r; };
     // Si la página se recargó a medio flujo (por ejemplo al volver de WhatsApp), retomar
     try{ const g = JSON.parse(sessionStorage.getItem('da_cobro_pend') || 'null'); if(g && g.paciente){ cobroPend = g; if(cobroVigente()) setTimeout(() => cobroRevisar(0), 4000); else { cobroPend = null; cobroGuardarPend(); } } }catch(e){}
+})();
+</script>
+<script>
+// ===== v158: "Plan de hoy" — qué tratamientos del plan se harán en ESTA cita =====
+// Se guarda en la cita (c.planHoy = ids de p.plan), no en el paciente: la siguiente cita empieza limpia.
+// Se elige con "Hoy" en los pendientes de Pacientes de hoy, desde las opciones de la cita, o al agendar la siguiente cita.
+function phPlan(n){ const p = pacientes[n] || {}; return Array.isArray(p.plan) ? p.plan : []; }
+function phItems(c){
+    if(!c || !Array.isArray(c.planHoy) || !c.planHoy.length) return [];
+    const pl = phPlan(c.paciente);
+    return c.planHoy.map(id => { const i = pl.findIndex(t => t && t.id === id); return i >= 0 ? { t: pl[i], i } : null; }).filter(Boolean);
+}
+// "Extracción 15 y 24 · Resina 36"
+function phTexto(items){
+    const g = [];
+    items.forEach(x => { const tipo = String(x.t.tipo || 'Tratamiento').trim(), k = normTxt(tipo);
+        let e = g.find(y => y.k === k); if(!e){ e = { k, tipo, d: [] }; g.push(e); }
+        const d = String(x.t.diente || (x.t.odo && x.t.odo.d) || '').trim(); if(d && e.d.indexOf(d) < 0) e.d.push(d); });
+    return g.map(e => e.tipo + (e.d.length ? ' ' + (e.d.length > 1 ? e.d.slice(0, -1).join(', ') + ' y ' + e.d[e.d.length - 1] : e.d[0]) : '')).join(' · ');
+}
+function phTextoCita(c){ const its = phItems(c); return its.length ? phTexto(its) : ''; }
+// La cita de hoy de ese paciente (la que se está viendo en Pacientes de hoy, si es suya)
+function phCitaHoy(n){
+    const hoy = cxHoy();
+    try{ if(typeof hoyVerId !== 'undefined' && hoyVerId){ const v = hoyCita(hoyVerId); if(v && v.paciente === n && v.fecha === hoy) return v; } }catch(e){}
+    const L = citas.filter(c => c && c.paciente === n && c.fecha === hoy && c.estado !== 'status-red');
+    return L.find(c => c.asistencia !== 'no') || L[0] || null;
+}
+function phAsegurarId(n, i){
+    const t = phPlan(n)[i]; if(!t) return null;
+    if(!t.id){ t.id = 'p' + Date.now().toString(36) + i; }
+    return t.id;
+}
+function phCambiar(c, id, on){
+    if(!c || !id) return;
+    const L = Array.isArray(c.planHoy) ? c.planHoy.slice() : [];
+    const k = L.indexOf(id);
+    if(on && k < 0) L.push(id); if(!on && k >= 0) L.splice(k, 1);
+    if(L.length) c.planHoy = L; else delete c.planHoy;
+}
+// Botón "Hoy" en cada pendiente de Pacientes de hoy
+function phBotonPend(n, x){
+    const c = phCitaHoy(n); if(!c || !x || !x.t || x.t.hecho) return '';
+    const on = Array.isArray(c.planHoy) && x.t.id && c.planHoy.indexOf(x.t.id) >= 0;
+    return `<button class="hoy-ph ${on ? 'on' : ''}" onclick="event.stopPropagation(); phToggle(this.dataset.n, ${x.i})" data-n="${hoyEsc(n)}">${on ? '✓ Hoy' : 'Hoy'}</button>`;
+}
+function phToggle(n, i){
+    const c = phCitaHoy(n); if(!c) return;
+    const sinId = !(phPlan(n)[i] || {}).id;
+    const id = phAsegurarId(n, i); if(!id) return;
+    const on = !(Array.isArray(c.planHoy) && c.planHoy.indexOf(id) >= 0);
+    phCambiar(c, id, on);
+    if(sinId) guardarPlan(n);
+    guardarCambioCita(c.paciente);
+    try{ hoyRender(true); }catch(e){}
+}
+// Recuadro grande de Pacientes de hoy
+function phBloque(c){
+    const its = phItems(c); if(!its.length) return '';
+    return `<div class="hoy-arcos"><span class="hoy-pill ph-pill"><small>Plan de hoy</small>${its.map(x => `<span class="ph-l ${x.t.hecho ? 'h' : ''}">${x.t.hecho ? '✓ ' : ''}${hoyEsc(hoyPlanTxt(x.t))}</span>`).join('')}</span></div>`;
+}
+// En la agenda del día, debajo de la cita
+function phLineaDia(c){
+    const tx = phTextoCita(c); if(!tx) return '';
+    const its = phItems(c), h = its.filter(x => x.t.hecho).length;
+    return `<div style="margin:6px 0 0 22px; font-size:0.8rem; font-weight:bold;">📋 Plan: ${escHtml(tx)}${h ? ` <span style="font-weight:normal;">(${h === its.length ? '✓ hecho' : h + ' de ' + its.length + ' hecho'})</span>` : ''}</div>`;
+}
+// "Se hizo" se llena solo con lo del plan de hoy que ya marcaste como realizado (si no escribiste otra cosa)
+function phActualizarRealizado(n){
+    const c = phCitaHoy(n); if(!c || !Array.isArray(c.planHoy) || !c.planHoy.length) return;
+    if(c.realizado && !c.realizadoAuto) return;
+    const hechos = phItems(c).filter(x => x.t.hecho), tx = hechos.length ? phTexto(hechos) : '';
+    if(tx){ if(c.realizado === tx) return; c.realizado = tx; c.realizadoAuto = true; c.realizadoFecha = Date.now(); }
+    else { if(!c.realizadoAuto) return; delete c.realizado; delete c.realizadoAuto; delete c.realizadoFecha; }
+    guardarCambioCita(c.paciente);
+}
+// ===== Hoja "¿Qué se hará en esa cita?" (al agendar la siguiente o desde las opciones de la cita) =====
+let _phHoja = null;   // { id, sel: Set }
+function phPreguntar(c, titulo){
+    if(!c) return;
+    const pend = phPlan(c.paciente).map((t, i) => ({ t, i })).filter(x => x.t && !x.t.hecho);
+    if(!pend.length) return;
+    pend.forEach(x => phAsegurarId(c.paciente, x.i));
+    _phHoja = { id: c.id, sel: new Set(Array.isArray(c.planHoy) ? c.planHoy : []) };
+    let box = document.getElementById('planCitaOverlay');
+    if(!box){ box = document.createElement('div'); box.id = 'planCitaOverlay'; box.className = 'modal-overlay'; box.style.zIndex = '1190'; document.body.appendChild(box); }
+    const fecha = (typeof formatearFechaLegible === 'function' ? formatearFechaLegible(c.fecha) : c.fecha) + (c.horaInicio ? ' · ' + formatearHoraAmPm(c.horaInicio) : '');
+    box.innerHTML = `<div class="modal" style="max-width:440px;">
+        <h2 style="margin:0 0 2px; color:var(--primary);">📋 ${escHtml(titulo || '¿Qué se hará en esa cita?')}</h2>
+        <div style="font-weight:bold; color:var(--primary);">${escHtml(c.paciente)}</div>
+        <div class="odo-sub" style="margin-bottom:10px;">${escHtml(fecha)} · toca lo que harás ese día</div>
+        <div id="phHojaLista" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="button" class="btn-3d" style="flex:1;" onclick="phHojaCerrar(false)">Saltar</button>
+            <button type="button" class="btn-3d pc-prim" style="flex:1;" onclick="phHojaCerrar(true)">Guardar</button>
+        </div>
+    </div>`;
+    box._pend = pend;
+    phHojaPintar();
+    box.style.display = 'flex';
+}
+function phHojaPintar(){
+    const box = document.getElementById('planCitaOverlay'); if(!box || !_phHoja) return;
+    document.getElementById('phHojaLista').innerHTML = (box._pend || []).map(x => { const on = _phHoja.sel.has(x.t.id);
+        return `<button type="button" class="ph-chip ${on ? 'on' : ''}" onclick="phHojaToggle(this.dataset.id)" data-id="${escAttr(x.t.id)}">${on ? '✓ ' : ''}${escHtml(hoyPlanTxt(x.t))}${x.t.prioridad === 'urgente' ? ' ⚠️' : ''}</button>`; }).join('');
+}
+function phHojaToggle(id){ if(!_phHoja) return; if(_phHoja.sel.has(id)) _phHoja.sel.delete(id); else _phHoja.sel.add(id); phHojaPintar(); }
+function phHojaCerrar(guardar){
+    const box = document.getElementById('planCitaOverlay'); if(box) box.style.display = 'none';
+    const h = _phHoja; _phHoja = null;
+    if(guardar && h){
+        const c = citas.find(x => String(x.id) === String(h.id));
+        if(c){
+            const orden = phPlan(c.paciente).map(t => t && t.id).filter(id => id && h.sel.has(id));
+            if(orden.length) c.planHoy = orden; else delete c.planHoy;
+            try{ guardarPlan(c.paciente); }catch(e){}
+            guardarCambioCita(c.paciente);
+            if(orden.length) daToast('Plan guardado: ' + phTextoCita(c), 'ok');
+            try{ if(cobroVis('dayModalOverlay') && selectedDate) openDay(selectedDate); }catch(e){}
+            try{ hoyRender(true); }catch(e){}
+        }
+    }
+    try{ if(typeof cobroPend !== 'undefined' && cobroPend) cobroRevisar(300); }catch(e){}
+}
+function phDesdeOpciones(){
+    const c = citas.find(x => x.id === citaSeleccionadaId); if(!c) return;
+    closeModal('opcionesCitaModal');
+    phPreguntar(c, 'Plan de esta cita');
+}
+(function(){
+    try{ COBRO_FLUJO.push('planCitaOverlay'); }catch(e){}   // el "¿Registrar el pago?" espera a que cierres esta hoja
+    const hic = window.hoyInfoClinica;
+    if(typeof hic === 'function') window.hoyInfoClinica = function(c, grande){
+        const base = hic.apply(this, arguments), ph = phBloque(c);
+        if(!ph) return base;
+        const p = pacientes[c.paciente] || {};
+        return p.ortodoncia ? base + ph : ph;
+    };
+    const gp = window.guardarPlan;
+    if(typeof gp === 'function') window.guardarPlan = function(n){ const r = gp.apply(this, arguments); try{ phActualizarRealizado(n); }catch(e){ console.error(e); } return r; };
+    const he = window.hoyElegir;
+    if(typeof he === 'function') window.hoyElegir = function(id){ const r = he.apply(this, arguments); try{ const c = hoyCita(id); if(c) delete c.realizadoAuto; }catch(e){} return r; };
+    const hf = window.hoyFinalizar;
+    if(typeof hf === 'function') window.hoyFinalizar = function(id, t){ if(t){ try{ const c = hoyCita(id); if(c) delete c.realizadoAuto; }catch(e){} } return hf.apply(this, arguments); };
+    const ba = window.botonesAsistencia;
+    if(typeof ba === 'function') window.botonesAsistencia = function(c){ return phLineaDia(c) + ba.apply(this, arguments); };
+    const aca = window.actualizarCajaAsistencia;
+    if(typeof aca === 'function') window.actualizarCajaAsistencia = function(c){ const r = aca.apply(this, arguments);
+        try{ const b = document.getElementById('btnPlanCita'); if(b){ const n = c && c.paciente, pend = n ? phPlan(n).filter(t => t && !t.hecho).length : 0;
+            b.style.display = pend || (c && c.planHoy && c.planHoy.length) ? 'block' : 'none';
+            b.textContent = c && phTextoCita(c) ? '📋 Plan de esta cita: ' + phTextoCita(c) : '📋 Elegir qué se hará en esta cita'; } }catch(e){} return r; };
+    // Al agendar una cita nueva para alguien con tratamientos pendientes: "¿Qué se hará en esa cita?" (se puede saltar)
+    const gc = window.guardarCita;
+    if(typeof gc === 'function') window.guardarCita = function(){
+        const antes = new Set(citas.map(x => String(x.id)));
+        const r = gc.apply(this, arguments);
+        try{ const nuevas = citas.filter(x => x && !antes.has(String(x.id)));
+            if(nuevas.length === 1 && nuevas[0].fecha >= cxHoy() && phPlan(nuevas[0].paciente).some(t => t && !t.hecho)) phPreguntar(nuevas[0]); }catch(e){ console.error(e); }
+        return r;
+    };
+})();
+</script>
+<script>
+// ===== v158: Indicaciones post-tratamiento (las mismas hojas de SmileFlow) =====
+// Se imprimen con tu encabezado (logo y datos) o se mandan por WhatsApp. Están en Documentos y en Pacientes de hoy (📄 Indicaciones).
+const IX_TEXTO = {
+ "extraccion": {
+  "corto": "Post-extracción",
+  "titulo": "Cuidados Post-Extracción Dental",
+  "icon": "🦷",
+  "items": [
+   "Muerde firmemente la gasa colocada durante <b>30 a 45 minutos</b> sin abrirla constantemente.",
+   "NO escupas, NO succiones con popote y NO te enjuagues fuertemente durante las primeras 24 horas (esto desprende el coágulo).",
+   "Aplica frío externo (compresa o hielo envuelto en tela) <b>15 minutos sí y 15 no</b> durante las primeras 4 horas para reducir inflamación.",
+   "Dieta blanda y fría durante <b>48 horas</b>: gelatinas, yogurt, sopas tibias, papilla. Evita alimentos calientes, picantes o duros.",
+   "NO consumas alcohol ni fumes por al menos <b>72 horas</b> (retrasa la cicatrización y favorece la alveolitis).",
+   "Toma los medicamentos exactamente como te fueron recetados. No te automediques.",
+   "Cepilla normalmente el resto de la boca; en la zona operada, espera 24 horas y hazlo con suavidad.",
+   "Si presentas sangrado abundante, dolor severo después de 3 días o fiebre, contacta de inmediato a tu doctor."
+  ]
+ },
+ "brackets": {
+  "corto": "Cuidados con brackets",
+  "titulo": "Cuidados con tu Aparatología de Ortodoncia (Brackets)",
+  "icon": "😬",
+  "items": [
+   "Es normal sentir presión y molestias de <b>3 a 5 días</b> después de cada ajuste. Puedes tomar el analgésico indicado por tu ortodoncista.",
+   "Si un bracket te lastima la mejilla o lengua, coloca <b>cera de ortodoncia</b> sobre él hasta tu próxima visita.",
+   "<b>Cepillado:</b> después de cada comida con cepillo ortodóncico, mínimo 3 veces al día. Dedica el doble de tiempo de lo habitual.",
+   "Usa <b>cepillo interdental</b> y <b>enhebrador con hilo dental</b> diariamente para limpiar entre brackets y bajo el alambre.",
+   "Evita totalmente: chicles, caramelos masticables, hielos, palomitas sin reventar, nueces, manzanas y zanahorias enteras (córtalas en trozos).",
+   "NO muerdas objetos duros (lápices, uñas, hueso de pollo). Pueden despegar tus brackets y atrasar tu tratamiento.",
+   "Si se despega un bracket o se sale un alambre, NO te lo retires en casa. Llama al consultorio para una cita extraordinaria.",
+   "Acude PUNTUALMENTE a tus citas mensuales. Faltar atrasa meses tu resultado final."
+  ]
+ },
+ "profilaxis": {
+  "corto": "Limpieza (profilaxis)",
+  "titulo": "Cuidados Posteriores a la Limpieza Dental (Profilaxis)",
+  "icon": "🪥",
+  "items": [
+   "Es normal que las encías estén levemente sensibles e inflamadas durante <b>24 a 48 horas</b>.",
+   "Pequeño sangrado al cepillarte los días siguientes es normal; NO suspendas el cepillado, eso empeora la gingivitis.",
+   "Evita alimentos muy fríos, muy calientes, ácidos (limón, naranja, piña) o picantes durante las primeras 24 horas.",
+   "Usa el cepillo de cerdas <b>suaves</b> con técnica circular, sin presionar excesivamente.",
+   "Usa hilo dental TODOS los días, una vez al día como mínimo, preferentemente antes de dormir.",
+   "Enjuague antiséptico (clorhexidina al 0.12%) si fue recomendado: 1 vez al día durante 7 días, sin diluir.",
+   "Mantén tu próxima cita de limpieza en <b>6 meses</b> para conservar la salud de tus encías.",
+   "Si percibes mal aliento persistente, sangrado abundante o movilidad dental, comunícate con nosotros."
+  ]
+ },
+ "operatoria": {
+  "corto": "Resinas (operatoria)",
+  "titulo": "Cuidados Post-Obturación (Resina / Empaste)",
+  "icon": "🦷",
+  "items": [
+   "La resina queda <b>completamente endurecida</b> al salir del consultorio: puedes comer inmediatamente, evitando solo la zona si fue usada anestesia.",
+   "Si recibiste anestesia, espera de <b>2 a 3 horas</b> para comer y evita morderte mejilla o labio (especial cuidado con niños).",
+   "Es normal sentir sensibilidad al frío, calor o dulces durante <b>5 a 14 días</b>. Si persiste más de 3 semanas, llámanos.",
+   "Si sientes que la resina queda \"alta\" al morder (que tope antes que los otros dientes), regresa para ajustarla. NO la dejes así.",
+   "Evita alimentos muy duros (hielo, hueso, caramelo macizo) y muy pegajosos (chicle, caramelo suave) por <b>24 horas</b>.",
+   "Cepilla normalmente desde el primer día. Usa hilo dental con cuidado, sin tirones bruscos hacia arriba.",
+   "Reduce el consumo de azúcares y refrescos para evitar nuevas caries en otras piezas.",
+   "Acude a revisión cada 6 meses: revisaremos el pulido y sellado de tu resina."
+  ]
+ },
+ "blanqueamiento": {
+  "corto": "Post-blanqueamiento",
+  "titulo": "Cuidados Post-Blanqueamiento Dental",
+  "icon": "✨",
+  "items": [
+   "Durante las primeras <b>48 horas</b> sigue una dieta blanca: pollo, arroz, pasta sin salsa, leche, queso blanco, plátano, papa.",
+   "EVITA estrictamente por 48 horas: café, té, vino tinto, refrescos de cola, salsa de tomate, mostaza, curry, betabel, mora azul.",
+   "NO fumes durante al menos <b>72 horas</b> (la nicotina mancha el esmalte poroso y revierte el blanqueamiento).",
+   "Es normal sentir <b>sensibilidad al frío</b> durante 24 a 72 horas. Usa pasta para dientes sensibles (Sensodyne, Colgate Sensitive).",
+   "Cepilla con agua tibia, no fría, durante los primeros días.",
+   "Evita enjuagues bucales con colorantes (rojos, azules, morados). Usa solo enjuagues transparentes o agua con sal.",
+   "Para mantener el resultado: visita al dentista para limpieza profesional cada <b>6 meses</b>.",
+   "Si la sensibilidad persiste más de 5 días o es muy intensa, contacta a tu doctor."
+  ]
+ },
+ "protesis_removible": {
+  "corto": "Prótesis removible",
+  "titulo": "Cuidados de tu Prótesis Removible",
+  "icon": "🦷",
+  "items": [
+   "Los primeros días es <b>normal</b> sentir la prótesis voluminosa, salivar más y notar cambios al hablar. Tu boca se adapta en <b>1 a 3 semanas</b>.",
+   "Empieza con <b>alimentos blandos y cortados en trozos pequeños</b>. Mastica con los dos lados a la vez para que la prótesis no se ladee.",
+   "Practica leer en voz alta unos minutos al día: la pronunciación se normaliza mucho más rápido.",
+   "<b>Retírala para dormir</b>, salvo que te indiquemos lo contrario. Los tejidos necesitan descansar y así evitas lesiones e infecciones.",
+   "Guárdala en un recipiente <b>con agua</b> (nunca caliente) cuando no la uses, para que no se deforme ni se reseque.",
+   "Límpiala <b>después de cada comida</b>: cepillo especial para prótesis y jabón neutro. <b>No uses pasta dental común</b>, la raya y acumula manchas.",
+   "Cepilla también tus encías, paladar y lengua, y los dientes que te queden: la higiene de la boca es igual de importante.",
+   "Si tienes ganchos, colócala y retírala <b>con los dedos, nunca mordiéndola</b>: se doblan o se fracturan.",
+   "Si aparece una llaga o un punto que roza, <b>no la ajustes tú</b>. Suspende su uso unas horas y acude a consulta para el ajuste.",
+   "Con el tiempo el hueso cambia y la prótesis puede aflojarse: acude a <b>revisión al menos una vez al año</b> para valorar rebase o cambio.",
+   "Nunca la repares por tu cuenta ni uses pegamentos: puedes dañarla de forma irreversible y lastimar tus tejidos."
+  ]
+ }
+};
+const IX_ORDEN = ["extraccion", "brackets", "profilaxis", "operatoria", "blanqueamiento", "protesis_removible"];
+const IX_CSS = `<style>.ix-px{ background:#f4f8fc; border-left:4px solid #124578; padding:7px 12px; margin:10px 0 12px; font-size:10.5pt; } .ix-px b{ color:#124578; }
+    ol.ix{ margin:4px 0 0 22px; padding:0; font-size:11.5pt; line-height:1.5; } ol.ix li{ margin-bottom:9px; padding-left:4px; } ol.ix li::marker{ color:#124578; font-weight:bold; }
+    .ix-urg{ margin-top:16px; border-top:2px solid #124578; padding-top:8px; font-size:10pt; color:#2d3748; text-align:center; }</style>`;
+function ixCuerpo(k){
+    return function(n){
+        const d = IX_TEXTO[k], e = escHtml; if(!d) return '';
+        const f = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        return `${IX_CSS}<h1>${e(d.icon + ' ' + d.titulo)}</h1>
+            <div class="ix-px"><b>Paciente:</b> ${e(n)} &nbsp;&nbsp; <b>Fecha:</b> ${f}</div>
+            <ol class="ix">${d.items.map(it => `<li>${it}</li>`).join('')}</ol>
+            <div class="ix-urg"><b>¿Dudas o una urgencia?</b> Llámanos o escríbenos por WhatsApp al ${e(PC_DR.tel)}${PC_DR.correo ? ' · ' + e(PC_DR.correo) : ''}.<br><i>Conserva esta hoja y consúltala los próximos días.</i></div>`;
+    };
+}
+IX_ORDEN.forEach(k => { PC_DOCS['ix_' + k] = [IX_TEXTO[k].titulo, ixCuerpo(k)]; });
+// La que corresponde a lo de hoy (lo que se hizo, el plan de hoy o el motivo de la cita)
+function ixSugeridas(n){
+    const hoy = cxHoy(), c = citas.filter(x => x && x.paciente === n && x.fecha === hoy && x.estado !== 'status-red').pop();
+    if(!c) return [];
+    const t = normTxt([c.realizado, typeof phTextoCita === 'function' ? phTextoCita(c) : '', c.motivo].filter(Boolean).join(' '));
+    const r = [];
+    if(/extrac|exodon|cirug|tercer/.test(t)) r.push('extraccion');
+    if(/coloca|bracket/.test(t)) r.push('brackets');
+    if(/limpieza|profilax/.test(t)) r.push('profilaxis');
+    if(/resina|obtura|empaste|operator/.test(t)) r.push('operatoria');
+    if(/blanque/.test(t)) r.push('blanqueamiento');
+    if(/protesis|dentadura|placa total|removible/.test(t)) r.push('protesis_removible');
+    return r;
+}
+function ixPintar(){
+    const body = document.getElementById('docsBody'), n = docsN; if(!body || !n || !pacientes[n]) return;
+    const h = pcHC(n) || {}, d = h.docs || {}, sug = ixSugeridas(n), e = escHtml;
+    const orden = sug.concat(IX_ORDEN.filter(k => sug.indexOf(k) < 0));
+    const cuando = k => d['ix_' + k] ? ' · impresa el ' + new Date(d['ix_' + k]).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '';
+    let sec = document.getElementById('ixSec');
+    if(!sec){ sec = document.createElement('div'); sec.id = 'ixSec'; body.appendChild(sec); }
+    sec.innerHTML = `<h3 style="margin:18px 0 4px; color:var(--primary);">📄 Indicaciones post-tratamiento</h3>
+        <div class="odo-sub" style="margin-bottom:6px;">Una hoja con tu logo y tus datos, o el mismo texto por WhatsApp.</div>
+        ${orden.map(k => { const x = IX_TEXTO[k], s = sug.indexOf(k) >= 0;
+            return `<div class="doc-fila ix-fila ${s ? 'ix-sug' : ''}"><div style="flex:1; min-width:0;"><b>${x.icon} ${e(x.corto)}</b>${s ? ' <i class="ix-hoy">⭐ Hoy</i>' : ''}<small style="display:block; color:var(--text-muted);">${x.items.length} indicaciones${cuando(k)}</small></div>
+                <button type="button" class="esc-mini" onclick="pcImprimirDocs(['ix_${k}'], docsN)">🖨️ Imprimir</button><button type="button" class="esc-mini ix-wa" onclick="ixWhatsApp('${k}', docsN)">WhatsApp</button></div>`; }).join('')}`;
+}
+function ixWhatsApp(k, n){
+    const x = IX_TEXTO[k], p = pacientes[n]; if(!x || !p) return;
+    if(!p.telefono){ alert(n + ' no tiene teléfono registrado.'); return; }
+    const items = x.items.map((it, i) => (i + 1) + '. ' + it.replace(/<[^>]+>/g, '')).join('\n\n');
+    const msg = `${x.icon} *${x.titulo}*\n_Indicaciones de Dentilike_\n\nHola *${n}* 👋, te compartimos los cuidados que debes seguir:\n\n${items}\n\n———\n👨‍⚕️ *${PC_DR.nombre}*\n${PC_DR.esp}\nCéd. Prof. ${PC_DR.cedP}${PC_DR.cedE ? '\nCéd. Esp. ' + PC_DR.cedE : ''}\n📞 ${PC_DR.tel}`;
+    abrirWa(p.telefono, msg);
+}
+function ixAbrir(n){
+    docsAbrir(n);
+    setTimeout(() => { const s = document.getElementById('ixSec'); if(s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+}
+(function(){
+    const dp = window.docsPintar;
+    if(typeof dp === 'function') window.docsPintar = function(){ const r = dp.apply(this, arguments); try{ ixPintar(); }catch(e){ console.error(e); } return r; };
 })();
 </script>
 </body>
