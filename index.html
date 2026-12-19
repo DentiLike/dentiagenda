@@ -574,6 +574,22 @@
         #hoyModal.hoy-est-D .hoy-fin-ops button.ag { border-color: #6ee7d8; background: #12302f; }
         .hoy-fin-dlg { max-height: calc(100vh - 32px); overflow-y: auto; max-width: 820px; }
         .hoy-fin-ops button.on { background: #46c3b6; border-color: #46c3b6; color: #fff; } .hoy-fin-ops button.on i { background: #fff !important; }
+        .tx-tabs { display: flex; gap: 6px; background: #eef3f9; border-radius: 16px; padding: 5px; margin-bottom: 14px; }
+        .tx-tabs button { flex: 1; border: 0; background: transparent; color: #124578; border-radius: 12px; padding: 11px 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+        .tx-tabs button.on { background: #fff; box-shadow: 0 2px 8px rgba(18, 69, 120, .15); } .tx-tabs button b { display: inline-block; min-width: 22px; background: #46c3b6; color: #fff; border-radius: 99px; font-size: .8rem; padding: 2px 6px; margin-left: 4px; }
+        .tx-cuerpo { min-height: 120px; } .tx-fases button { font-size: .98rem !important; }
+        .tx-res { margin-top: 16px; padding: 10px 14px; background: #f6f9fc; border-radius: 12px; font-size: .98rem; color: #5a6b85; } .tx-res b { color: #124578; }
+        .tx-nota { width: 100%; box-sizing: border-box; border: 2px solid #d3deea; border-radius: 14px; padding: 10px 12px; font-size: 1rem; font-family: inherit; resize: vertical; }
+        .tx-al { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 600; } .tx-al input { width: 90px; border: 2px solid #d3deea; border-radius: 12px; padding: 9px 10px; font-size: 1.1rem; font-weight: 700; text-align: center; }
+        .pr-pill em { font-style: normal; opacity: .75; font-weight: 600; } .pr-barra { display: block; height: 8px; background: rgba(18, 69, 120, .15); border-radius: 6px; overflow: hidden; margin-top: 6px; } .pr-barra i { display: block; height: 100%; background: #46c3b6; }
+        .pr-nota { display: block; font-size: .85rem; font-weight: 500; margin-top: 4px; opacity: .85; }
+        #hoyModal.hoy-est-D .tx-tabs { background: #0f1923; } #hoyModal.hoy-est-D .tx-tabs button { color: #e3eaf2; } #hoyModal.hoy-est-D .tx-tabs button.on { background: #1f2f40; }
+        #hoyModal.hoy-est-D .tx-res { background: #0f1923; color: #9fb0c4; } #hoyModal.hoy-est-D .tx-res b { color: #fff; }
+        #hoyModal.hoy-est-D .tx-nota, #hoyModal.hoy-est-D .tx-al input { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        .mot-chips { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; } .mot-chips > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .mot-chips span { width: 78px; font-size: .72rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); }
+        .mot-chips button { border: 1.5px solid #c9d6e6; background: #fff; color: var(--primary); border-radius: 99px; padding: 6px 11px; font-size: .82rem; font-weight: bold; cursor: pointer; }
+        .mot-chips button.on { background: #46c3b6; border-color: #46c3b6; color: #fff; }
         .hoy-fin-sn { display: flex; gap: 10px; } .hoy-fin-sn button { min-width: 110px; border: 2px solid #d3deea; background: #fff; color: #1e2b3c; border-radius: 99px; padding: 10px 20px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
         .hoy-fin-sn button.on { background: #124578; border-color: #124578; color: #fff; }
         .hoy-fin-dts { margin-top: 12px; background: #f6f9fc; border-radius: 16px; padding: 12px; }
@@ -3930,7 +3946,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v158';
+        const DA_VERSION = 'v159';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -14008,6 +14024,235 @@ function ixAbrir(n){
 (function(){
     const dp = window.docsPintar;
     if(typeof dp === 'function') window.docsPintar = function(){ const r = dp.apply(this, arguments); try{ ixPintar(); }catch(e){ console.error(e); } return r; };
+})();
+</script>
+<script>
+// ===== v159: "Terminar consulta" por apartados: Odontología general · Prótesis · Ortodoncia =====
+// Los mismos nombres se usan como motivo al agendar (botones debajo de "Motivo").
+const TX_GEN = [
+    { k: 'val', n: 'Valoración' },
+    { k: 'pro', n: 'Profilaxis' },
+    { k: 'res', n: 'Obturación con resina', d: 1, plan: /resina|obtura|empaste/ },
+    { k: 'exo', n: 'Exodoncia', d: 1, plan: /extrac|exodon/ },
+    { k: 'endo', n: 'Endodoncia', d: 1, plan: /endodon/ }
+];
+const TX_PRO = {
+    removible: { n: 'Prótesis removible', f: ['Impresiones', 'Prueba de estructura', 'Prueba de dientes en cera', 'Entrega', 'Ajuste'] },
+    fija: { n: 'Prótesis fija', f: ['Preparación y provisional', 'Impresión', 'Prueba', 'Cementación', 'Control'] },
+    total: { n: 'Prótesis total', f: ['Impresiones preliminares', 'Impresión final', 'Registro de mordida', 'Prueba en cera', 'Entrega', 'Ajustes'] }
+};
+function txColoc(a){ const b = colocNombre(); return a === 'sup' ? b + ' superiores' : a === 'inf' ? b + ' inferiores' : b + ' superiores e inferiores'; }
+const TX_ORT_AJ = 'Ajuste de ortodoncia', TX_ORT_RE = 'Recementado de bracket', TX_ORT_AL = 'Alineadores';
+function txDientesTxt(L){ L = (L || []).map(String); return L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : (L[0] || ''); }
+function txGuardarPac(){ try{ localStorage.setItem('denti_pacientes_v16', JSON.stringify(pacientes)); }catch(e){} guardarAgendaEnNube(); }
+
+// ---------- Prótesis: fase en la que va el paciente ----------
+function prEstado(p){ return (p && p.protesis && typeof p.protesis === 'object') ? p.protesis : {}; }
+function prActivas(p){ const s = prEstado(p); return Object.keys(TX_PRO).filter(t => s[t] && Number.isInteger(s[t].fase)); }
+function prBloque(c){
+    const p = pacientes[c.paciente] || {}, act = prActivas(p); if(!act.length) return '';
+    return act.map(t => { const d = TX_PRO[t], s = prEstado(p)[t], n = d.f.length, f = Math.min(s.fase, n - 1), sig = d.f[f + 1];
+        const nota = (s.hist || []).slice().reverse().find(h => h && h.nota);
+        return `<div class="hoy-arcos"><span class="hoy-pill pr-pill"><small>${hoyEsc(d.n)}</small>Va en: ${hoyEsc(d.f[f])}${sig ? ` <em>→ sigue: ${hoyEsc(sig)}</em>` : ' <em>✓ terminada</em>'}
+            <span class="pr-barra"><i style="width:${Math.round((f + 1) / n * 100)}%"></i></span>${nota ? `<span class="pr-nota">📝 ${hoyEsc(nota.nota)}</span>` : ''}</span></div>`; }).join('');
+}
+
+// ---------- Ventana ----------
+let hoyFin2 = null;   // { tab, gen: {k: [dientes]}, otro, pro: { tipo, fase, nota }, ort: { coloc: [], aj, re, dientes: [], al, alN, alT } }
+function txNuevoEstado(c){
+    const p = pacientes[c.paciente] || {}, S = { tab: p.ortodoncia ? 'ort' : 'gen', gen: {}, otro: '', pro: { tipo: '', fase: -1, nota: '' }, ort: { coloc: [], aj: false, re: false, dientes: [], al: false, alN: '', alT: '' } };
+    const m = normTxt(c.motivo || '');
+    // Lo agendado ya viene marcado
+    TX_GEN.forEach(g => { if(m.includes(normTxt(g.n)) || (g.k === 'exo' && /extrac/.test(m)) || (g.k === 'res' && /resina/.test(m))) S.gen[g.k] = []; });
+    if(typeof esMotivoColocacion === 'function' && esMotivoColocacion(c.motivo || '')){ const su = /superior/.test(m), inf = /inferior/.test(m); S.ort.coloc = su && inf ? ['sup', 'inf'] : su ? ['sup'] : inf ? ['inf'] : []; }
+    if(/ajuste/.test(m)) S.ort.aj = true;
+    if(/recement|recoloc/.test(m)) S.ort.re = true;
+    if(/alineador/.test(m)) S.ort.al = true;
+    Object.keys(TX_PRO).forEach(t => { if(m.includes(normTxt(TX_PRO[t].n))) S.pro.tipo = t; });
+    if(!S.pro.tipo && /protesis/.test(m)){ const a = prActivas(p); if(a.length) S.pro.tipo = a[0]; }
+    if(S.pro.tipo){ S.pro.fase = txFaseSugerida(p, S.pro.tipo); S.tab = 'pro'; }
+    else if(Object.keys(S.gen).length && !(S.ort.coloc.length || S.ort.aj || S.ort.re || S.ort.al)) S.tab = 'gen';
+    // Plan de hoy: los tratamientos con dientes ya vienen marcados
+    try{ (typeof phItems === 'function' ? phItems(c) : []).forEach(x => { if(x.t.hecho) return; const tt = normTxt(x.t.tipo || ''), d = String(x.t.diente || '').trim();
+        const g = TX_GEN.find(g => g.plan && g.plan.test(tt)); if(!g) return; S.gen[g.k] = S.gen[g.k] || []; if(d && S.gen[g.k].indexOf(d) < 0) S.gen[g.k].push(d); if(S.tab !== 'pro') S.tab = 'gen'; }); }catch(e){}
+    // Alineadores: el que sigue
+    const al = p.alineadores || {}; if(al.actual) S.ort.alN = String((parseInt(al.actual, 10) || 0) + 1); if(al.total) S.ort.alT = String(al.total);
+    return S;
+}
+function txFaseSugerida(p, tipo){ const s = prEstado(p)[tipo], n = TX_PRO[tipo].f.length; return s && Number.isInteger(s.fase) ? Math.min(s.fase + 1, n - 1) : 0; }
+// Texto de "Se hizo" (la colocación va primero para que cuente como colocación)
+function txTexto(S){
+    const L = [], o = S.ort;
+    if(o.coloc.length) L.push(txColoc(o.coloc.length === 2 ? 'ambas' : o.coloc[0]));
+    if(o.aj) L.push(TX_ORT_AJ);
+    if(o.re) L.push(TX_ORT_RE + (o.dientes.length ? ' ' + txDientesTxt(o.dientes) : ''));
+    if(o.al) L.push(TX_ORT_AL + (o.alN ? ' (' + o.alN + (o.alT ? ' de ' + o.alT : '') + ')' : ''));
+    TX_GEN.forEach(g => { if(S.gen[g.k]) L.push(g.n + (S.gen[g.k].length ? ' ' + txDientesTxt(S.gen[g.k]) : '')); });
+    if(S.otro) L.push(S.otro);
+    if(S.pro.tipo && S.pro.fase >= 0) L.push(TX_PRO[S.pro.tipo].n + ': ' + TX_PRO[S.pro.tipo].f[S.pro.fase]);
+    return L.join(' + ');
+}
+function txFalta(S){
+    if(S.ort.re && !S.ort.dientes.length) return 'Elija los dientes del recementado';
+    if(S.ort.al && !S.ort.alN) return 'Escriba el número de alineador';
+    if(S.pro.tipo && S.pro.fase < 0) return 'Elija la fase de la prótesis';
+    return '';
+}
+function txCuenta(S, tab){
+    if(tab === 'gen') return Object.keys(S.gen).length + (S.otro ? 1 : 0);
+    if(tab === 'pro') return S.pro.tipo && S.pro.fase >= 0 ? 1 : 0;
+    const o = S.ort; return o.coloc.length + (o.aj ? 1 : 0) + (o.re ? 1 : 0) + (o.al ? 1 : 0);
+}
+function txPicker(sel, fn, g){
+    const fila = ds => ds.map(d => { const on = sel.includes(String(d)), gar = g && hoyDienteEnGarantia(g, d);
+        return `<button class="hoy-d ${on ? 'on' : ''} ${gar ? 'gar' : ''}" onclick="${fn}('${d}')">${d}</button>`; }).join('');
+    return `<div class="hoy-fin-dts"><div class="hoy-fin-arc"><span>Superior</span><div>${fila([18,17,16,15,14,13,12,11])}<i></i>${fila([21,22,23,24,25,26,27,28])}</div></div>
+        <div class="hoy-fin-arc"><span>Inferior</span><div>${fila([48,47,46,45,44,43,42,41])}<i></i>${fila([31,32,33,34,35,36,37,38])}</div></div></div>`;
+}
+function hoyFinDialogo(){
+    const c = hoyFinId ? hoyCita(hoyFinId) : null; if(!c) return '';
+    if(!hoyFin2 || hoyFin2._id !== String(c.id)){ hoyFin2 = txNuevoEstado(c); hoyFin2._id = String(c.id); }
+    const S = hoyFin2, p = pacientes[c.paciente] || {}, id = hoyEsc(String(c.id)), e = hoyEsc;
+    const col = n => (typeof colorDeCita === 'function' && colorDeCita(n)) || '#46c3b6';
+    const chip = (on, fn, txt, color) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${color ? `<i style="background:${color}"></i>` : ''}${e(txt)}</button>`;
+    let cuerpo = '';
+    if(S.tab === 'gen'){
+        cuerpo = `<div class="hoy-fin-p">Puede elegir varios</div><div class="hoy-fin-ops">${TX_GEN.map(g => chip(!!S.gen[g.k], `txGen('${g.k}')`, g.n, col(g.n))).join('')}${chip(!!S.otro, 'txOtro()', S.otro ? 'Otro: ' + S.otro : 'Otro…')}</div>`
+            + TX_GEN.filter(g => g.d && S.gen[g.k]).map(g => `<div class="hoy-fin-p" style="margin-top:14px">${e(g.n)}: ¿en qué dientes? <small style="font-weight:normal; color:#5a6b85;">(opcional)</small></div>${txPicker(S.gen[g.k], 'txGenD_' + g.k)}`).join('');
+    } else if(S.tab === 'pro'){
+        const a = prActivas(p);
+        cuerpo = `<div class="hoy-fin-p">Tipo de prótesis</div><div class="hoy-fin-ops">${Object.keys(TX_PRO).map(t => chip(S.pro.tipo === t, `txProTipo('${t}')`, TX_PRO[t].n.replace('Prótesis ', '').replace(/^./, x => x.toUpperCase()) + (a.indexOf(t) >= 0 ? ' · en proceso' : ''))).join('')}</div>`;
+        if(S.pro.tipo){
+            const d = TX_PRO[S.pro.tipo], s = prEstado(p)[S.pro.tipo];
+            cuerpo += `<div class="hoy-fin-p" style="margin-top:16px">¿Qué fase se hizo hoy?${s && Number.isInteger(s.fase) ? ` <small style="font-weight:normal; color:#5a6b85;">(iba en: ${e(d.f[s.fase])})</small>` : ''}</div>
+                <div class="hoy-fin-ops tx-fases">${d.f.map((f, i) => chip(S.pro.fase === i, `txProFase(${i})`, (i + 1) + '. ' + f)).join('')}</div>
+                <div class="hoy-fin-p" style="margin-top:16px">Nota <small style="font-weight:normal; color:#5a6b85;">(opcional: color, ajustes, lo que quedó pendiente…)</small></div>
+                <textarea class="tx-nota" rows="2" oninput="txProNota(this.value)" placeholder="Ej. color A2, ajustar gancho del 34">${e(S.pro.nota)}</textarea>`;
+        }
+    } else {
+        const o = S.ort, g = hoyGarantias(c.paciente, c.id);
+        cuerpo = `<div class="hoy-fin-p">Puede elegir varios</div><div class="hoy-fin-ops">
+            ${chip(o.coloc.includes('sup'), "txColocT('sup')", txColoc('sup'), col(txColoc('sup')))}${chip(o.coloc.includes('inf'), "txColocT('inf')", txColoc('inf'), col(txColoc('inf')))}
+            ${chip(o.aj, "txOrt('aj')", TX_ORT_AJ, col(TX_ORT_AJ))}${chip(o.re, "txOrt('re')", TX_ORT_RE, col(TX_ORT_RE))}${chip(o.al, "txOrt('al')", TX_ORT_AL, col(TX_ORT_AL))}</div>`;
+        if(o.coloc.length) cuerpo += `<div class="hoy-fin-gnota" style="margin-top:8px">Inicia la garantía de 48 h de ${o.coloc.length === 2 ? 'las dos arcadas' : o.coloc[0] === 'sup' ? 'la arcada superior' : 'la arcada inferior'}.</div>`;
+        if(o.re){ const enGar = o.dientes.filter(d => hoyDienteEnGarantia(g, d));
+            cuerpo += `<div class="hoy-fin-p" style="margin-top:14px">¿Qué brackets se recementaron?</div>${txPicker(o.dientes, 'txReD', g)}
+                <div class="hoy-fin-gar">${o.dientes.length ? 'Recementados: <b>' + o.dientes.join(', ') + '</b>' : 'Toque los dientes'}${enGar.length ? ` · <span class="hoy-fin-gok">En garantía de 48 h: ${enGar.join(', ')}</span>` : ''}</div>
+                ${g.length ? '<div class="hoy-fin-gnota">Con borde verde: dientes dentro de las 48 h de garantía.</div>' : ''}`; }
+        if(o.al) cuerpo += `<div class="hoy-fin-p" style="margin-top:14px">¿Qué alineador se entregó?</div>
+            <div class="tx-al">Alineador <input type="number" min="1" inputmode="numeric" value="${e(o.alN)}" oninput="txAl('alN', this.value)"> de <input type="number" min="1" inputmode="numeric" value="${e(o.alT)}" oninput="txAl('alT', this.value)" placeholder="total"></div>`;
+    }
+    const tabs = [['gen', '🦷 Odontología general'], ['pro', '🦷 Prótesis'], ['ort', '😁 Ortodoncia']].map(([k, t]) => { const n = txCuenta(S, k);
+        return `<button class="${S.tab === k ? 'on' : ''}" onclick="txTab('${k}')">${t}${n ? ` <b>${n}</b>` : ''}</button>`; }).join('');
+    const txt = txTexto(S), falta = txFalta(S);
+    return `<div class="hoy-fin-fondo" onclick="if(event.target === this) hoyFinCancelar()"><div class="hoy-fin-dlg">
+        <div class="hoy-fin-t">Terminar consulta</div>
+        <div class="hoy-fin-n">${e(c.paciente)}</div>
+        <div class="hoy-fin-p">¿Qué se le realizó hoy?</div>
+        <div class="tx-tabs">${tabs}</div>
+        <div class="tx-cuerpo">${cuerpo}</div>
+        <div class="tx-res">${txt ? 'Se registra: <b>' + e(txt) + '</b>' : 'Todavía no eliges nada'}</div>
+        <div class="hoy-fin-pie"><button onclick="hoyFinCancelar()">Cancelar</button>
+            ${txt ? `<button class="hoy-fin-ok" ${falta ? 'disabled' : ''} onclick="txConfirmar('${id}')">${falta ? e(falta) : 'Terminar consulta'}</button>`
+                  : `<button onclick="hoyFinalizar('${id}', '')">Terminar sin elegir</button>`}</div>
+    </div></div>`;
+}
+function txRender(){ try{ hoyRender(true); }catch(e){} }
+function txTab(k){ if(hoyFin2){ hoyFin2.tab = k; txRender(); } }
+function txGen(k){ if(!hoyFin2) return; if(hoyFin2.gen[k]) delete hoyFin2.gen[k]; else hoyFin2.gen[k] = []; txRender(); }
+function txGenDiente(k, d){ const L = hoyFin2 && hoyFin2.gen[k]; if(!L) return; const i = L.indexOf(String(d)); if(i >= 0) L.splice(i, 1); else L.push(String(d)); txRender(); }
+TX_GEN.forEach(g => { if(g.d) window['txGenD_' + g.k] = d => txGenDiente(g.k, d); });
+function txOtro(){ if(!hoyFin2) return; if(hoyFin2.otro){ hoyFin2.otro = ''; txRender(); return; } const t = prompt('¿Qué tratamiento se realizó?', ''); if(t == null || !t.trim()) return; hoyFin2.otro = t.trim(); txRender(); }
+function txProTipo(t){ if(!hoyFin2) return; const P = hoyFin2.pro, c = hoyCita(hoyFin2._id); if(P.tipo === t){ P.tipo = ''; P.fase = -1; } else { P.tipo = t; P.fase = txFaseSugerida(pacientes[(c || {}).paciente] || {}, t); } txRender(); }
+function txProFase(i){ if(hoyFin2){ hoyFin2.pro.fase = hoyFin2.pro.fase === i ? -1 : i; txRender(); } }
+function txProNota(v){ if(hoyFin2) hoyFin2.pro.nota = v; }
+function txColocT(a){ if(!hoyFin2) return; const L = hoyFin2.ort.coloc, i = L.indexOf(a); if(i >= 0) L.splice(i, 1); else L.push(a); L.sort((x, y) => x === 'sup' ? -1 : 1); txRender(); }
+function txOrt(k){ if(!hoyFin2) return; hoyFin2.ort[k] = !hoyFin2.ort[k]; if(k === 're' && !hoyFin2.ort.re) hoyFin2.ort.dientes = []; txRender(); }
+function txReD(d){ if(!hoyFin2) return; const L = hoyFin2.ort.dientes, i = L.indexOf(String(d)); if(i >= 0) L.splice(i, 1); else L.push(String(d)); L.sort((a, b) => a.localeCompare(b)); txRender(); }
+function txAl(k, v){ if(!hoyFin2) return; hoyFin2.ort[k] = String(v || '').replace(/\D/g, '');   // sin repintar para no perder el foco
+    const r = document.querySelector('.hoy-fin-dlg .tx-res'); if(r) r.innerHTML = 'Se registra: <b>' + hoyEsc(txTexto(hoyFin2)) + '</b>';
+    const ok = document.querySelector('.hoy-fin-dlg .hoy-fin-ok'); if(ok){ const f = txFalta(hoyFin2); ok.disabled = !!f; ok.textContent = f || 'Terminar consulta'; } }
+function txConfirmar(id){
+    const S = hoyFin2, c = hoyCita(id); if(!S || !c) return;
+    if(txFalta(S)) return;
+    const n = c.paciente, p = pacientes[n] || {}, txt = txTexto(S), hoy = fechaAISO(new Date());
+    let tocaPac = false;
+    // Ortodoncia: colocación (garantía por arcada) y recementado (garantía por diente)
+    if(S.ort.coloc.length){ c.colocArcada = S.ort.coloc.length === 2 ? 'ambas' : S.ort.coloc[0]; delete c.sinGarantia; } else delete c.colocArcada;
+    if(S.ort.re && S.ort.dientes.length){ const g = hoyGarantias(n, c.id); c.recol = S.ort.dientes.slice(); c.recolT = Date.now();
+        const gar = c.recol.filter(d => hoyDienteEnGarantia(g, d)); if(gar.length) c.recolGarantia = gar; else delete c.recolGarantia; }
+    else { delete c.recol; delete c.recolT; delete c.recolGarantia; }
+    if(S.ort.al && S.ort.alN){ p.alineadores = { actual: parseInt(S.ort.alN, 10), total: S.ort.alT ? parseInt(S.ort.alT, 10) : ((p.alineadores || {}).total || null), fecha: hoy }; c.alineador = p.alineadores.actual; tocaPac = true; }
+    // Prótesis: fase en el paciente (con historial y nota)
+    if(S.pro.tipo && S.pro.fase >= 0){
+        const est = Object.assign({}, prEstado(p)), prev = est[S.pro.tipo] || {}, nota = String(S.pro.nota || '').trim();
+        const hist = Array.isArray(prev.hist) ? prev.hist.slice() : []; hist.push(Object.assign({ fecha: hoy, fase: S.pro.fase, cita: c.id }, nota ? { nota } : {}));
+        est[S.pro.tipo] = { fase: S.pro.fase, t: Date.now(), hist }; p.protesis = est;
+        c.protesis = Object.assign({ tipo: S.pro.tipo, fase: S.pro.fase }, nota ? { nota } : {}); tocaPac = true;
+    } else delete c.protesis;
+    // Odontología general: palomear en el plan lo que se hizo (mismo tratamiento y diente)
+    let tocaPlan = false;
+    TX_GEN.forEach(g => { const ds = S.gen[g.k]; if(!g.plan || !ds || !ds.length || !Array.isArray(p.plan)) return;
+        p.plan.forEach((t, i) => { if(!t || t.hecho || !g.plan.test(normTxt(t.tipo || '')) || ds.indexOf(String(t.diente || '').trim()) < 0) return;
+            t.hecho = true; tocaPlan = true; try{ hoyHechosHoy.add(n + '|' + i); }catch(e){} try{ odoPlanHecho(n, t); }catch(e){} }); });
+    if(tocaPlan){ try{ guardarPlan(n); tocaPac = false; }catch(e){} }
+    if(tocaPac) txGuardarPac();
+    hoyFin2 = null;
+    hoyFinalizar(id, txt);
+}
+// Al abrir/cancelar la ventana se empieza de cero
+(function(){
+    const ht = window.hoyTerminar; if(typeof ht === 'function') window.hoyTerminar = function(){ hoyFin2 = null; return ht.apply(this, arguments); };
+    const hc = window.hoyFinCancelar; if(typeof hc === 'function') window.hoyFinCancelar = function(){ hoyFin2 = null; return hc.apply(this, arguments); };
+    // Recuadro de prótesis en Pacientes de hoy
+    const hic = window.hoyInfoClinica;
+    if(typeof hic === 'function') window.hoyInfoClinica = function(c){ const base = hic.apply(this, arguments), pr = prBloque(c); return pr ? base + pr : base; };
+    // "Exodoncia" toma el color y la duración de "Extracción"
+    const sin = m => { const t = normTxt(m || ''); return /exodon/.test(t) && !/extrac/.test(t) ? m + ' Extracción' : m; };
+    const cdc = window.colorDeCita; if(typeof cdc === 'function') window.colorDeCita = function(m){ return cdc.call(this, sin(m)); };
+    const ddm = window.duracionDeMotivo; if(typeof ddm === 'function') window.duracionDeMotivo = function(m){ return ddm.call(this, sin(m)); };
+})();
+
+// ---------- Motivo al agendar: los mismos apartados ----------
+function motPartes(){ const v = (document.getElementById('motivo') || {}).value || ''; return v.split(' + ').map(x => x.trim()).filter(Boolean); }
+function motToggle(nombre){
+    const inp = document.getElementById('motivo'); if(!inp) return;
+    let L = motPartes(); const k = normTxt(nombre).trim(), i = L.findIndex(x => normTxt(x).trim() === k);
+    const amb = normTxt(txColoc('ambas')).trim(), ia = L.findIndex(x => normTxt(x).trim() === amb);
+    if(i < 0 && ia >= 0 && esMotivoColocacion(nombre)) L.splice(ia, 1, normTxt(nombre).trim() === normTxt(txColoc('sup')).trim() ? txColoc('inf') : txColoc('sup'));   // quitar una arcada de "las dos"
+    else if(i >= 0) L.splice(i, 1);
+    else {
+        // una sola prótesis a la vez; colocación siempre primero
+        if(/protesis/.test(k)) L = L.filter(x => !/protesis/.test(normTxt(x)));
+        if(typeof esMotivoColocacion === 'function' && esMotivoColocacion(nombre)) L.unshift(nombre); else L.push(nombre);
+    }
+    // superior + inferior = las dos
+    const cs = L.filter(x => esMotivoColocacion(x)); if(cs.length === 2){ L = L.filter(x => !esMotivoColocacion(x)); L.unshift(txColoc('ambas')); }
+    inp.value = L.join(' + ');
+    try{ ajustarDuracionPorMotivo(); }catch(e){}
+    motChipsPintar();
+}
+function motChipsPintar(){
+    const box = document.getElementById('motivoChips'); if(!box) return;
+    const L = motPartes().map(x => normTxt(x).trim()), on = n => L.indexOf(normTxt(n).trim()) >= 0 || (esMotivoColocacion(n) && L.some(x => x === normTxt(txColoc('ambas')).trim()));
+    const pac = (document.getElementById('paciente') || {}).value || '', p = pacientes[pac] || {};
+    const sugPro = prActivas(p).map(t => { const s = prEstado(p)[t], f = TX_PRO[t].f, i = Math.min(s.fase + 1, f.length - 1); return TX_PRO[t].n + ': ' + f[i]; });
+    const b = n => `<button type="button" class="${on(n) ? 'on' : ''}" onclick="motToggle(this.dataset.n)" data-n="${escAttr(n)}">${escHtml(n)}</button>`;
+    box.innerHTML = `<div><span>General</span>${TX_GEN.map(g => b(g.n)).join('')}</div>
+        <div><span>Prótesis</span>${sugPro.map(b).join('')}${Object.keys(TX_PRO).map(t => b(TX_PRO[t].n)).join('')}</div>
+        <div><span>Ortodoncia</span>${b(txColoc('sup'))}${b(txColoc('inf'))}${b(TX_ORT_AJ)}${b(TX_ORT_RE)}${b(TX_ORT_AL)}</div>`;
+}
+(function(){
+    const inp = document.getElementById('motivo');
+    if(inp && !document.getElementById('motivoChips')){
+        const d = document.createElement('div'); d.id = 'motivoChips'; d.className = 'mot-chips';
+        inp.parentNode.insertBefore(d, inp.nextSibling);
+        inp.addEventListener('input', motChipsPintar);
+        const pc = document.getElementById('paciente'); if(pc){ pc.addEventListener('change', motChipsPintar); pc.addEventListener('input', motChipsPintar); }
+    }
+    const tg = window.toggleFormulario;
+    if(typeof tg === 'function') window.toggleFormulario = function(){ const r = tg.apply(this, arguments); try{ motChipsPintar(); }catch(e){} return r; };
+    try{ motChipsPintar(); }catch(e){}
 })();
 </script>
 </body>
