@@ -610,6 +610,8 @@
         .hoy-ph.on { background: #46c3b6; border-color: #46c3b6; color: #fff; }
         #hoyModal.hoy-est-D .hoy-ph { background: #1f2f40; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .hoy-ph.on { background: #46c3b6; border-color: #46c3b6; color: #0f1923; }
         .ph-pill .ph-l { display: block; } .ph-pill .ph-l.h { opacity: .6; text-decoration: line-through; }
+        .ix-fila { display: flex; align-items: center; gap: 6px; } .ix-fila.ix-sug { background: #fffbea; border-radius: 10px; } .ix-hoy { display: inline-block; font-style: normal; font-weight: bold; background: #d69e2e; color: #fff; border-radius: 8px; padding: 1px 7px; font-size: .72rem; }
+        .ix-wa { color: #fff !important; background: #25d366 !important; border-color: #25d366 !important; }
         .ph-chip { border: 1.5px solid #b8cce4; background: #eef4fb; color: var(--primary); border-radius: 999px; padding: 9px 14px; font-weight: bold; font-size: .95rem; cursor: pointer; }
         .ph-chip.on { background: #46c3b6; border-color: #46c3b6; color: #fff; }
         .hoy-pend-it.h .hoy-ck { background: #378add; border-color: #378add; } .hoy-pend-it.h span:not(.hoy-ck) { text-decoration: line-through; color: #8a97ab; }
@@ -12090,7 +12092,7 @@ function hoyTarjeta(c, tipo){
     const est = hoyEstilo(), [nombres, apellidos] = hoyPartes(c.paciente);
     const nomHtml = est === 'A' || !apellidos ? `<div class="hoy-nom">${hoyEsc(c.paciente)}</div>` : `<div class="hoy-nom">${hoyEsc(nombres)}</div><div class="hoy-ape">${hoyEsc(apellidos)}</div>`;
     let etq = '', cls = 'hoy-actual', acc = '';
-    const exp = `<button onclick="hcAbrir(this.dataset.n)" data-n="${q}">🩺 Historia</button><button onclick="hoyExpediente(this.dataset.n)" data-n="${q}">Expediente</button>`;
+    const exp = `<button onclick="hcAbrir(this.dataset.n)" data-n="${q}">🩺 Historia</button><button onclick="hoyExpediente(this.dataset.n)" data-n="${q}">Expediente</button><button onclick="ixAbrir(this.dataset.n)" data-n="${q}">📄 Indicaciones</button>`;
     const pc = hoyEsPrimera(c) ? `<button onclick="pcAbrir(this.dataset.n)" data-n="${q}">Primera cita</button>` : '';
     if(tipo === 'actual'){
         etq = `<span class="hoy-latido"></span>En consulta${est === 'D' ? `<span class="hoy-reloj">${hoyEsc(new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true }))}</span>` : ''}`;
@@ -13850,6 +13852,162 @@ function phDesdeOpciones(){
             if(nuevas.length === 1 && nuevas[0].fecha >= cxHoy() && phPlan(nuevas[0].paciente).some(t => t && !t.hecho)) phPreguntar(nuevas[0]); }catch(e){ console.error(e); }
         return r;
     };
+})();
+</script>
+<script>
+// ===== v158: Indicaciones post-tratamiento (las mismas hojas de SmileFlow) =====
+// Se imprimen con tu encabezado (logo y datos) o se mandan por WhatsApp. Están en Documentos y en Pacientes de hoy (📄 Indicaciones).
+const IX_TEXTO = {
+ "extraccion": {
+  "corto": "Post-extracción",
+  "titulo": "Cuidados Post-Extracción Dental",
+  "icon": "🦷",
+  "items": [
+   "Muerde firmemente la gasa colocada durante <b>30 a 45 minutos</b> sin abrirla constantemente.",
+   "NO escupas, NO succiones con popote y NO te enjuagues fuertemente durante las primeras 24 horas (esto desprende el coágulo).",
+   "Aplica frío externo (compresa o hielo envuelto en tela) <b>15 minutos sí y 15 no</b> durante las primeras 4 horas para reducir inflamación.",
+   "Dieta blanda y fría durante <b>48 horas</b>: gelatinas, yogurt, sopas tibias, papilla. Evita alimentos calientes, picantes o duros.",
+   "NO consumas alcohol ni fumes por al menos <b>72 horas</b> (retrasa la cicatrización y favorece la alveolitis).",
+   "Toma los medicamentos exactamente como te fueron recetados. No te automediques.",
+   "Cepilla normalmente el resto de la boca; en la zona operada, espera 24 horas y hazlo con suavidad.",
+   "Si presentas sangrado abundante, dolor severo después de 3 días o fiebre, contacta de inmediato a tu doctor."
+  ]
+ },
+ "brackets": {
+  "corto": "Cuidados con brackets",
+  "titulo": "Cuidados con tu Aparatología de Ortodoncia (Brackets)",
+  "icon": "😬",
+  "items": [
+   "Es normal sentir presión y molestias de <b>3 a 5 días</b> después de cada ajuste. Puedes tomar el analgésico indicado por tu ortodoncista.",
+   "Si un bracket te lastima la mejilla o lengua, coloca <b>cera de ortodoncia</b> sobre él hasta tu próxima visita.",
+   "<b>Cepillado:</b> después de cada comida con cepillo ortodóncico, mínimo 3 veces al día. Dedica el doble de tiempo de lo habitual.",
+   "Usa <b>cepillo interdental</b> y <b>enhebrador con hilo dental</b> diariamente para limpiar entre brackets y bajo el alambre.",
+   "Evita totalmente: chicles, caramelos masticables, hielos, palomitas sin reventar, nueces, manzanas y zanahorias enteras (córtalas en trozos).",
+   "NO muerdas objetos duros (lápices, uñas, hueso de pollo). Pueden despegar tus brackets y atrasar tu tratamiento.",
+   "Si se despega un bracket o se sale un alambre, NO te lo retires en casa. Llama al consultorio para una cita extraordinaria.",
+   "Acude PUNTUALMENTE a tus citas mensuales. Faltar atrasa meses tu resultado final."
+  ]
+ },
+ "profilaxis": {
+  "corto": "Limpieza (profilaxis)",
+  "titulo": "Cuidados Posteriores a la Limpieza Dental (Profilaxis)",
+  "icon": "🪥",
+  "items": [
+   "Es normal que las encías estén levemente sensibles e inflamadas durante <b>24 a 48 horas</b>.",
+   "Pequeño sangrado al cepillarte los días siguientes es normal; NO suspendas el cepillado, eso empeora la gingivitis.",
+   "Evita alimentos muy fríos, muy calientes, ácidos (limón, naranja, piña) o picantes durante las primeras 24 horas.",
+   "Usa el cepillo de cerdas <b>suaves</b> con técnica circular, sin presionar excesivamente.",
+   "Usa hilo dental TODOS los días, una vez al día como mínimo, preferentemente antes de dormir.",
+   "Enjuague antiséptico (clorhexidina al 0.12%) si fue recomendado: 1 vez al día durante 7 días, sin diluir.",
+   "Mantén tu próxima cita de limpieza en <b>6 meses</b> para conservar la salud de tus encías.",
+   "Si percibes mal aliento persistente, sangrado abundante o movilidad dental, comunícate con nosotros."
+  ]
+ },
+ "operatoria": {
+  "corto": "Resinas (operatoria)",
+  "titulo": "Cuidados Post-Obturación (Resina / Empaste)",
+  "icon": "🦷",
+  "items": [
+   "La resina queda <b>completamente endurecida</b> al salir del consultorio: puedes comer inmediatamente, evitando solo la zona si fue usada anestesia.",
+   "Si recibiste anestesia, espera de <b>2 a 3 horas</b> para comer y evita morderte mejilla o labio (especial cuidado con niños).",
+   "Es normal sentir sensibilidad al frío, calor o dulces durante <b>5 a 14 días</b>. Si persiste más de 3 semanas, llámanos.",
+   "Si sientes que la resina queda \"alta\" al morder (que tope antes que los otros dientes), regresa para ajustarla. NO la dejes así.",
+   "Evita alimentos muy duros (hielo, hueso, caramelo macizo) y muy pegajosos (chicle, caramelo suave) por <b>24 horas</b>.",
+   "Cepilla normalmente desde el primer día. Usa hilo dental con cuidado, sin tirones bruscos hacia arriba.",
+   "Reduce el consumo de azúcares y refrescos para evitar nuevas caries en otras piezas.",
+   "Acude a revisión cada 6 meses: revisaremos el pulido y sellado de tu resina."
+  ]
+ },
+ "blanqueamiento": {
+  "corto": "Post-blanqueamiento",
+  "titulo": "Cuidados Post-Blanqueamiento Dental",
+  "icon": "✨",
+  "items": [
+   "Durante las primeras <b>48 horas</b> sigue una dieta blanca: pollo, arroz, pasta sin salsa, leche, queso blanco, plátano, papa.",
+   "EVITA estrictamente por 48 horas: café, té, vino tinto, refrescos de cola, salsa de tomate, mostaza, curry, betabel, mora azul.",
+   "NO fumes durante al menos <b>72 horas</b> (la nicotina mancha el esmalte poroso y revierte el blanqueamiento).",
+   "Es normal sentir <b>sensibilidad al frío</b> durante 24 a 72 horas. Usa pasta para dientes sensibles (Sensodyne, Colgate Sensitive).",
+   "Cepilla con agua tibia, no fría, durante los primeros días.",
+   "Evita enjuagues bucales con colorantes (rojos, azules, morados). Usa solo enjuagues transparentes o agua con sal.",
+   "Para mantener el resultado: visita al dentista para limpieza profesional cada <b>6 meses</b>.",
+   "Si la sensibilidad persiste más de 5 días o es muy intensa, contacta a tu doctor."
+  ]
+ },
+ "protesis_removible": {
+  "corto": "Prótesis removible",
+  "titulo": "Cuidados de tu Prótesis Removible",
+  "icon": "🦷",
+  "items": [
+   "Los primeros días es <b>normal</b> sentir la prótesis voluminosa, salivar más y notar cambios al hablar. Tu boca se adapta en <b>1 a 3 semanas</b>.",
+   "Empieza con <b>alimentos blandos y cortados en trozos pequeños</b>. Mastica con los dos lados a la vez para que la prótesis no se ladee.",
+   "Practica leer en voz alta unos minutos al día: la pronunciación se normaliza mucho más rápido.",
+   "<b>Retírala para dormir</b>, salvo que te indiquemos lo contrario. Los tejidos necesitan descansar y así evitas lesiones e infecciones.",
+   "Guárdala en un recipiente <b>con agua</b> (nunca caliente) cuando no la uses, para que no se deforme ni se reseque.",
+   "Límpiala <b>después de cada comida</b>: cepillo especial para prótesis y jabón neutro. <b>No uses pasta dental común</b>, la raya y acumula manchas.",
+   "Cepilla también tus encías, paladar y lengua, y los dientes que te queden: la higiene de la boca es igual de importante.",
+   "Si tienes ganchos, colócala y retírala <b>con los dedos, nunca mordiéndola</b>: se doblan o se fracturan.",
+   "Si aparece una llaga o un punto que roza, <b>no la ajustes tú</b>. Suspende su uso unas horas y acude a consulta para el ajuste.",
+   "Con el tiempo el hueso cambia y la prótesis puede aflojarse: acude a <b>revisión al menos una vez al año</b> para valorar rebase o cambio.",
+   "Nunca la repares por tu cuenta ni uses pegamentos: puedes dañarla de forma irreversible y lastimar tus tejidos."
+  ]
+ }
+};
+const IX_ORDEN = ["extraccion", "brackets", "profilaxis", "operatoria", "blanqueamiento", "protesis_removible"];
+const IX_CSS = `<style>.ix-px{ background:#f4f8fc; border-left:4px solid #124578; padding:7px 12px; margin:10px 0 12px; font-size:10.5pt; } .ix-px b{ color:#124578; }
+    ol.ix{ margin:4px 0 0 22px; padding:0; font-size:11.5pt; line-height:1.5; } ol.ix li{ margin-bottom:9px; padding-left:4px; } ol.ix li::marker{ color:#124578; font-weight:bold; }
+    .ix-urg{ margin-top:16px; border-top:2px solid #124578; padding-top:8px; font-size:10pt; color:#2d3748; text-align:center; }</style>`;
+function ixCuerpo(k){
+    return function(n){
+        const d = IX_TEXTO[k], e = escHtml; if(!d) return '';
+        const f = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        return `${IX_CSS}<h1>${e(d.icon + ' ' + d.titulo)}</h1>
+            <div class="ix-px"><b>Paciente:</b> ${e(n)} &nbsp;&nbsp; <b>Fecha:</b> ${f}</div>
+            <ol class="ix">${d.items.map(it => `<li>${it}</li>`).join('')}</ol>
+            <div class="ix-urg"><b>¿Dudas o una urgencia?</b> Llámanos o escríbenos por WhatsApp al ${e(PC_DR.tel)}${PC_DR.correo ? ' · ' + e(PC_DR.correo) : ''}.<br><i>Conserva esta hoja y consúltala los próximos días.</i></div>`;
+    };
+}
+IX_ORDEN.forEach(k => { PC_DOCS['ix_' + k] = [IX_TEXTO[k].titulo, ixCuerpo(k)]; });
+// La que corresponde a lo de hoy (lo que se hizo, el plan de hoy o el motivo de la cita)
+function ixSugeridas(n){
+    const hoy = cxHoy(), c = citas.filter(x => x && x.paciente === n && x.fecha === hoy && x.estado !== 'status-red').pop();
+    if(!c) return [];
+    const t = normTxt([c.realizado, typeof phTextoCita === 'function' ? phTextoCita(c) : '', c.motivo].filter(Boolean).join(' '));
+    const r = [];
+    if(/extrac|exodon|cirug|tercer/.test(t)) r.push('extraccion');
+    if(/coloca|bracket/.test(t)) r.push('brackets');
+    if(/limpieza|profilax/.test(t)) r.push('profilaxis');
+    if(/resina|obtura|empaste|operator/.test(t)) r.push('operatoria');
+    if(/blanque/.test(t)) r.push('blanqueamiento');
+    if(/protesis|dentadura|placa total|removible/.test(t)) r.push('protesis_removible');
+    return r;
+}
+function ixPintar(){
+    const body = document.getElementById('docsBody'), n = docsN; if(!body || !n || !pacientes[n]) return;
+    const h = pcHC(n) || {}, d = h.docs || {}, sug = ixSugeridas(n), e = escHtml;
+    const orden = sug.concat(IX_ORDEN.filter(k => sug.indexOf(k) < 0));
+    const cuando = k => d['ix_' + k] ? ' · impresa el ' + new Date(d['ix_' + k]).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '';
+    let sec = document.getElementById('ixSec');
+    if(!sec){ sec = document.createElement('div'); sec.id = 'ixSec'; body.appendChild(sec); }
+    sec.innerHTML = `<h3 style="margin:18px 0 4px; color:var(--primary);">📄 Indicaciones post-tratamiento</h3>
+        <div class="odo-sub" style="margin-bottom:6px;">Una hoja con tu logo y tus datos, o el mismo texto por WhatsApp.</div>
+        ${orden.map(k => { const x = IX_TEXTO[k], s = sug.indexOf(k) >= 0;
+            return `<div class="doc-fila ix-fila ${s ? 'ix-sug' : ''}"><div style="flex:1; min-width:0;"><b>${x.icon} ${e(x.corto)}</b>${s ? ' <i class="ix-hoy">⭐ Hoy</i>' : ''}<small style="display:block; color:var(--text-muted);">${x.items.length} indicaciones${cuando(k)}</small></div>
+                <button type="button" class="esc-mini" onclick="pcImprimirDocs(['ix_${k}'], docsN)">🖨️ Imprimir</button><button type="button" class="esc-mini ix-wa" onclick="ixWhatsApp('${k}', docsN)">WhatsApp</button></div>`; }).join('')}`;
+}
+function ixWhatsApp(k, n){
+    const x = IX_TEXTO[k], p = pacientes[n]; if(!x || !p) return;
+    if(!p.telefono){ alert(n + ' no tiene teléfono registrado.'); return; }
+    const items = x.items.map((it, i) => (i + 1) + '. ' + it.replace(/<[^>]+>/g, '')).join('\n\n');
+    const msg = `${x.icon} *${x.titulo}*\n_Indicaciones de Dentilike_\n\nHola *${n}* 👋, te compartimos los cuidados que debes seguir:\n\n${items}\n\n———\n👨‍⚕️ *${PC_DR.nombre}*\n${PC_DR.esp}\nCéd. Prof. ${PC_DR.cedP}${PC_DR.cedE ? '\nCéd. Esp. ' + PC_DR.cedE : ''}\n📞 ${PC_DR.tel}`;
+    abrirWa(p.telefono, msg);
+}
+function ixAbrir(n){
+    docsAbrir(n);
+    setTimeout(() => { const s = document.getElementById('ixSec'); if(s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+}
+(function(){
+    const dp = window.docsPintar;
+    if(typeof dp === 'function') window.docsPintar = function(){ const r = dp.apply(this, arguments); try{ ixPintar(); }catch(e){ console.error(e); } return r; };
 })();
 </script>
 </body>
