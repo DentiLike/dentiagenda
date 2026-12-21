@@ -586,7 +586,8 @@
         #hoyModal.hoy-est-D .tx-tabs { background: #0f1923; } #hoyModal.hoy-est-D .tx-tabs button { color: #e3eaf2; } #hoyModal.hoy-est-D .tx-tabs button.on { background: #1f2f40; }
         #hoyModal.hoy-est-D .tx-res { background: #0f1923; color: #9fb0c4; } #hoyModal.hoy-est-D .tx-res b { color: #fff; }
         #hoyModal.hoy-est-D .tx-nota, #hoyModal.hoy-est-D .tx-al input { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
-        .mot-chips { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; } .mot-chips > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .mot-chips { margin-top: 6px; } .mot-sel { width: 100%; box-sizing: border-box; font-size: .9rem; padding: 8px 12px; color: var(--primary); font-weight: bold; cursor: pointer; }
+        .mot-chips > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .mot-chips span { width: 78px; font-size: .72rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); }
         .mot-chips button { border: 1.5px solid #c9d6e6; background: #fff; color: var(--primary); border-radius: 99px; padding: 6px 11px; font-size: .82rem; font-weight: bold; cursor: pointer; }
         .mot-chips button.on { background: #46c3b6; border-color: #46c3b6; color: #fff; }
@@ -3946,7 +3947,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v159';
+        const DA_VERSION = 'v160';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -14233,14 +14234,19 @@ function motToggle(nombre){
     motChipsPintar();
 }
 function motChipsPintar(){
+    // v160: una sola lista desplegable (no satura la pantalla); elegir otra vez algo marcado con ✓ lo quita
     const box = document.getElementById('motivoChips'); if(!box) return;
-    const L = motPartes().map(x => normTxt(x).trim()), on = n => L.indexOf(normTxt(n).trim()) >= 0 || (esMotivoColocacion(n) && L.some(x => x === normTxt(txColoc('ambas')).trim()));
+    const L = motPartes().map(x => normTxt(x).trim()), amb = normTxt(txColoc('ambas')).trim();
+    const on = n => L.indexOf(normTxt(n).trim()) >= 0 || (esMotivoColocacion(n) && L.indexOf(amb) >= 0);
     const pac = (document.getElementById('paciente') || {}).value || '', p = pacientes[pac] || {};
     const sugPro = prActivas(p).map(t => { const s = prEstado(p)[t], f = TX_PRO[t].f, i = Math.min(s.fase + 1, f.length - 1); return TX_PRO[t].n + ': ' + f[i]; });
-    const b = n => `<button type="button" class="${on(n) ? 'on' : ''}" onclick="motToggle(this.dataset.n)" data-n="${escAttr(n)}">${escHtml(n)}</button>`;
-    box.innerHTML = `<div><span>General</span>${TX_GEN.map(g => b(g.n)).join('')}</div>
-        <div><span>Prótesis</span>${sugPro.map(b).join('')}${Object.keys(TX_PRO).map(t => b(TX_PRO[t].n)).join('')}</div>
-        <div><span>Ortodoncia</span>${b(txColoc('sup'))}${b(txColoc('inf'))}${b(TX_ORT_AJ)}${b(TX_ORT_RE)}${b(TX_ORT_AL)}</div>`;
+    const o = n => `<option value="${escAttr(n)}">${on(n) ? '✓ ' : ''}${escHtml(n)}</option>`;
+    box.innerHTML = `<select class="inset-3d mot-sel" onchange="if(this.value) motToggle(this.value);" aria-label="Agregar motivo del catálogo">
+        <option value="">＋ Agregar del catálogo…</option>
+        <optgroup label="Odontología general">${TX_GEN.map(g => o(g.n)).join('')}</optgroup>
+        <optgroup label="Prótesis">${sugPro.map(o).join('')}${Object.keys(TX_PRO).map(t => o(TX_PRO[t].n)).join('')}</optgroup>
+        <optgroup label="Ortodoncia">${[txColoc('sup'), txColoc('inf'), TX_ORT_AJ, TX_ORT_RE, TX_ORT_AL].map(o).join('')}</optgroup>
+    </select>`;
 }
 (function(){
     const inp = document.getElementById('motivo');
