@@ -586,6 +586,9 @@
         #hoyModal.hoy-est-D .tx-tabs { background: #0f1923; } #hoyModal.hoy-est-D .tx-tabs button { color: #e3eaf2; } #hoyModal.hoy-est-D .tx-tabs button.on { background: #1f2f40; }
         #hoyModal.hoy-est-D .tx-res { background: #0f1923; color: #9fb0c4; } #hoyModal.hoy-est-D .tx-res b { color: #fff; }
         #hoyModal.hoy-est-D .tx-nota, #hoyModal.hoy-est-D .tx-al input { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; }
+        .pac-sug { margin-top: 6px; background: var(--bg-color); border-radius: 12px; box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light); overflow: hidden; }
+        .pac-sug button { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 10px; border: 0; border-bottom: 1px solid rgba(18, 69, 120, .08); background: transparent; color: var(--primary); text-align: left; padding: 12px 14px; font-size: 1rem; cursor: pointer; }
+        .pac-sug button:last-child { border-bottom: 0; } .pac-sug button:active { background: rgba(70, 195, 182, .15); } .pac-sug small { color: var(--text-muted); font-size: .8rem; flex: none; }
         .mot-chips { margin-top: 6px; } .mot-sel { width: 100%; box-sizing: border-box; font-size: .9rem; padding: 8px 12px; color: var(--primary); font-weight: bold; cursor: pointer; }
         .mot-chips > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .mot-chips span { width: 78px; font-size: .72rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); }
@@ -3947,7 +3950,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v160';
+        const DA_VERSION = 'v161';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -14259,6 +14262,47 @@ function motChipsPintar(){
     const tg = window.toggleFormulario;
     if(typeof tg === 'function') window.toggleFormulario = function(){ const r = tg.apply(this, arguments); try{ motChipsPintar(); }catch(e){} return r; };
     try{ motChipsPintar(); }catch(e){}
+})();
+</script>
+<script>
+// ===== v161: sugerencias de pacientes al escribir el nombre en "Nueva cita" =====
+// La lista nativa del navegador dejó de verse en Android; esta busca en cualquier parte del nombre (sin acentos) o por teléfono.
+function pacSugBuscar(q){
+    const t = normTxt(q || '').trim(), dig = String(q || '').replace(/\D/g, '');
+    if(t.length < 2 && dig.length < 3) return [];
+    const L = Object.keys(pacientes).filter(n => n && !(pacientes[n] && pacientes[n].archivado)).filter(n => {
+        if(t.length >= 2 && normTxt(n).includes(t)) return true;
+        return dig.length >= 3 && String((pacientes[n] || {}).telefono || '').replace(/\D/g, '').includes(dig);
+    });
+    L.sort((a, b) => { const A = normTxt(a).startsWith(t) ? 0 : normTxt(a).split(' ').some(w => w.startsWith(t)) ? 1 : 2, B = normTxt(b).startsWith(t) ? 0 : normTxt(b).split(' ').some(w => w.startsWith(t)) ? 1 : 2; return A - B || a.localeCompare(b); });
+    return L.slice(0, 6);
+}
+function pacSugPintar(){
+    const inp = document.getElementById('paciente'), box = document.getElementById('pacSug'); if(!inp || !box) return;
+    const L = pacSugBuscar(inp.value);
+    if(!L.length || (L.length === 1 && L[0] === inp.value)){ box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.innerHTML = L.map(n => { const tel = String((pacientes[n] || {}).telefono || '');
+        return `<button type="button" onpointerdown="event.preventDefault(); pacSugElegir(this.dataset.n)" onclick="pacSugElegir(this.dataset.n)" data-n="${escAttr(n)}"><b>${escHtml(n)}</b>${tel ? `<small>${escHtml(tel)}</small>` : ''}</button>`; }).join('');
+    box.style.display = 'block';
+}
+function pacSugElegir(n){
+    const inp = document.getElementById('paciente'), box = document.getElementById('pacSug'); if(!inp) return;
+    inp.value = n; if(box){ box.style.display = 'none'; box.innerHTML = ''; }
+    try{ autoFillPhone(); }catch(e){}
+    inp.dispatchEvent(new Event('change'));
+}
+(function(){
+    const inp = document.getElementById('paciente'); if(!inp || document.getElementById('pacSug')) return;
+    inp.removeAttribute('list'); inp.setAttribute('autocomplete', 'off');
+    const box = document.createElement('div'); box.id = 'pacSug'; box.className = 'pac-sug'; box.style.display = 'none';
+    inp.parentNode.insertBefore(box, inp.nextSibling);
+    inp.addEventListener('input', pacSugPintar);
+    inp.addEventListener('focus', pacSugPintar);
+    inp.addEventListener('blur', () => setTimeout(() => { box.style.display = 'none'; }, 200));
+    // El motivo ya no se repinta con cada letra del nombre (solo al elegir el paciente)
+    try{ inp.removeEventListener('input', motChipsPintar); }catch(e){}
+    const tg = window.toggleFormulario;
+    if(typeof tg === 'function') window.toggleFormulario = function(){ const r = tg.apply(this, arguments); box.style.display = 'none'; return r; };
 })();
 </script>
 </body>
