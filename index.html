@@ -2949,11 +2949,41 @@ function perIniciar(user){ perTarjeta(); }
         // ===== Sincronización de vuelta: cuando el paciente confirma/cambia estado desde Mi Sonrisa =====
         // No usamos onSnapshot en vivo por paciente (serían demasiadas lecturas); se revisa al
         // iniciar sesión y cada pocos minutos, y también manualmente desde Ajustes.
+        // Lo que el paciente cambió en Mi Sonrisa gana solo si de verdad lo cambió él (su estado es distinto al que escribió DentiAgenda).
+        // Así no se pierde una cancelación, y tampoco se deshace algo que el doctor cambió después.
+        function aplicarEstadosPaciente(nombre, remotas){
+            const cambios = [];
+            (remotas || []).forEach(cr => {
+                if(!cr || !cr.estado) return;
+                const c = citas.find(x => String(x.id) === String(cr.id) && x.paciente === nombre); if(!c || c.estado === cr.estado) return;
+                const delPaciente = cr.estadoDA !== undefined ? cr.estado !== cr.estadoDA : (cr.estado === 'status-red' || cr.estado === 'status-green');
+                if(!delPaciente) return;
+                c.estado = cr.estado;
+                if(cr.estado === 'status-red'){ c.canceloPaciente = Date.now(); } else if(cr.estado === 'status-green'){ c.confirmoPaciente = Date.now(); }
+                cambios.push({ nombre, fecha: c.fecha, hora: c.horaInicio, estado: cr.estado });
+            });
+            return cambios;
+        }
+        function avisarCambiosPacientes(L){
+            if(!L || !L.length) return;
+            const can = L.filter(x => x.estado === 'status-red'), con = L.filter(x => x.estado === 'status-green');
+            const txt = x => x.nombre + ' — ' + formatearFechaLegible(x.fecha) + (x.hora ? ', ' + formatearHoraAmPm(x.hora) : '');
+            if(can.length){
+                const m = '❌ Cancelaron desde Mi Sonrisa:\n' + can.map(txt).join('\n');
+                try{ daAvisoLocal(can.length === 1 ? '❌ ' + can[0].nombre + ' canceló su cita' : '❌ ' + can.length + ' citas canceladas', can.map(txt).join(' · ')); }catch(e){}
+                setTimeout(() => alert(m + '\n\nYa quedó cancelada en tu agenda.'), 300);
+            }
+            if(con.length) try{ daToast('✅ Confirmó: ' + con.map(x => x.nombre).join(', '), 'ok'); }catch(e){}
+            try{ widgetPublicar(); }catch(e){}
+        }
+        // Al volver a la app (por ejemplo, en la mañana) se revisa de inmediato, sin esperar los 3 minutos
+        let _confUlt = 0;
+        document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - _confUlt > 60000 && typeof authListo !== 'undefined' && authListo){ _confUlt = Date.now(); sincronizarConfirmaciones(true); } });
         async function sincronizarConfirmaciones(silencioso){
             if(!fbOK || !authListo) return;
-            const hoyStr = new Date().toISOString().split('T')[0];
+            const hoyStr = fechaAISO(new Date());   // v162: fecha local (antes en UTC: después de las 6 pm se saltaba las citas de hoy)
             const nombresConFuturas = Object.keys(pacientes).filter(nombre => citas.some(c => c.paciente === nombre && c.fecha >= hoyStr));
-            let huboCambios = false;
+            let huboCambios = false; const avisos = [];
             for(const nombre of nombresConFuturas){
                 const pac = pacientes[nombre];
                 const tel = limpiarTel(pac.telefono);
@@ -2963,11 +2993,8 @@ function perIniciar(user){ perTarjeta(); }
                     const llave = await hashLlave(tel, codigo);
                     const doc = await db.collection('citas_pacientes').doc(llave).get();
                     if(!doc.exists) continue;
-                    const citasRemotas = doc.data().citas || [];
-                    citasRemotas.forEach(cr => {
-                        const idx = citas.findIndex(c => String(c.id) === String(cr.id));
-                        if(idx !== -1 && cr.estado && citas[idx].estado !== cr.estado){ citas[idx].estado = cr.estado; huboCambios = true; }
-                    });
+                    const cambios = aplicarEstadosPaciente(nombre, doc.data().citas || []);
+                    if(cambios.length){ huboCambios = true; avisos.push(...cambios); }
                 }catch(e){ console.error('sincronizarConfirmaciones', nombre, e); }
             }
             if(huboCambios){
@@ -2975,6 +3002,7 @@ function perIniciar(user){ perTarjeta(); }
                 guardarAgendaEnNube();
                 loadCalendar();
                 if(selectedDate) openDay(selectedDate);
+                avisarCambiosPacientes(avisos);
             }
             if(!silencioso) alert(huboCambios ? 'Se actualizaron confirmaciones de pacientes.' : 'Todo está al día, sin cambios nuevos.');
         }
@@ -3244,22 +3272,27 @@ function perIniciar(user){ perTarjeta(); }
             const tel = limpiarTel(pac.telefono); if(tel.length !== 10) return;
             const codigo = pac.codigo || getCodigoPaciente(nombre);
             // Solo citas futuras + la más reciente pasada
-            const hoyStr = new Date().toISOString().split('T')[0];
+            const hoyStr = fechaAISO(new Date());
             const citasPac = citas.filter(c => c.paciente === nombre);
             const futuras = citasPac.filter(c => c.fecha >= hoyStr).sort((a,b)=>a.fecha.localeCompare(b.fecha));
             const pasadas = citasPac.filter(c => c.fecha < hoyStr).sort((a,b)=>b.fecha.localeCompare(a.fecha));
             const visibles = [...futuras];
             if(pasadas.length) visibles.push(pasadas[0]);
-            const citasParaApp = visibles.map(c => ({
+            // estadoDA = el estado que escribió DentiAgenda: si luego el paciente lo cambia en Mi Sonrisa, se nota la diferencia
+            const armarCitasApp = () => visibles.map(c => ({
                 id: String(c.id), fechaISO: c.fecha, hora: c.horaInicio, horaFin: c.horaFin,
-                motivo: c.motivo, estado: c.estado,
+                motivo: c.motivo, estado: c.estado, estadoDA: c.estado || '',
                 ...(c.asistencia === 'si' ? { asistio: true } : {})
             }));
             try{
                 const llave = await hashLlave(tel, codigo);
+                // v162: si el paciente canceló o confirmó desde su app y DentiAgenda aún no lo sabía, primero se aplica aquí (antes se borraba al sobrescribir)
+                try{ const prev = await db.collection('citas_pacientes').doc(llave).get();
+                    if(prev.exists){ const cambios = aplicarEstadosPaciente(nombre, prev.data().citas || []);
+                        if(cambios.length){ localStorage.setItem('denti_citas_v16', JSON.stringify(citas)); guardarAgendaEnNube(); try{ loadCalendar(); if(selectedDate) openDay(selectedDate); }catch(e){} avisarCambiosPacientes(cambios); } } }catch(e){ console.warn('leer estados del paciente', e); }
                 await db.collection('citas_pacientes').doc(llave).set({
                     nombre: nombre,
-                    citas: citasParaApp,
+                    citas: armarCitasApp(),
                     plan: (pac.plan || []).map(t => ({ tipo: t.tipo, diente: t.diente || '', prioridad: t.prioridad || 'normal', hecho: !!t.hecho })),   // a Mi Sonrisa solo lo que el paciente debe ver
                     ortodoncia: !!pac.ortodoncia,
                     ortoTipoCaso: pac.ortoTipoCaso || 'sin_extracciones',
