@@ -615,6 +615,10 @@
         .rs-cambiar { color: #2b8a7e; font-weight: 700; font-size: .85rem; cursor: pointer; text-decoration: underline; flex: none; }
         #hoyModal.hoy-est-D .rs-it { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .rs-it.on { background: #14332f; border-color: #46c3b6; }
         #hoyModal.hoy-est-D .rs-mas { color: #e3eaf2; border-color: #3a4d63; } #hoyModal.hoy-est-D .rs-det-l { background: #0f1923; color: #e3eaf2; }
+        .rs-orto { margin-top: 14px; padding: 12px 14px; border: 2px solid #d3deea; border-radius: 16px; } .rs-orto .hoy-fin-dts { margin-top: 6px; }
+        .rs-otro { position: relative; display: inline-flex; align-items: center; border: 1.5px dashed #9fb3c8; border-radius: 99px; padding: 9px 14px; font-size: .95rem; font-weight: 600; color: #124578; cursor: pointer; }
+        .rs-otro select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        #hoyModal.hoy-est-D .rs-orto { border-color: #2a3a4d; } #hoyModal.hoy-est-D .rs-otro { color: #e3eaf2; }
         .mot-chips { margin-top: 6px; } .mot-sel { width: 100%; box-sizing: border-box; font-size: .9rem; padding: 8px 12px; color: var(--primary); font-weight: bold; cursor: pointer; }
         .mot-chips > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .mot-chips span { width: 78px; font-size: .72rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); }
@@ -1911,6 +1915,7 @@
         // ===== Sincronización GLOBAL de toda la agenda entre dispositivos =====
         let syncGlobalActivo = false;
         let miUltimaEscritura = 0;   // marca de tiempo de MI última escritura
+        const misSellos = new Set();   // v164: TODAS mis escrituras recientes (antes solo la última: el eco de la penúltima se tomaba como de otro dispositivo y regresaba datos viejos → bucles)
         let editandoAhora = false;   // true mientras el doctor edita un expediente
 
 
@@ -2090,7 +2095,7 @@
                 }
                 const pacientesSinFoto = separarFotos();
                 const sello = Date.now();
-                miUltimaEscritura = sello;
+                miUltimaEscritura = sello; misSellos.add(sello); if(misSellos.size > 60) misSellos.delete(misSellos.values().next().value);
                 const ref = db.collection('agenda').doc('principal');
                 let fus = null, borrLog = citasBorradas, fusP = null, conflLog = pacConflictos, borrP = pacBorrados;
                 await db.runTransaction(async (t) => {
@@ -2461,7 +2466,7 @@ function perIniciar(user){ perTarjeta(); }
                 }
                 const data = doc.data();
                 // Si este cambio lo escribí YO (mismo sello), ignóralo: mis datos locales ya están al día
-                if(data.escritoPor && data.escritoPor === miUltimaEscritura){
+                if(data.escritoPor && (data.escritoPor === miUltimaEscritura || misSellos.has(data.escritoPor))){
                     syncGlobalActivo = true;
                     return;
                 }
@@ -2488,12 +2493,13 @@ function perIniciar(user){ perTarjeta(); }
                 if(citasBase){
                     // Lo que estaba en la nube y ya no: lo borró otro dispositivo. Te aviso.
                     const idsBase = new Set(citasBase.map(c => String(c.id)));
-                    const quitadas = soloAqui.filter(c => idsBase.has(String(c.id)));
+                    // v164: se combina en 3 vías (como al guardar): lo que cambiaste o borraste aquí y aún no sube NO se pierde
+                    const fz = fusionarCitas(citasBase, citas, remCitas), idsFz = new Set(fz.citas.map(c => String(c.id)));
+                    const quitadas = soloAqui.filter(c => idsBase.has(String(c.id)) && !idsFz.has(String(c.id)));
                     quitadas.forEach(c => { const lg = borradaLog(c); avisoCitaBorrada(c, lg ? lg.disp : 'otro dispositivo'); });
-                    // Lo que es nuevo de este dispositivo y aún no sube: se conserva y se sube
-                    const nuevasAqui = soloAqui.filter(c => !idsBase.has(String(c.id)));
-                    citas = remCitas.concat(nuevasAqui);
-                    if(nuevasAqui.length) setTimeout(() => guardarAgendaEnNube(), 600);
+                    citas = fz.citas;
+                    const mR = {}; remCitas.forEach(c => { mR[String(c.id)] = JSON.stringify(c); });
+                    if(citas.length !== remCitas.length || citas.some(c => mR[String(c.id)] !== JSON.stringify(c))) setTimeout(() => guardarAgendaEnNube(), 600);   // hay algo mío que aún no sube
                 }else{
                     // Primera vez con esta versión: si aquí hay citas recientes que la nube no tiene, pregunto si recuperarlas
                     const hace = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
@@ -2964,9 +2970,9 @@ function perIniciar(user){ perTarjeta(); }
             const cambios = [];
             (remotas || []).forEach(cr => {
                 if(!cr || !cr.estado) return;
+                if(cr.estadoDA === undefined){ cambios.sinMarca = true; return; }   // v164: documento viejo: no se sabe quién lo cambió → no se toca (se marca al sincronizar)
                 const c = citas.find(x => String(x.id) === String(cr.id) && x.paciente === nombre); if(!c || c.estado === cr.estado) return;
-                const delPaciente = cr.estadoDA !== undefined ? cr.estado !== cr.estadoDA : (cr.estado === 'status-red' || cr.estado === 'status-green');
-                if(!delPaciente) return;
+                if(cr.estado === cr.estadoDA) return;   // el paciente no lo cambió
                 c.estado = cr.estado;
                 if(cr.estado === 'status-red'){ c.canceloPaciente = Date.now(); c.notaCancel = 'Cancelada por el paciente desde su app. Revisar para reagendar; el espacio quedó libre.'; }
                 else if(cr.estado === 'status-green'){ c.confirmoPaciente = Date.now(); }
@@ -3010,13 +3016,13 @@ function perIniciar(user){ perTarjeta(); }
                     if(!doc.exists) continue;
                     const cambios = aplicarEstadosPaciente(nombre, doc.data().citas || []);
                     if(cambios.length){ huboCambios = true; avisos.push(...cambios); }
+                    if(cambios.sinMarca) syncPacienteAFirebase(nombre);   // v164: le pone la marca con lo que tú tienes
                 }catch(e){ console.error('sincronizarConfirmaciones', nombre, e); }
             }
             if(huboCambios){
                 localStorage.setItem('denti_citas_v16', JSON.stringify(citas));
                 guardarAgendaEnNube();
-                loadCalendar();
-                if(selectedDate) openDay(selectedDate);
+                try{ loadCalendar(); cxRefrescarAgenda(); }catch(e){}
                 avisarCambiosPacientes(avisos);
             }
             if(!silencioso) alert(huboCambios ? 'Se actualizaron confirmaciones de pacientes.' : 'Todo está al día, sin cambios nuevos.');
@@ -3304,7 +3310,7 @@ function perIniciar(user){ perTarjeta(); }
                 // v162: si el paciente canceló o confirmó desde su app y DentiAgenda aún no lo sabía, primero se aplica aquí (antes se borraba al sobrescribir)
                 try{ const prev = await db.collection('citas_pacientes').doc(llave).get();
                     if(prev.exists){ const cambios = aplicarEstadosPaciente(nombre, prev.data().citas || []);
-                        if(cambios.length){ localStorage.setItem('denti_citas_v16', JSON.stringify(citas)); guardarAgendaEnNube(); try{ loadCalendar(); if(selectedDate) openDay(selectedDate); }catch(e){} avisarCambiosPacientes(cambios); } } }catch(e){ console.warn('leer estados del paciente', e); }
+                        if(cambios.length){ localStorage.setItem('denti_citas_v16', JSON.stringify(citas)); guardarAgendaEnNube(); try{ loadCalendar(); cxRefrescarAgenda(); }catch(e){} avisarCambiosPacientes(cambios); } } }catch(e){ console.warn('leer estados del paciente', e); }
                 await db.collection('citas_pacientes').doc(llave).set({
                     nombre: nombre,
                     citas: armarCitasApp(),
@@ -4016,7 +4022,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v163';
+        const DA_VERSION = 'v164';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -14621,7 +14627,7 @@ const BOT_Q = {
     res: { t: 'Obturación con resina', q: [{ k: 'ais', t: 'Aislamiento', op: ['Absoluto', 'Relativo'] }, { k: 'mat', t: 'Resina / color', texto: 1, ph: 'Ej. Z350 A2' }] },
     exo: { t: 'Exodoncia', q: [{ k: 'tec', t: 'Técnica', op: ['Simple', 'Quirúrgica'] }, { k: 'sut', t: 'Sutura', op: ['No', 'Sí'] }] },
     endo: { t: 'Endodoncia', q: [{ k: 'fase', t: 'Fase', op: ['Acceso y pulpectomía', 'Instrumentación', 'Obturación', 'Cambio de medicación'] }] },
-    aj: { t: 'Ajuste de ortodoncia', q: [{ k: 'cad', t: 'Cadena elástica', op: ['No', 'Superior', 'Inferior', 'Ambas'] }, { k: 'ela', t: 'Elásticos', op: ['No', 'Clase II', 'Clase III', 'Otros'] }] }
+    aj: { t: 'Ajuste de ortodoncia', q: [{ k: 'cad', t: 'Cadena elástica', op: ['No', 'Superior', 'Inferior', 'Ambas'] }, { k: 'cadL', t: 'Cadena', op: ['Corta', 'Mediana', 'Larga'], si: d => d.cad && d.cad !== 'No' }, { k: 'ela', t: 'Elásticos', op: ['No', 'Clase II', 'Clase III', 'Otros'] }] }
 };
 const BOT_CON_ANEST = ['res', 'exo', 'endo'];
 function botUlt(){ try{ return JSON.parse(localStorage.getItem('da_bot_ult') || '{}') || {}; }catch(e){ return {}; } }
@@ -14682,7 +14688,7 @@ function botDetTexto(det){
     const r = det.res || {}; if(r.ais || r.mat) L.push('Resina: ' + [r.ais ? 'aislamiento ' + r.ais.toLowerCase() : '', r.mat || ''].filter(Boolean).join('; ') + '.');
     const x = det.exo || {}; if(x.tec || x.sut) L.push('Exodoncia: ' + [x.tec ? x.tec.toLowerCase() : '', x.sut === 'Sí' ? 'con sutura' : x.sut === 'No' ? 'sin sutura' : ''].filter(Boolean).join(', ') + '.');
     const n = det.endo || {}; if(n.fase) L.push('Endodoncia: ' + n.fase.toLowerCase() + '.');
-    const a = det.aj || {}; if(a.cad && a.cad !== 'No') L.push('Cadena elástica ' + (a.cad === 'Ambas' ? 'superior e inferior' : a.cad.toLowerCase()) + '.');
+    const a = det.aj || {}; if(a.cad && a.cad !== 'No') L.push('Cadena elástica ' + (a.cad === 'Ambas' ? 'superior e inferior' : a.cad.toLowerCase()) + (a.cadL ? ' (' + a.cadL.toLowerCase() + ')' : '') + '.');
     if(a.ela && a.ela !== 'No') L.push('Elásticos: ' + (a.ela === 'Otros' ? 'otros' : a.ela.toLowerCase()) + '.');
     return L;
 }
@@ -14717,7 +14723,7 @@ function rsFilas(S){
     const add = (k, on, txt) => L.push({ k, on, txt });
     if(o.coloc.length || (so.coloc || []).length){ const a = o.coloc.length ? o.coloc : so.coloc; add('coloc', !!o.coloc.length, txColoc(a.length === 2 ? 'ambas' : a[0]) + (o.brk && o.brk.sis ? ' (' + o.brk.sis + (o.brk.slot ? ' ' + o.brk.slot : '') + ')' : '')); }
     if(o.aj || so.aj) add('aj', !!o.aj, TX_ORT_AJ);
-    if(o.re || so.re){ const d = o.re ? o.dientes : (so.dientes || []); add('re', !!o.re, TX_ORT_RE + (d.length ? ' ' + txDientesTxt(d) : '')); }
+    if((o.re || so.re) && !(S._ortoBloque)){ const d = o.re ? o.dientes : (so.dientes || []); add('re', !!o.re, TX_ORT_RE + (d.length ? ' ' + txDientesTxt(d) : '')); }
     if(o.al || so.al){ const n = o.al ? o.alN : so.alN, t = o.al ? o.alT : so.alT; add('al', !!o.al, TX_ORT_AL + (n ? ' (' + n + (t ? ' de ' + t : '') + ')' : '')); }
     TX_GEN.forEach(g => { if(S.gen[g.k] || sg[g.k]){ const d = S.gen[g.k] || sg[g.k] || []; add('gen:' + g.k, !!S.gen[g.k], g.n + (d.length ? ' ' + txDientesTxt(d) : '')); } });
     if(S.otro || snap.otro) add('otro', !!S.otro, S.otro || snap.otro);
@@ -14764,14 +14770,16 @@ function rsDetHtml(S){
             ${D.anest && D.anest !== 'No' ? `<div class="bot-q">Cartuchos</div><div class="hoy-fin-ops">${['1', '2', '3', '4'].map(n => chip(D.cart === n, `botSet('cart', null, '${n}')`, n)).join('')}</div>` : ''}`);
     }
     temas.forEach(k => { const B = BOT_Q[k], d = D[k] || {};
-        const res = B.q.map(q => { const v = d[q.k], t = Array.isArray(v) ? v.join(', ') : (v || ''); return t ? (B.q.length > 1 ? q.t + ': ' : '') + t : ''; }).filter(Boolean).join(' · ');
-        h += lin('t_' + k, '•', B.t, res, B.q.map(q => `<div class="bot-q">${e(q.t)}${q.multi ? ' <small>(varios)</small>' : ''}</div>`
+        const QS = B.q.filter(q => !q.si || q.si(d));
+        const res = QS.map(q => { const v = d[q.k], t = Array.isArray(v) ? v.join(', ') : (v || ''); return t ? (QS.length > 1 ? q.t + ': ' : '') + t : ''; }).filter(Boolean).join(' · ');
+        h += lin('t_' + k, '•', B.t, res, QS.map(q => `<div class="bot-q">${e(q.t)}${q.multi ? ' <small>(varios)</small>' : ''}</div>`
             + (q.texto ? `<input class="tx-nota bot-in" value="${e(d[q.k] || '')}" placeholder="${e(q.ph || '')}" oninput="botSet('${q.k}', '${k}', this.value, 1)">`
                 : `<div class="hoy-fin-ops">${q.op.map(o => chip(q.multi ? (d[q.k] || []).includes(o) : d[q.k] === o, `botSet('${q.k}', '${k}', '${o}', 0, ${q.multi ? 1 : 0})`, o)).join('')}</div>`)).join('')); });
     return h;
 }
 function rsHtml(){
     const S = hoyFin2, c = S && hoyCita(S._id); if(!S || !c) return '';
+    S._ortoBloque = typeof rsOrtoAplica === 'function' && rsOrtoAplica(S, c);
     const e = hoyEsc, id = e(String(c.id)), filas = rsFilas(S), txt = txTexto(S), falta = txFalta(S);
     const planeado = (S.planSnap && txTexto(S.planSnap)) ? true : false;
     return `<div class="hoy-fin-fondo" onclick="if(event.target === this) hoyFinCancelar()"><div class="hoy-fin-dlg">
@@ -14780,9 +14788,10 @@ function rsHtml(){
         <div class="hoy-fin-p">${planeado ? 'Lo planeado para hoy <small style="font-weight:normal; color:#5a6b85;">(quita la palomita si algo no se hizo)</small>' : 'Lo que se hizo hoy'}</div>
         <div class="rs-lista">${filas.map(f => `<button class="rs-it ${f.on ? 'on' : ''}" onclick="rsToggle('${f.k}')"><span class="rs-ck">${f.on ? '✓' : ''}</span><span>${e(f.txt)}</span></button>`).join('') || '<div class="odo-sub">Nada elegido todavía.</div>'}</div>
         <button class="rs-mas" onclick="rsAgregar()">➕ Agregar otro tratamiento <small>(ej. profilaxis)</small></button>
+        ${typeof rsOrtoHtml === 'function' ? rsOrtoHtml(S, c) : ''}
         ${rsDetHtml(S)}
         <div class="hoy-fin-pie"><button onclick="hoyFinCancelar()">Cancelar</button>
-            ${txt ? (falta ? `<button class="hoy-fin-ok" onclick="rsCompletar()">${e(falta)} →</button>` : `<button class="hoy-fin-ok" onclick="txConfirmar('${id}')">✅ Terminar consulta</button>`)
+            ${txt ? (falta ? (S._ortoBloque && S.ort.re && !S.ort.dientes.length ? `<button class="hoy-fin-ok" disabled>${e(falta)}</button>` : `<button class="hoy-fin-ok" onclick="rsCompletar()">${e(falta)} →</button>`) : `<button class="hoy-fin-ok" onclick="txConfirmar('${id}')">✅ Terminar consulta</button>`)
                   : `<button onclick="hoyFinalizar('${id}', '')">Terminar sin elegir</button>`}</div>
     </div></div>`;
 }
@@ -14810,6 +14819,61 @@ function rsHtml(){
         try{ if(_phHoja && !_phHoja.sel.size && c && c.motivo){ const m = normTxt(c.motivo), box = document.getElementById('planCitaOverlay');
             (box && box._pend || []).forEach(x => { const tt = normTxt(x.t.tipo || ''); const g = TX_GEN.find(g => g.plan && g.plan.test(tt)); if((g && m.includes(normTxt(g.n))) || (tt && m.includes(tt))) _phHoja.sel.add(x.t.id); });
             if(_phHoja.sel.size) phHojaPintar(); } }catch(e){} return r; };
+})();
+</script>
+<script>
+// ===== v164: en "Terminar consulta" (ortodoncia) también el cambio de arco y el recementado con garantía =====
+// Así ya no aparece después la ventana de arcos (sería preguntar dos veces); esa ventana sigue para "Registrar arco" y para la agenda.
+function rsOrtoAplica(S, c){ const p = pacientes[(c || {}).paciente] || {}; return !!(p.ortodoncia && (S.ort.aj || S.ort.coloc.length || S.ort.re)); }
+function rsArco(ar, id){ const S = hoyFin2; if(!S) return; S.arc = S.arc || { sup: '', inf: '' }; S.arc[ar] = (S.arc[ar] === id ? '' : (id || '')); txRender(); }
+function rsRe(si){ const S = hoyFin2; if(!S) return; S.ort.re = !!si; if(!si) S.ort.dientes = []; txRender(); }
+function rsOrtoHtml(S, c){
+    if(!rsOrtoAplica(S, c)) return '';
+    const p = pacientes[c.paciente] || {}, e = hoyEsc, info = infoArcosPaciente(p), A = S.arc = S.arc || { sup: '', inf: '' };
+    const chip = (on, fn, t) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${e(t)}</button>`;
+    const fila = (ar, tit) => { const d = info[ar], sel = A[ar], sig = d.sig, otro = sel && (!sig || sel !== sig.id) ? (info.sec.find(x => x.id === sel) || {}).name : '';
+        return `<div class="bot-q">${tit} <small>(ahora: ${e(d.actual || 'sin iniciar')})</small></div><div class="hoy-fin-ops">
+            ${chip(!sel, `rsArco('${ar}', '')`, 'Sin cambio')}${sig ? chip(sel === sig.id, `rsArco('${ar}', '${sig.id}')`, '→ ' + sig.name + ' (siguiente)') : ''}${otro ? chip(true, `rsArco('${ar}', '')`, '→ ' + otro) : ''}
+            <label class="rs-otro">Otro…<select onchange="rsArco('${ar}', this.value)"><option value="">Elegir arco</option>${info.sec.map(x => `<option value="${e(x.id)}">${e(x.name)}${d.actual === x.name ? ' (actual)' : ''}</option>`).join('')}</select></label></div>`; };
+    const g = hoyGarantias(c.paciente, c.id), o = S.ort;
+    let rec = `<div class="bot-q">¿Se recementó algún bracket?</div><div class="hoy-fin-ops">${chip(!o.re, 'rsRe(0)', 'No')}${chip(o.re, 'rsRe(1)', 'Sí')}</div>`;
+    if(o.re){ const enGar = o.dientes.filter(d => hoyDienteEnGarantia(g, d));
+        rec += `${txPicker(o.dientes, 'txReD', g)}<div class="hoy-fin-gar">${o.dientes.length ? 'Recementados: <b>' + o.dientes.join(', ') + '</b>' : 'Toca los dientes'}${enGar.length ? ` · <span class="hoy-fin-gok">En garantía de 48 h: ${enGar.join(', ')}</span>` : (o.dientes.length ? ' · fuera de garantía' : '')}</div>
+            ${g.length ? '<div class="hoy-fin-gnota">Con borde verde: dientes dentro de las 48 h de garantía.</div>' : ''}`; }
+    return `<div class="rs-orto"><div class="bot-t">😁 Ortodoncia de hoy</div>${fila('sup', 'Arco superior')}${fila('inf', 'Arco inferior')}${rec}</div>`;
+}
+(function(){
+    // Al terminar: se aplican los arcos elegidos aquí y no se vuelve a abrir la ventana de arcos
+    let saltarArcos = null;
+    const tc = window.txConfirmar;
+    if(typeof tc === 'function') window.txConfirmar = function(id){
+        const S = hoyFin2, c = hoyCita(id);
+        try{ if(S && c && rsOrtoAplica(S, c)){
+            const n = c.paciente, p = pacientes[n], antes = infoArcosPaciente(p), A = S.arc || {}; let cambio = false;
+            ['sup', 'inf'].forEach(ar => { if(A[ar]){ aplicarArcoPaciente(n, A[ar], ar, true); cambio = true; } });
+            if(cambio){ const desp = infoArcosPaciente(p), ac = {};
+                ['sup', 'inf'].forEach(ar => { if(A[ar] && desp[ar].actual && desp[ar].actual !== antes[ar].actual) ac[ar] = { de: antes[ar].actual || '', a: desp[ar].actual }; });
+                if(Object.keys(ac).length) c.arcosCambio = Object.assign({}, c.arcosCambio || {}, ac);
+                try{ guardarPlan(n); }catch(e){} }
+            saltarArcos = n;
+        } }catch(e){ console.error(e); }
+        return tc.apply(this, arguments);
+    };
+    const aa = window.abrirArcos;
+    if(typeof aa === 'function') window.abrirArcos = function(idCita){
+        const c = citas.find(x => String(x.id) === String(idCita));
+        if(saltarArcos && c && c.paciente === saltarArcos){
+            saltarArcos = null;
+            // en vez de la ventana de arcos, directo a la siguiente cita (si aún no tiene)
+            const hoy = fechaAISO(new Date());
+            if(!citas.some(x => x && x.paciente === c.paciente && x.fecha > hoy && x.estado !== 'status-red')) setTimeout(() => abrirSiguienteCita(c.paciente, c.fecha), 150);
+            return;
+        }
+        saltarArcos = null;
+        return aa.apply(this, arguments);
+    };
+    const bs = window.botSet;
+    if(typeof bs === 'function') window.botSet = function(campo, tema, v){ const r = bs.apply(this, arguments); try{ if(campo === 'cad' && (!hoyFin2.det.aj.cad || hoyFin2.det.aj.cad === 'No')){ delete hoyFin2.det.aj.cadL; txRender(); } }catch(e){} return r; };
 })();
 </script>
 </body>
