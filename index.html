@@ -2959,8 +2959,9 @@ function perIniciar(user){ perTarjeta(); }
                 const delPaciente = cr.estadoDA !== undefined ? cr.estado !== cr.estadoDA : (cr.estado === 'status-red' || cr.estado === 'status-green');
                 if(!delPaciente) return;
                 c.estado = cr.estado;
-                if(cr.estado === 'status-red'){ c.canceloPaciente = Date.now(); } else if(cr.estado === 'status-green'){ c.confirmoPaciente = Date.now(); }
-                cambios.push({ nombre, fecha: c.fecha, hora: c.horaInicio, estado: cr.estado });
+                if(cr.estado === 'status-red'){ c.canceloPaciente = Date.now(); c.notaCancel = 'Cancelada por el paciente desde su app. Revisar para reagendar; el espacio quedó libre.'; }
+                else if(cr.estado === 'status-green'){ c.confirmoPaciente = Date.now(); }
+                cambios.push({ id: c.id, nombre, fecha: c.fecha, hora: c.horaInicio, estado: cr.estado });
             });
             return cambios;
         }
@@ -2971,7 +2972,12 @@ function perIniciar(user){ perTarjeta(); }
             if(can.length){
                 const m = '❌ Cancelaron desde Mi Sonrisa:\n' + can.map(txt).join('\n');
                 try{ daAvisoLocal(can.length === 1 ? '❌ ' + can[0].nombre + ' canceló su cita' : '❌ ' + can.length + ' citas canceladas', can.map(txt).join(' · ')); }catch(e){}
-                setTimeout(() => alert(m + '\n\nYa quedó cancelada en tu agenda.'), 300);
+                setTimeout(() => alert(m + '\n\nYa quedó cancelada en tu agenda, el horario quedó libre y te dejé un pendiente en 📝 Notas para reagendar.'), 300);
+                // Pendiente "reagendar" en 📝 Notas (y en el widget); se palomea solo al agendarle otra cita
+                try{ if(typeof npMod === 'function') { const hoy = fechaAISO(new Date());
+                    can.forEach(x => npMod(Lst => { if(Lst.some(o => o.cita === x.id && o.auto === 'cancel')) return;
+                        Lst.push({ id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: 'Reagendar a ' + x.nombre + ': canceló desde su app la cita del ' + formatearFechaLegible(x.fecha) + (x.hora ? ', ' + formatearHoraAmPm(x.hora) : ''), f: hoy, pac: x.nombre, c: Date.now(), auto: 'cancel', cita: x.id }); })); } }catch(e){}
+                try{ publicarDisponibilidad(); }catch(e){}
             }
             if(con.length) try{ daToast('✅ Confirmó: ' + con.map(x => x.nombre).join(', '), 'ok'); }catch(e){}
             try{ widgetPublicar(); }catch(e){}
@@ -3500,7 +3506,7 @@ function perIniciar(user){ perTarjeta(); }
         function pctOcupacion(citasTurno, inicioTurno, finTurno) {
             const totalTurno = minutosEntre(inicioTurno, finTurno);
             if(totalTurno <= 0) return 0;
-            const ocupado = citasTurno.reduce((s,c) => s + Math.max(0, minutosEntre(c.horaInicio, c.horaFin)), 0);
+            const ocupado = citasTurno.filter(c => c.estado !== 'status-red').reduce((s,c) => s + Math.max(0, minutosEntre(c.horaInicio, c.horaFin)), 0);   // v162: las canceladas no ocupan
             return Math.min(100, Math.round(ocupado / totalTurno * 100));
         }
         function claseCarga(pct) { return pct >= 75 ? 'carga-alta' : pct >= 40 ? 'carga-media' : 'carga-baja'; }
@@ -3796,7 +3802,8 @@ function perIniciar(user){ perTarjeta(); }
         }
         // calcula los huecos libres de un día (cada 30 min), quitando ocupados
         // ¿el espacio de 30 min que empieza en h se cruza con la cita c?
-        function horaChoca(h, c){ const m = x => { const p = String(x || '').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }; const a = m(h); return a < m(c.horaFin) && a + 30 > m(c.horaInicio); }
+        function horaChoca(h, c){ if(c && c.estado === 'status-red') return false;   // v162: cancelada = espacio libre
+            const m = x => { const p = String(x || '').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }; const a = m(h); return a < m(c.horaFin) && a + 30 > m(c.horaInicio); }
         function calcularEspaciosLibres(dateStr, citasDelDia){
             function horas(ini,fin){ const o=[]; if(!ini||!fin)return o; let[h,m]=ini.split(':').map(Number); const[hf,mf]=fin.split(':').map(Number); while(h<hf||(h===hf&&m<mf)){o.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`); m+=30; if(m>=60){m-=60;h++;}} return o; }
             let todos = [...horas(config.mInicio,config.mFin), ...horas(config.vInicio,config.vFin)];
@@ -4252,7 +4259,7 @@ function perIniciar(user){ perTarjeta(); }
             cont.innerHTML = suyas.slice(0,15).map(c=>{
                 const pasada = c.fecha < hoyStr;
                 const estadoColor = c.estado==='status-green'?'#48bb78':(c.estado==='status-red'?'#e53e3e':'#d69e2e');
-                const estadoTxt = c.estado==='status-green'?'✓ Asistió/Confirmada':(c.estado==='status-red'?'✕ Cancelada':'• Pendiente');
+                const estadoTxt = c.estado==='status-green'?'✓ Asistió/Confirmada':(c.estado==='status-red'?(c.canceloPaciente ? '✕ Cancelada por el paciente (app)' : '✕ Cancelada'):'• Pendiente');
                 return `<div style="padding:8px 10px; background:var(--bg-color); border-radius:9px; margin-bottom:6px; box-shadow:2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light); ${pasada?'opacity:0.75;':''}">
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
                         <strong style="color:var(--primary);">${formatearFechaLegible(c.fecha)}</strong>
@@ -5626,7 +5633,7 @@ function perIniciar(user){ perTarjeta(); }
             try{ actualizarResumenHora(); }catch(e){}
         }
         function citasSobrepuestas(fecha, hIni, hFin, excluirId) {
-            return citas.filter(c => c.fecha === fecha && c.id !== excluirId && hIni < c.horaFin && hFin > c.horaInicio).concat(citasEquipoDia(fecha).filter(c => hIni < c.horaFin && hFin > c.horaInicio));
+            return citas.filter(c => c.fecha === fecha && c.id !== excluirId && c.estado !== 'status-red' && hIni < c.horaFin && hFin > c.horaInicio).concat(citasEquipoDia(fecha).filter(c => hIni < c.horaFin && hFin > c.horaInicio));
         }
         function guardarCita() {
             const pac = document.getElementById('paciente').value, tel = document.getElementById('telefono').value, hIni = document.getElementById('horaInicio').value, hFin = document.getElementById('horaFin').value, mot = document.getElementById('motivo').value, notasAdicionales = document.getElementById('notas').value;
@@ -13824,6 +13831,13 @@ function phBloque(c){
     return `<div class="hoy-arcos"><span class="hoy-pill ph-pill"><small>Plan de hoy</small>${its.map(x => `<span class="ph-l ${x.t.hecho ? 'h' : ''}">${x.t.hecho ? '✓ ' : ''}${hoyEsc(hoyPlanTxt(x.t))}</span>`).join('')}</span></div>`;
 }
 // En la agenda del día, debajo de la cita
+// v162: cita cancelada por el paciente desde su app → nota y botón para reagendar
+function cancelLineaDia(c){
+    if(!c || c.estado !== 'status-red' || !c.canceloPaciente) return '';
+    const tiene = citas.some(x => x && x.paciente === c.paciente && x.id !== c.id && x.estado !== 'status-red' && x.fecha >= fechaAISO(new Date()) && (x.fecha >= c.fecha || (+x.id || 0) > c.canceloPaciente));   // otra cita agendada después de cancelar
+    return `<div style="margin:6px 0 0 22px; font-size:0.8rem; color:#c53030; font-weight:bold;">❌ Cancelada por el paciente desde su app · espacio liberado${tiene ? ' · <span style="color:#2f855a;">ya tiene otra cita ✓</span>' : ''}</div>`
+        + (tiene ? '' : `<div style="margin:6px 0 0 22px;"><button class="btn-plano" onclick="event.stopPropagation(); citaSeleccionadaId = ${JSON.stringify(c.id)}; agendarSiguienteDesdeOpciones()">📅 Reagendar</button></div>`);
+}
 function phLineaDia(c){
     const tx = phTextoCita(c); if(!tx) return '';
     const its = phItems(c), h = its.filter(x => x.t.hecho).length;
@@ -13907,7 +13921,7 @@ function phDesdeOpciones(){
     const hf = window.hoyFinalizar;
     if(typeof hf === 'function') window.hoyFinalizar = function(id, t){ if(t){ try{ const c = hoyCita(id); if(c) delete c.realizadoAuto; }catch(e){} } return hf.apply(this, arguments); };
     const ba = window.botonesAsistencia;
-    if(typeof ba === 'function') window.botonesAsistencia = function(c){ return phLineaDia(c) + ba.apply(this, arguments); };
+    if(typeof ba === 'function') window.botonesAsistencia = function(c){ return phLineaDia(c) + cancelLineaDia(c) + ba.apply(this, arguments); };
     const aca = window.actualizarCajaAsistencia;
     if(typeof aca === 'function') window.actualizarCajaAsistencia = function(c){ const r = aca.apply(this, arguments);
         try{ const b = document.getElementById('btnPlanCita'); if(b){ const n = c && c.paciente, pend = n ? phPlan(n).filter(t => t && !t.hecho).length : 0;
@@ -14587,7 +14601,8 @@ function notaEditar(id){
     };
     const gc = window.guardarCita;
     if(typeof gc === 'function') window.guardarCita = function(){ const antes = new Set(citas.map(x => String(x.id))); const r = gc.apply(this, arguments);
-        try{ citas.filter(x => x && !antes.has(String(x.id))).forEach(nv => { const hoyC = citas.find(x => x.paciente === nv.paciente && x.fecha === npHoy() && x.asistencia === 'si'); if(hoyC) botProgramar(hoyC); }); }catch(e){} return r; };
+        try{ citas.filter(x => x && !antes.has(String(x.id))).forEach(nv => { const hoyC = citas.find(x => x.paciente === nv.paciente && x.fecha === npHoy() && x.asistencia === 'si'); if(hoyC) botProgramar(hoyC);
+            if(npPendientes().some(o => o.auto === 'cancel' && o.pac === nv.paciente)) npMod(L => L.forEach(o => { if(o.auto === 'cancel' && o.pac === nv.paciente && !o.hecho){ o.hecho = true; o.hT = Date.now(); } })); }); }catch(e){} return r; };
 })();
 
 // ---------- 🤖 Detalles para la nota: el bot pregunta lo clínico al terminar (anestesia, técnica, material…) ----------
