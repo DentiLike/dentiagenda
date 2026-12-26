@@ -606,6 +606,15 @@
         .bot-sec { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed rgba(18, 69, 120, .15); } .bot-t { font-weight: 800; color: #124578; margin-bottom: 6px; font-size: 1.02rem; }
         .bot-q { font-size: .88rem; font-weight: 600; color: #5a6b85; margin: 8px 0 4px; } .bot-q small { font-weight: normal; } .bot-in { margin-top: 2px; }
         #hoyModal.hoy-est-D .bot-t { color: #e3eaf2; } #hoyModal.hoy-est-D .bot-q { color: #9fb0c4; }
+        .rs-lista { display: flex; flex-direction: column; gap: 8px; }
+        .rs-it { display: flex; align-items: center; gap: 12px; text-align: left; border: 2px solid #d3deea; background: #fff; color: #124578; border-radius: 16px; padding: 14px 16px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+        .rs-it.on { border-color: #46c3b6; background: #eafaf7; } .rs-it:not(.on) span:last-child { text-decoration: line-through; opacity: .55; }
+        .rs-ck { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2px solid #9fb3c8; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; } .rs-it.on .rs-ck { background: #46c3b6; border-color: #46c3b6; }
+        .rs-mas { margin-top: 10px; width: 100%; border: 2px dashed #9fb3c8; background: transparent; color: #124578; border-radius: 16px; padding: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; } .rs-mas small { font-weight: normal; opacity: .7; }
+        .rs-det { margin-top: 8px; } .rs-det-l { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f6f9fc; border-radius: 12px; padding: 10px 14px; font-size: .95rem; color: #124578; cursor: pointer; }
+        .rs-cambiar { color: #2b8a7e; font-weight: 700; font-size: .85rem; cursor: pointer; text-decoration: underline; flex: none; }
+        #hoyModal.hoy-est-D .rs-it { background: #1a2735; border-color: #2a3a4d; color: #e3eaf2; } #hoyModal.hoy-est-D .rs-it.on { background: #14332f; border-color: #46c3b6; }
+        #hoyModal.hoy-est-D .rs-mas { color: #e3eaf2; border-color: #3a4d63; } #hoyModal.hoy-est-D .rs-det-l { background: #0f1923; color: #e3eaf2; }
         .mot-chips { margin-top: 6px; } .mot-sel { width: 100%; box-sizing: border-box; font-size: .9rem; padding: 8px 12px; color: var(--primary); font-weight: bold; cursor: pointer; }
         .mot-chips > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .mot-chips span { width: 78px; font-size: .72rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); }
@@ -4007,7 +4016,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v162';
+        const DA_VERSION = 'v163';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -14695,6 +14704,112 @@ function botDetTexto(det){
     const bt = window.botTexto;
     if(typeof bt === 'function') window.botTexto = function(c){ const t = bt.apply(this, arguments); const L = botDetTexto(c && c.detalles); if(!L.length) return t;
         const lin = String(t || '').split('\n'); lin.splice(Math.min(1, lin.length), 0, ...L); return lin.join('\n'); };
+})();
+</script>
+<script>
+// ===== v163: "Terminar consulta" en un solo paso: lo planeado ya viene palomeado =====
+// Lo que se planeó al agendar (motivo del catálogo + Plan de hoy) sale marcado; si se hizo tal cual, un toque y listo.
+// "➕ Agregar otro tratamiento" abre el catálogo (ej. ajuste + profilaxis). Los detalles para la nota (anestesia, técnica…)
+// van en la misma pantalla, ya llenos con lo de la última vez (se abren solo si quieres cambiarlos).
+function rsCopia(o){ return JSON.parse(JSON.stringify(o || {})); }
+function rsFilas(S){
+    const snap = S.planSnap || {}, sg = snap.gen || {}, so = snap.ort || {}, o = S.ort, L = [];
+    const add = (k, on, txt) => L.push({ k, on, txt });
+    if(o.coloc.length || (so.coloc || []).length){ const a = o.coloc.length ? o.coloc : so.coloc; add('coloc', !!o.coloc.length, txColoc(a.length === 2 ? 'ambas' : a[0]) + (o.brk && o.brk.sis ? ' (' + o.brk.sis + (o.brk.slot ? ' ' + o.brk.slot : '') + ')' : '')); }
+    if(o.aj || so.aj) add('aj', !!o.aj, TX_ORT_AJ);
+    if(o.re || so.re){ const d = o.re ? o.dientes : (so.dientes || []); add('re', !!o.re, TX_ORT_RE + (d.length ? ' ' + txDientesTxt(d) : '')); }
+    if(o.al || so.al){ const n = o.al ? o.alN : so.alN, t = o.al ? o.alT : so.alT; add('al', !!o.al, TX_ORT_AL + (n ? ' (' + n + (t ? ' de ' + t : '') + ')' : '')); }
+    TX_GEN.forEach(g => { if(S.gen[g.k] || sg[g.k]){ const d = S.gen[g.k] || sg[g.k] || []; add('gen:' + g.k, !!S.gen[g.k], g.n + (d.length ? ' ' + txDientesTxt(d) : '')); } });
+    if(S.otro || snap.otro) add('otro', !!S.otro, S.otro || snap.otro);
+    const P = S.pro.tipo ? S.pro : (snap.pro && snap.pro.tipo ? snap.pro : null);
+    if(P) add('pro', !!S.pro.tipo, TX_PRO[P.tipo].n + (P.fase >= 0 ? ': ' + TX_PRO[P.tipo].f[P.fase] : ''));
+    return L;
+}
+function rsToggle(k){
+    const S = hoyFin2; if(!S) return; const snap = S.planSnap || {}, so = snap.ort || {};
+    if(k === 'coloc') S.ort.coloc = S.ort.coloc.length ? [] : ((so.coloc || []).length ? so.coloc.slice() : ['sup', 'inf']);
+    else if(k === 'aj') S.ort.aj = !S.ort.aj;
+    else if(k === 're'){ S.ort.re = !S.ort.re; S.ort.dientes = S.ort.re ? (so.dientes || []).slice() : []; }
+    else if(k === 'al'){ S.ort.al = !S.ort.al; if(S.ort.al && !S.ort.alN) S.ort.alN = so.alN || ''; }
+    else if(k.indexOf('gen:') === 0){ const g = k.slice(4); if(S.gen[g]) delete S.gen[g]; else S.gen[g] = ((snap.gen || {})[g] || []).slice(); }
+    else if(k === 'otro') S.otro = S.otro ? '' : (snap.otro || '');
+    else if(k === 'pro') S.pro = S.pro.tipo ? { tipo: '', fase: -1, nota: S.pro.nota || '' } : rsCopia(snap.pro);
+    txRender();
+}
+function rsAgregar(tab){ const S = hoyFin2; if(!S) return; S.paso = ''; if(tab) S.tab = tab; txRender(); }
+function rsCompletar(){ const S = hoyFin2; if(!S) return; rsAgregar(S.ort.re && !S.ort.dientes.length || S.ort.al && !S.ort.alN ? 'ort' : S.pro.tipo && S.pro.fase < 0 ? 'pro' : S.tab); }
+// Detalles para la nota (anestesia, técnica…): resumidos en una línea si ya tienen valor; "cambiar" los abre
+function botInitDet(S){
+    const temas = botTemas(S), u = botUlt(), conAnest = temas.some(k => BOT_CON_ANEST.includes(k));
+    if(!S.det) S.det = {};
+    if(conAnest && S.det.anest == null){ S.det.anest = u.anest || ''; S.det.cart = u.cart || ''; }
+    if(!conAnest){ delete S.det.anest; delete S.det.cart; }
+    temas.forEach(k => { if(S.det[k]) return; S.det[k] = {}; BOT_Q[k].q.forEach(q => { const v = (u[k] || {})[q.k]; if(v != null) S.det[k][q.k] = Array.isArray(v) ? v.slice() : v; }); });
+    Object.keys(BOT_Q).forEach(k => { if(!temas.includes(k)) delete S.det[k]; });
+    return temas;
+}
+function rsDetAbrir(sec){ const S = hoyFin2; if(!S) return; S.detAb = S.detAb || {}; S.detAb[sec] = !S.detAb[sec]; txRender(); }
+function rsDetHtml(S){
+    const temas = botInitDet(S), D = S.det || {}, e = hoyEsc, ab = S.detAb || {};
+    if(!temas.length) return '';
+    const chip = (on, fn, t) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${e(t)}</button>`;
+    const lin = (sec, ico, tit, resumen, cuerpo) => { const abierto = ab[sec] || !resumen;
+        return `<div class="rs-det">${abierto ? `<div class="bot-t">${ico} ${e(tit)}${resumen ? ` <a class="rs-cambiar" onclick="rsDetAbrir('${sec}')">listo</a>` : ''}</div>${cuerpo}`
+            : `<div class="rs-det-l" onclick="rsDetAbrir('${sec}')"><span>${ico} <b>${e(tit)}:</b> ${e(resumen)}</span><a class="rs-cambiar">cambiar</a></div>`}</div>`; };
+    let h = '<div class="hoy-fin-p" style="margin-top:14px;">🤖 Para la nota de evolución <small style="font-weight:normal; color:#5a6b85;">(ya trae lo de la última vez)</small></div>';
+    if(temas.some(k => BOT_CON_ANEST.includes(k))){
+        const otra = D.anest && !BOT_ANEST.includes(D.anest);
+        const res = D.anest ? (D.anest === 'No' ? 'sin anestesia' : D.anest + (D.cart ? ', ' + D.cart + (D.cart === '1' ? ' cartucho' : ' cartuchos') : '')) : '';
+        h += lin('anest', '💉', 'Anestesia', res, `<div class="hoy-fin-ops">${BOT_ANEST.map(a => chip(D.anest === a, `botSet('anest', null, '${a}')`, a)).join('')}${chip(otra, 'botOtraAnest()', otra ? D.anest : 'Otra…')}</div>
+            ${D.anest && D.anest !== 'No' ? `<div class="bot-q">Cartuchos</div><div class="hoy-fin-ops">${['1', '2', '3', '4'].map(n => chip(D.cart === n, `botSet('cart', null, '${n}')`, n)).join('')}</div>` : ''}`);
+    }
+    temas.forEach(k => { const B = BOT_Q[k], d = D[k] || {};
+        const res = B.q.map(q => { const v = d[q.k], t = Array.isArray(v) ? v.join(', ') : (v || ''); return t ? (B.q.length > 1 ? q.t + ': ' : '') + t : ''; }).filter(Boolean).join(' · ');
+        h += lin('t_' + k, '•', B.t, res, B.q.map(q => `<div class="bot-q">${e(q.t)}${q.multi ? ' <small>(varios)</small>' : ''}</div>`
+            + (q.texto ? `<input class="tx-nota bot-in" value="${e(d[q.k] || '')}" placeholder="${e(q.ph || '')}" oninput="botSet('${q.k}', '${k}', this.value, 1)">`
+                : `<div class="hoy-fin-ops">${q.op.map(o => chip(q.multi ? (d[q.k] || []).includes(o) : d[q.k] === o, `botSet('${q.k}', '${k}', '${o}', 0, ${q.multi ? 1 : 0})`, o)).join('')}</div>`)).join('')); });
+    return h;
+}
+function rsHtml(){
+    const S = hoyFin2, c = S && hoyCita(S._id); if(!S || !c) return '';
+    const e = hoyEsc, id = e(String(c.id)), filas = rsFilas(S), txt = txTexto(S), falta = txFalta(S);
+    const planeado = (S.planSnap && txTexto(S.planSnap)) ? true : false;
+    return `<div class="hoy-fin-fondo" onclick="if(event.target === this) hoyFinCancelar()"><div class="hoy-fin-dlg">
+        <div class="hoy-fin-t">Terminar consulta</div>
+        <div class="hoy-fin-n">${e(c.paciente)}</div>
+        <div class="hoy-fin-p">${planeado ? 'Lo planeado para hoy <small style="font-weight:normal; color:#5a6b85;">(quita la palomita si algo no se hizo)</small>' : 'Lo que se hizo hoy'}</div>
+        <div class="rs-lista">${filas.map(f => `<button class="rs-it ${f.on ? 'on' : ''}" onclick="rsToggle('${f.k}')"><span class="rs-ck">${f.on ? '✓' : ''}</span><span>${e(f.txt)}</span></button>`).join('') || '<div class="odo-sub">Nada elegido todavía.</div>'}</div>
+        <button class="rs-mas" onclick="rsAgregar()">➕ Agregar otro tratamiento <small>(ej. profilaxis)</small></button>
+        ${rsDetHtml(S)}
+        <div class="hoy-fin-pie"><button onclick="hoyFinCancelar()">Cancelar</button>
+            ${txt ? (falta ? `<button class="hoy-fin-ok" onclick="rsCompletar()">${e(falta)} →</button>` : `<button class="hoy-fin-ok" onclick="txConfirmar('${id}')">✅ Terminar consulta</button>`)
+                  : `<button onclick="hoyFinalizar('${id}', '')">Terminar sin elegir</button>`}</div>
+    </div></div>`;
+}
+(function(){
+    // Al abrir: si hay algo planeado, empieza en el resumen
+    const tne = window.txNuevoEstado;
+    if(typeof tne === 'function') window.txNuevoEstado = function(c){ const S = tne.apply(this, arguments); S.planSnap = rsCopia({ gen: S.gen, otro: S.otro, pro: S.pro, ort: S.ort }); S.paso = txTexto(S) ? 'res' : ''; return S; };
+    const hfd = window.hoyFinDialogo;
+    if(typeof hfd === 'function') window.hoyFinDialogo = function(){
+        const c = hoyFinId ? hoyCita(hoyFinId) : null;
+        if(c && (!hoyFin2 || hoyFin2._id !== String(c.id))){ hoyFin2 = txNuevoEstado(c); hoyFin2._id = String(c.id); }
+        if(hoyFin2 && hoyFin2.paso === 'res') return rsHtml();
+        return String(hfd.apply(this, arguments)).replace(/>Terminar consulta<\/button>/, '>Continuar →</button>');
+    };
+    // Mientras eliges en una sección, se queda abierta (se cierra con "listo")
+    const bs = window.botSet;
+    if(typeof bs === 'function') window.botSet = function(campo, tema){ try{ const S = hoyFin2; if(S){ S.detAb = S.detAb || {}; S.detAb[tema ? 't_' + tema : 'anest'] = true; } }catch(e){} return bs.apply(this, arguments); };
+    const boa = window.botOtraAnest;
+    if(typeof boa === 'function') window.botOtraAnest = function(){ try{ hoyFin2.detAb = hoyFin2.detAb || {}; hoyFin2.detAb.anest = true; }catch(e){} return boa.apply(this, arguments); };
+    // Del catálogo se regresa al resumen (ya no hay una segunda pantalla de preguntas)
+    window.txSiguiente = function(){ const S = hoyFin2; if(!S || txFalta(S)) return; S.paso = 'res'; txRender(); };
+    // Al agendar: lo del plan que coincide con el motivo ya viene marcado en "¿Qué se hará en esa cita?"
+    const php = window.phPreguntar;
+    if(typeof php === 'function') window.phPreguntar = function(c){ const r = php.apply(this, arguments);
+        try{ if(_phHoja && !_phHoja.sel.size && c && c.motivo){ const m = normTxt(c.motivo), box = document.getElementById('planCitaOverlay');
+            (box && box._pend || []).forEach(x => { const tt = normTxt(x.t.tipo || ''); const g = TX_GEN.find(g => g.plan && g.plan.test(tt)); if((g && m.includes(normTxt(g.n))) || (tt && m.includes(tt))) _phHoja.sel.add(x.t.id); });
+            if(_phHoja.sel.size) phHojaPintar(); } }catch(e){} return r; };
 })();
 </script>
 </body>
