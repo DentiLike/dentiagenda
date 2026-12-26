@@ -589,6 +589,23 @@
         .pac-sug { margin-top: 6px; background: var(--bg-color); border-radius: 12px; box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light); overflow: hidden; }
         .pac-sug button { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 10px; border: 0; border-bottom: 1px solid rgba(18, 69, 120, .08); background: transparent; color: var(--primary); text-align: left; padding: 12px 14px; font-size: 1rem; cursor: pointer; }
         .pac-sug button:last-child { border-bottom: 0; } .pac-sug button:active { background: rgba(70, 195, 182, .15); } .pac-sug small { color: var(--text-muted); font-size: .8rem; flex: none; }
+        .dict-fila { display: flex; gap: 8px; align-items: flex-start; } .dict-fila > textarea { flex: 1; min-width: 0; }
+        .dict-btn { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #46c3b6; color: #fff; font-size: 1.3rem; cursor: pointer; box-shadow: 0 3px 10px rgba(70, 195, 182, .4); }
+        .dict-btn.on { background: #e53e3e; animation: dictPulso 1s infinite; } @keyframes dictPulso { 50% { box-shadow: 0 0 0 10px rgba(229, 62, 62, .15); } }
+        .np-badge { background: #46c3b6; color: #fff; border-radius: 99px; font-size: .75rem; padding: 0 6px; margin-left: 4px; } .np-badge:empty { display: none; } .np-badge.urg { background: #e53e3e; }
+        .np-fechas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+        .np-fechas button, .np-fechas label { border: 1.5px solid #c9d6e6; background: #fff; color: var(--primary); border-radius: 99px; padding: 6px 12px; font-size: .85rem; font-weight: bold; cursor: pointer; position: relative; overflow: hidden; }
+        .np-fechas .on { background: #46c3b6; border-color: #46c3b6; color: #fff; } .np-fechas label input, .np-cal input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .np-det { font-size: .8rem; color: #2f855a; font-weight: bold; }
+        .np-g { font-size: .78rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); margin: 12px 0 4px; } .np-g.urg { color: #e53e3e; } .np-g.hoy { color: #2f855a; } .np-g small { opacity: .7; }
+        .np-it { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid rgba(18, 69, 120, .08); } .np-it.h .np-t { text-decoration: line-through; opacity: .55; }
+        .np-ck { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 2px solid #9fb3c8; background: #fff; color: #fff; font-weight: bold; cursor: pointer; } .np-it.h .np-ck { background: #46c3b6; border-color: #46c3b6; }
+        .np-t { font-size: .95rem; color: var(--text-dark, #1a2b45); white-space: pre-wrap; } .np-m { font-size: .75rem; color: var(--text-muted); } .np-m a { color: var(--primary); font-weight: bold; cursor: pointer; }
+        .np-cal { position: relative; font-size: 1rem; cursor: pointer; padding: 4px; }
+        .np-pill { background: #fffbea !important; border-color: #d69e2e !important; color: #744210 !important; }
+        .bot-sec { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed rgba(18, 69, 120, .15); } .bot-t { font-weight: 800; color: #124578; margin-bottom: 6px; font-size: 1.02rem; }
+        .bot-q { font-size: .88rem; font-weight: 600; color: #5a6b85; margin: 8px 0 4px; } .bot-q small { font-weight: normal; } .bot-in { margin-top: 2px; }
+        #hoyModal.hoy-est-D .bot-t { color: #e3eaf2; } #hoyModal.hoy-est-D .bot-q { color: #9fb0c4; }
         .mot-chips { margin-top: 6px; } .mot-sel { width: 100%; box-sizing: border-box; font-size: .9rem; padding: 8px 12px; color: var(--primary); font-weight: bold; cursor: pointer; }
         .mot-chips > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .mot-chips span { width: 78px; font-size: .72rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); }
@@ -2932,11 +2949,47 @@ function perIniciar(user){ perTarjeta(); }
         // ===== Sincronización de vuelta: cuando el paciente confirma/cambia estado desde Mi Sonrisa =====
         // No usamos onSnapshot en vivo por paciente (serían demasiadas lecturas); se revisa al
         // iniciar sesión y cada pocos minutos, y también manualmente desde Ajustes.
+        // Lo que el paciente cambió en Mi Sonrisa gana solo si de verdad lo cambió él (su estado es distinto al que escribió DentiAgenda).
+        // Así no se pierde una cancelación, y tampoco se deshace algo que el doctor cambió después.
+        function aplicarEstadosPaciente(nombre, remotas){
+            const cambios = [];
+            (remotas || []).forEach(cr => {
+                if(!cr || !cr.estado) return;
+                const c = citas.find(x => String(x.id) === String(cr.id) && x.paciente === nombre); if(!c || c.estado === cr.estado) return;
+                const delPaciente = cr.estadoDA !== undefined ? cr.estado !== cr.estadoDA : (cr.estado === 'status-red' || cr.estado === 'status-green');
+                if(!delPaciente) return;
+                c.estado = cr.estado;
+                if(cr.estado === 'status-red'){ c.canceloPaciente = Date.now(); c.notaCancel = 'Cancelada por el paciente desde su app. Revisar para reagendar; el espacio quedó libre.'; }
+                else if(cr.estado === 'status-green'){ c.confirmoPaciente = Date.now(); }
+                cambios.push({ id: c.id, nombre, fecha: c.fecha, hora: c.horaInicio, estado: cr.estado });
+            });
+            return cambios;
+        }
+        function avisarCambiosPacientes(L){
+            if(!L || !L.length) return;
+            const can = L.filter(x => x.estado === 'status-red'), con = L.filter(x => x.estado === 'status-green');
+            const txt = x => x.nombre + ' — ' + formatearFechaLegible(x.fecha) + (x.hora ? ', ' + formatearHoraAmPm(x.hora) : '');
+            if(can.length){
+                const m = '❌ Cancelaron desde Mi Sonrisa:\n' + can.map(txt).join('\n');
+                try{ daAvisoLocal(can.length === 1 ? '❌ ' + can[0].nombre + ' canceló su cita' : '❌ ' + can.length + ' citas canceladas', can.map(txt).join(' · ')); }catch(e){}
+                setTimeout(() => alert(m + '\n\nYa quedó cancelada en tu agenda, el horario quedó libre y te dejé un pendiente en 📝 Notas para reagendar.'), 300);
+                // Pendiente "reagendar" en 📝 Notas (y en el widget); se palomea solo al agendarle otra cita
+                try{ if(typeof npMod === 'function') { const hoy = fechaAISO(new Date());
+                    can.forEach(x => npMod(Lst => { if(Lst.some(o => o.cita === x.id && o.auto === 'cancel')) return;
+                        Lst.push({ id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: 'Reagendar a ' + x.nombre + ': canceló desde su app la cita del ' + formatearFechaLegible(x.fecha) + (x.hora ? ', ' + formatearHoraAmPm(x.hora) : ''), f: hoy, pac: x.nombre, c: Date.now(), auto: 'cancel', cita: x.id }); })); } }catch(e){}
+                try{ publicarDisponibilidad(); }catch(e){}
+            }
+            if(con.length) try{ daToast('✅ Confirmó: ' + con.map(x => x.nombre).join(', '), 'ok'); }catch(e){}
+            try{ widgetPublicar(); }catch(e){}
+        }
+        // Al volver a la app (por ejemplo, en la mañana) se revisa de inmediato, sin esperar los 3 minutos
+        let _confUlt = 0;
+        document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - _confUlt > 60000 && typeof authListo !== 'undefined' && authListo){ _confUlt = Date.now(); sincronizarConfirmaciones(true); } });
         async function sincronizarConfirmaciones(silencioso){
             if(!fbOK || !authListo) return;
-            const hoyStr = new Date().toISOString().split('T')[0];
+            const hoyStr = fechaAISO(new Date());   // v162: fecha local (antes en UTC: después de las 6 pm se saltaba las citas de hoy)
             const nombresConFuturas = Object.keys(pacientes).filter(nombre => citas.some(c => c.paciente === nombre && c.fecha >= hoyStr));
-            let huboCambios = false;
+            let huboCambios = false; const avisos = [];
             for(const nombre of nombresConFuturas){
                 const pac = pacientes[nombre];
                 const tel = limpiarTel(pac.telefono);
@@ -2946,11 +2999,8 @@ function perIniciar(user){ perTarjeta(); }
                     const llave = await hashLlave(tel, codigo);
                     const doc = await db.collection('citas_pacientes').doc(llave).get();
                     if(!doc.exists) continue;
-                    const citasRemotas = doc.data().citas || [];
-                    citasRemotas.forEach(cr => {
-                        const idx = citas.findIndex(c => String(c.id) === String(cr.id));
-                        if(idx !== -1 && cr.estado && citas[idx].estado !== cr.estado){ citas[idx].estado = cr.estado; huboCambios = true; }
-                    });
+                    const cambios = aplicarEstadosPaciente(nombre, doc.data().citas || []);
+                    if(cambios.length){ huboCambios = true; avisos.push(...cambios); }
                 }catch(e){ console.error('sincronizarConfirmaciones', nombre, e); }
             }
             if(huboCambios){
@@ -2958,6 +3008,7 @@ function perIniciar(user){ perTarjeta(); }
                 guardarAgendaEnNube();
                 loadCalendar();
                 if(selectedDate) openDay(selectedDate);
+                avisarCambiosPacientes(avisos);
             }
             if(!silencioso) alert(huboCambios ? 'Se actualizaron confirmaciones de pacientes.' : 'Todo está al día, sin cambios nuevos.');
         }
@@ -3227,22 +3278,27 @@ function perIniciar(user){ perTarjeta(); }
             const tel = limpiarTel(pac.telefono); if(tel.length !== 10) return;
             const codigo = pac.codigo || getCodigoPaciente(nombre);
             // Solo citas futuras + la más reciente pasada
-            const hoyStr = new Date().toISOString().split('T')[0];
+            const hoyStr = fechaAISO(new Date());
             const citasPac = citas.filter(c => c.paciente === nombre);
             const futuras = citasPac.filter(c => c.fecha >= hoyStr).sort((a,b)=>a.fecha.localeCompare(b.fecha));
             const pasadas = citasPac.filter(c => c.fecha < hoyStr).sort((a,b)=>b.fecha.localeCompare(a.fecha));
             const visibles = [...futuras];
             if(pasadas.length) visibles.push(pasadas[0]);
-            const citasParaApp = visibles.map(c => ({
+            // estadoDA = el estado que escribió DentiAgenda: si luego el paciente lo cambia en Mi Sonrisa, se nota la diferencia
+            const armarCitasApp = () => visibles.map(c => ({
                 id: String(c.id), fechaISO: c.fecha, hora: c.horaInicio, horaFin: c.horaFin,
-                motivo: c.motivo, estado: c.estado,
+                motivo: c.motivo, estado: c.estado, estadoDA: c.estado || '',
                 ...(c.asistencia === 'si' ? { asistio: true } : {})
             }));
             try{
                 const llave = await hashLlave(tel, codigo);
+                // v162: si el paciente canceló o confirmó desde su app y DentiAgenda aún no lo sabía, primero se aplica aquí (antes se borraba al sobrescribir)
+                try{ const prev = await db.collection('citas_pacientes').doc(llave).get();
+                    if(prev.exists){ const cambios = aplicarEstadosPaciente(nombre, prev.data().citas || []);
+                        if(cambios.length){ localStorage.setItem('denti_citas_v16', JSON.stringify(citas)); guardarAgendaEnNube(); try{ loadCalendar(); if(selectedDate) openDay(selectedDate); }catch(e){} avisarCambiosPacientes(cambios); } } }catch(e){ console.warn('leer estados del paciente', e); }
                 await db.collection('citas_pacientes').doc(llave).set({
                     nombre: nombre,
-                    citas: citasParaApp,
+                    citas: armarCitasApp(),
                     plan: (pac.plan || []).map(t => ({ tipo: t.tipo, diente: t.diente || '', prioridad: t.prioridad || 'normal', hecho: !!t.hecho })),   // a Mi Sonrisa solo lo que el paciente debe ver
                     ortodoncia: !!pac.ortodoncia,
                     ortoTipoCaso: pac.ortoTipoCaso || 'sin_extracciones',
@@ -3450,7 +3506,7 @@ function perIniciar(user){ perTarjeta(); }
         function pctOcupacion(citasTurno, inicioTurno, finTurno) {
             const totalTurno = minutosEntre(inicioTurno, finTurno);
             if(totalTurno <= 0) return 0;
-            const ocupado = citasTurno.reduce((s,c) => s + Math.max(0, minutosEntre(c.horaInicio, c.horaFin)), 0);
+            const ocupado = citasTurno.filter(c => c.estado !== 'status-red').reduce((s,c) => s + Math.max(0, minutosEntre(c.horaInicio, c.horaFin)), 0);   // v162: las canceladas no ocupan
             return Math.min(100, Math.round(ocupado / totalTurno * 100));
         }
         function claseCarga(pct) { return pct >= 75 ? 'carga-alta' : pct >= 40 ? 'carga-media' : 'carga-baja'; }
@@ -3746,7 +3802,8 @@ function perIniciar(user){ perTarjeta(); }
         }
         // calcula los huecos libres de un día (cada 30 min), quitando ocupados
         // ¿el espacio de 30 min que empieza en h se cruza con la cita c?
-        function horaChoca(h, c){ const m = x => { const p = String(x || '').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }; const a = m(h); return a < m(c.horaFin) && a + 30 > m(c.horaInicio); }
+        function horaChoca(h, c){ if(c && c.estado === 'status-red') return false;   // v162: cancelada = espacio libre
+            const m = x => { const p = String(x || '').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }; const a = m(h); return a < m(c.horaFin) && a + 30 > m(c.horaInicio); }
         function calcularEspaciosLibres(dateStr, citasDelDia){
             function horas(ini,fin){ const o=[]; if(!ini||!fin)return o; let[h,m]=ini.split(':').map(Number); const[hf,mf]=fin.split(':').map(Number); while(h<hf||(h===hf&&m<mf)){o.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`); m+=30; if(m>=60){m-=60;h++;}} return o; }
             let todos = [...horas(config.mInicio,config.mFin), ...horas(config.vInicio,config.vFin)];
@@ -3950,7 +4007,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v161';
+        const DA_VERSION = 'v162';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -4202,7 +4259,7 @@ function perIniciar(user){ perTarjeta(); }
             cont.innerHTML = suyas.slice(0,15).map(c=>{
                 const pasada = c.fecha < hoyStr;
                 const estadoColor = c.estado==='status-green'?'#48bb78':(c.estado==='status-red'?'#e53e3e':'#d69e2e');
-                const estadoTxt = c.estado==='status-green'?'✓ Asistió/Confirmada':(c.estado==='status-red'?'✕ Cancelada':'• Pendiente');
+                const estadoTxt = c.estado==='status-green'?'✓ Asistió/Confirmada':(c.estado==='status-red'?(c.canceloPaciente ? '✕ Cancelada por el paciente (app)' : '✕ Cancelada'):'• Pendiente');
                 return `<div style="padding:8px 10px; background:var(--bg-color); border-radius:9px; margin-bottom:6px; box-shadow:2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light); ${pasada?'opacity:0.75;':''}">
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
                         <strong style="color:var(--primary);">${formatearFechaLegible(c.fecha)}</strong>
@@ -5576,7 +5633,7 @@ function perIniciar(user){ perTarjeta(); }
             try{ actualizarResumenHora(); }catch(e){}
         }
         function citasSobrepuestas(fecha, hIni, hFin, excluirId) {
-            return citas.filter(c => c.fecha === fecha && c.id !== excluirId && hIni < c.horaFin && hFin > c.horaInicio).concat(citasEquipoDia(fecha).filter(c => hIni < c.horaFin && hFin > c.horaInicio));
+            return citas.filter(c => c.fecha === fecha && c.id !== excluirId && c.estado !== 'status-red' && hIni < c.horaFin && hFin > c.horaInicio).concat(citasEquipoDia(fecha).filter(c => hIni < c.horaFin && hFin > c.horaInicio));
         }
         function guardarCita() {
             const pac = document.getElementById('paciente').value, tel = document.getElementById('telefono').value, hIni = document.getElementById('horaInicio').value, hFin = document.getElementById('horaFin').value, mot = document.getElementById('motivo').value, notasAdicionales = document.getElementById('notas').value;
@@ -13548,7 +13605,7 @@ async function notasPintar(n, d){
     const L = ((d && d.notas) || []).slice().sort((a, b) => String(b.f || '').localeCompare(String(a.f || '')));
     const dx = (d && d.dx) || {};
     box.innerHTML = (dx.diag || dx.plan ? `<div class="hc-med-info" style="margin:0 0 8px;">${dx.diag ? `<b>Diagnóstico (SmileFlow)</b><div style="white-space:pre-wrap;">${escHtml(dx.diag)}</div>` : ''}${dx.plan ? `<b style="display:block; margin-top:6px;">Plan (SmileFlow)</b><div style="white-space:pre-wrap;">${escHtml(dx.plan)}</div>` : ''}</div>` : '')
-        + (L.length ? `<div style="max-height:340px; overflow-y:auto;">${L.map(x => `<div class="caja-mov" style="margin-bottom:6px; align-items:flex-start;"><div style="flex:1; min-width:0;"><div class="odo-sub"><b style="color:var(--primary);">${escHtml(x.f ? cxFechaCorta(x.f) : 'Sin fecha')}</b> · ${escHtml(x.tipo || 'Nota')}${x.origen === 'sf' ? ' · de SmileFlow' : ''}</div><div style="font-size:.84rem; white-space:pre-wrap;">${escHtml(x.txt || '')}</div></div><button class="esc-mini" style="color:#e53e3e;" onclick="notaQuitar('${x.id}')">✕</button></div>`).join('')}</div>`
+        + (L.length ? `<div style="max-height:340px; overflow-y:auto;">${L.map(x => `<div class="caja-mov" style="margin-bottom:6px; align-items:flex-start;"><div style="flex:1; min-width:0;"><div class="odo-sub"><b style="color:var(--primary);">${escHtml(x.f ? cxFechaCorta(x.f) : 'Sin fecha')}</b> · ${escHtml(x.tipo || 'Nota')}${x.origen === 'sf' ? ' · de SmileFlow' : ''}</div><div style="font-size:.84rem; white-space:pre-wrap;">${escHtml(x.txt || '')}</div></div><button class="esc-mini" onclick="notaEditar('${x.id}')" title="Editar">✏️</button><button class="esc-mini" style="color:#e53e3e;" onclick="notaQuitar('${x.id}')">✕</button></div>`).join('')}</div>`
             : '<div class="odo-sub">Sin notas todavía.</div>');
 }
 async function notaAgregar(){
@@ -13774,6 +13831,13 @@ function phBloque(c){
     return `<div class="hoy-arcos"><span class="hoy-pill ph-pill"><small>Plan de hoy</small>${its.map(x => `<span class="ph-l ${x.t.hecho ? 'h' : ''}">${x.t.hecho ? '✓ ' : ''}${hoyEsc(hoyPlanTxt(x.t))}</span>`).join('')}</span></div>`;
 }
 // En la agenda del día, debajo de la cita
+// v162: cita cancelada por el paciente desde su app → nota y botón para reagendar
+function cancelLineaDia(c){
+    if(!c || c.estado !== 'status-red' || !c.canceloPaciente) return '';
+    const tiene = citas.some(x => x && x.paciente === c.paciente && x.id !== c.id && x.estado !== 'status-red' && x.fecha >= fechaAISO(new Date()) && (x.fecha >= c.fecha || (+x.id || 0) > c.canceloPaciente));   // otra cita agendada después de cancelar
+    return `<div style="margin:6px 0 0 22px; font-size:0.8rem; color:#c53030; font-weight:bold;">❌ Cancelada por el paciente desde su app · espacio liberado${tiene ? ' · <span style="color:#2f855a;">ya tiene otra cita ✓</span>' : ''}</div>`
+        + (tiene ? '' : `<div style="margin:6px 0 0 22px;"><button class="btn-plano" onclick="event.stopPropagation(); citaSeleccionadaId = ${JSON.stringify(c.id)}; agendarSiguienteDesdeOpciones()">📅 Reagendar</button></div>`);
+}
 function phLineaDia(c){
     const tx = phTextoCita(c); if(!tx) return '';
     const its = phItems(c), h = its.filter(x => x.t.hecho).length;
@@ -13857,7 +13921,7 @@ function phDesdeOpciones(){
     const hf = window.hoyFinalizar;
     if(typeof hf === 'function') window.hoyFinalizar = function(id, t){ if(t){ try{ const c = hoyCita(id); if(c) delete c.realizadoAuto; }catch(e){} } return hf.apply(this, arguments); };
     const ba = window.botonesAsistencia;
-    if(typeof ba === 'function') window.botonesAsistencia = function(c){ return phLineaDia(c) + ba.apply(this, arguments); };
+    if(typeof ba === 'function') window.botonesAsistencia = function(c){ return phLineaDia(c) + cancelLineaDia(c) + ba.apply(this, arguments); };
     const aca = window.actualizarCajaAsistencia;
     if(typeof aca === 'function') window.actualizarCajaAsistencia = function(c){ const r = aca.apply(this, arguments);
         try{ const b = document.getElementById('btnPlanCita'); if(b){ const n = c && c.paciente, pend = n ? phPlan(n).filter(t => t && !t.hecho).length : 0;
@@ -14064,7 +14128,7 @@ function prBloque(c){
 // ---------- Ventana ----------
 let hoyFin2 = null;   // { tab, gen: {k: [dientes]}, otro, pro: { tipo, fase, nota }, ort: { coloc: [], aj, re, dientes: [], al, alN, alT } }
 function txNuevoEstado(c){
-    const p = pacientes[c.paciente] || {}, S = { tab: p.ortodoncia ? 'ort' : 'gen', gen: {}, otro: '', pro: { tipo: '', fase: -1, nota: '' }, ort: { coloc: [], aj: false, re: false, dientes: [], al: false, alN: '', alT: '' } };
+    const p = pacientes[c.paciente] || {}, S = { tab: p.ortodoncia ? 'ort' : 'gen', gen: {}, otro: '', pro: { tipo: '', fase: -1, nota: '' }, ort: { coloc: [], aj: false, re: false, dientes: [], al: false, alN: '', alT: '', brk: Object.assign({ sis: 'Roth', slot: '.022' }, p.brackets || {}) } };
     const m = normTxt(c.motivo || '');
     // Lo agendado ya viene marcado
     TX_GEN.forEach(g => { if(m.includes(normTxt(g.n)) || (g.k === 'exo' && /extrac/.test(m)) || (g.k === 'res' && /resina/.test(m))) S.gen[g.k] = []; });
@@ -14087,7 +14151,7 @@ function txFaseSugerida(p, tipo){ const s = prEstado(p)[tipo], n = TX_PRO[tipo].
 // Texto de "Se hizo" (la colocación va primero para que cuente como colocación)
 function txTexto(S){
     const L = [], o = S.ort;
-    if(o.coloc.length) L.push(txColoc(o.coloc.length === 2 ? 'ambas' : o.coloc[0]));
+    if(o.coloc.length) L.push(txColoc(o.coloc.length === 2 ? 'ambas' : o.coloc[0]) + (o.brk && o.brk.sis ? ' (' + o.brk.sis + (o.brk.slot ? ' ' + o.brk.slot : '') + ')' : ''));
     if(o.aj) L.push(TX_ORT_AJ);
     if(o.re) L.push(TX_ORT_RE + (o.dientes.length ? ' ' + txDientesTxt(o.dientes) : ''));
     if(o.al) L.push(TX_ORT_AL + (o.alN ? ' (' + o.alN + (o.alT ? ' de ' + o.alT : '') + ')' : ''));
@@ -14131,14 +14195,16 @@ function hoyFinDialogo(){
             cuerpo += `<div class="hoy-fin-p" style="margin-top:16px">¿Qué fase se hizo hoy?${s && Number.isInteger(s.fase) ? ` <small style="font-weight:normal; color:#5a6b85;">(iba en: ${e(d.f[s.fase])})</small>` : ''}</div>
                 <div class="hoy-fin-ops tx-fases">${d.f.map((f, i) => chip(S.pro.fase === i, `txProFase(${i})`, (i + 1) + '. ' + f)).join('')}</div>
                 <div class="hoy-fin-p" style="margin-top:16px">Nota <small style="font-weight:normal; color:#5a6b85;">(opcional: color, ajustes, lo que quedó pendiente…)</small></div>
-                <textarea class="tx-nota" rows="2" oninput="txProNota(this.value)" placeholder="Ej. color A2, ajustar gancho del 34">${e(S.pro.nota)}</textarea>`;
+                <div class="dict-fila"><textarea class="tx-nota" id="txNotaPro" rows="2" oninput="txProNota(this.value)" placeholder="Ej. color A2, ajustar gancho del 34">${e(S.pro.nota)}</textarea>${typeof dictBtn === 'function' ? dictBtn('txNotaPro') : ''}</div>`;
         }
     } else {
         const o = S.ort, g = hoyGarantias(c.paciente, c.id);
         cuerpo = `<div class="hoy-fin-p">Puede elegir varios</div><div class="hoy-fin-ops">
             ${chip(o.coloc.includes('sup'), "txColocT('sup')", txColoc('sup'), col(txColoc('sup')))}${chip(o.coloc.includes('inf'), "txColocT('inf')", txColoc('inf'), col(txColoc('inf')))}
             ${chip(o.aj, "txOrt('aj')", TX_ORT_AJ, col(TX_ORT_AJ))}${chip(o.re, "txOrt('re')", TX_ORT_RE, col(TX_ORT_RE))}${chip(o.al, "txOrt('al')", TX_ORT_AL, col(TX_ORT_AL))}</div>`;
-        if(o.coloc.length) cuerpo += `<div class="hoy-fin-gnota" style="margin-top:8px">Inicia la garantía de 48 h de ${o.coloc.length === 2 ? 'las dos arcadas' : o.coloc[0] === 'sup' ? 'la arcada superior' : 'la arcada inferior'}.</div>`;
+        if(o.coloc.length) cuerpo += `<div class="hoy-fin-gnota" style="margin-top:8px">Inicia la garantía de 48 h de ${o.coloc.length === 2 ? 'las dos arcadas' : o.coloc[0] === 'sup' ? 'la arcada superior' : 'la arcada inferior'}.</div>
+            <div class="hoy-fin-p" style="margin-top:12px">Brackets</div><div class="hoy-fin-ops">${['Roth', 'MBT', 'CCO', 'Autoligado Memory'].map(x => chip(o.brk.sis === x, `txBrk('sis','${x}')`, x)).join('')}</div>
+            <div class="hoy-fin-ops" style="margin-top:6px">${['.022', '.018'].map(x => chip(o.brk.slot === x, `txBrk('slot','${x}')`, 'Slot ' + x)).join('')}</div>`;
         if(o.re){ const enGar = o.dientes.filter(d => hoyDienteEnGarantia(g, d));
             cuerpo += `<div class="hoy-fin-p" style="margin-top:14px">¿Qué brackets se recementaron?</div>${txPicker(o.dientes, 'txReD', g)}
                 <div class="hoy-fin-gar">${o.dientes.length ? 'Recementados: <b>' + o.dientes.join(', ') + '</b>' : 'Toque los dientes'}${enGar.length ? ` · <span class="hoy-fin-gok">En garantía de 48 h: ${enGar.join(', ')}</span>` : ''}</div>
@@ -14172,6 +14238,7 @@ function txProFase(i){ if(hoyFin2){ hoyFin2.pro.fase = hoyFin2.pro.fase === i ? 
 function txProNota(v){ if(hoyFin2) hoyFin2.pro.nota = v; }
 function txColocT(a){ if(!hoyFin2) return; const L = hoyFin2.ort.coloc, i = L.indexOf(a); if(i >= 0) L.splice(i, 1); else L.push(a); L.sort((x, y) => x === 'sup' ? -1 : 1); txRender(); }
 function txOrt(k){ if(!hoyFin2) return; hoyFin2.ort[k] = !hoyFin2.ort[k]; if(k === 're' && !hoyFin2.ort.re) hoyFin2.ort.dientes = []; txRender(); }
+function txBrk(k, v){ if(!hoyFin2) return; hoyFin2.ort.brk[k] = v; txRender(); }
 function txReD(d){ if(!hoyFin2) return; const L = hoyFin2.ort.dientes, i = L.indexOf(String(d)); if(i >= 0) L.splice(i, 1); else L.push(String(d)); L.sort((a, b) => a.localeCompare(b)); txRender(); }
 function txAl(k, v){ if(!hoyFin2) return; hoyFin2.ort[k] = String(v || '').replace(/\D/g, '');   // sin repintar para no perder el foco
     const r = document.querySelector('.hoy-fin-dlg .tx-res'); if(r) r.innerHTML = 'Se registra: <b>' + hoyEsc(txTexto(hoyFin2)) + '</b>';
@@ -14182,7 +14249,9 @@ function txConfirmar(id){
     const n = c.paciente, p = pacientes[n] || {}, txt = txTexto(S), hoy = fechaAISO(new Date());
     let tocaPac = false;
     // Ortodoncia: colocación (garantía por arcada) y recementado (garantía por diente)
-    if(S.ort.coloc.length){ c.colocArcada = S.ort.coloc.length === 2 ? 'ambas' : S.ort.coloc[0]; delete c.sinGarantia; } else delete c.colocArcada;
+    if(S.ort.coloc.length){ c.colocArcada = S.ort.coloc.length === 2 ? 'ambas' : S.ort.coloc[0]; delete c.sinGarantia;
+        const b = S.ort.brk || {}; if(b.sis){ c.brackets = b.sis + (b.slot ? ' ' + b.slot : ''); p.brackets = { sis: b.sis, slot: b.slot || '' }; tocaPac = true; } }
+    else { delete c.colocArcada; delete c.brackets; }
     if(S.ort.re && S.ort.dientes.length){ const g = hoyGarantias(n, c.id); c.recol = S.ort.dientes.slice(); c.recolT = Date.now();
         const gar = c.recol.filter(d => hoyDienteEnGarantia(g, d)); if(gar.length) c.recolGarantia = gar; else delete c.recolGarantia; }
     else { delete c.recol; delete c.recolT; delete c.recolGarantia; }
@@ -14303,6 +14372,329 @@ function pacSugElegir(n){
     try{ inp.removeEventListener('input', motChipsPintar); }catch(e){}
     const tg = window.toggleFormulario;
     if(typeof tg === 'function') window.toggleFormulario = function(){ const r = tg.apply(this, arguments); box.style.display = 'none'; return r; };
+})();
+</script>
+<script>
+// ===== v162: 🎤 dictado · 📝 notas personales (pendientes, también en el widget) · 🤖 nota de evolución automática =====
+
+// ---------- 🎤 Dictado por voz (Chrome / app de Android; necesita internet) ----------
+let _dictRec = null, _dictBtn = null;
+function dictBtn(id){ return `<button type="button" class="dict-btn" title="Dictar por voz" onclick="dictar(this, '${id}')">🎤</button>`; }
+function dictar(btn, id){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(_dictRec){ try{ _dictRec.stop(); }catch(e){} return; }
+    if(!SR){ alert('Este navegador no tiene dictado. Usa el micrófono del teclado (🎤 junto a la barra espaciadora).'); return; }
+    const el = document.getElementById(id); if(!el) return;
+    const base = el.value && !/\s$/.test(el.value) ? el.value + ' ' : (el.value || '');
+    const r = new SR(); r.lang = 'es-MX'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    r.onresult = ev => { let t = ''; for(let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        t = t.trim(); if(!base.trim() && t) t = t.charAt(0).toUpperCase() + t.slice(1);
+        el.value = base + t; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    r.onerror = ev => { if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed') alert('DentiAgenda no tiene permiso del micrófono. Actívalo en los permisos del sitio (o de la app) y vuelve a tocar 🎤.');
+        else if(ev.error === 'network') daToast('El dictado necesita internet', 'warn'); else if(ev.error !== 'no-speech' && ev.error !== 'aborted') daToast('No se pudo dictar (' + ev.error + ')', 'warn'); };
+    r.onend = () => { _dictRec = null; if(_dictBtn){ _dictBtn.classList.remove('on'); _dictBtn.textContent = '🎤'; } _dictBtn = null; try{ el.dispatchEvent(new Event('change', { bubbles: true })); }catch(e){} };
+    try{ r.start(); }catch(e){ return; }
+    _dictRec = r; _dictBtn = btn; btn.classList.add('on'); btn.textContent = '⏹';
+}
+
+// ---------- 📝 Notas personales ----------
+let npItems = [], npFecha = null, _npEscucha = false;   // npFecha: null = la detecto del texto; '' = sin fecha; 'AAAA-MM-DD'
+try{ npItems = JSON.parse(localStorage.getItem('da_notas_pers') || '[]') || []; }catch(e){ npItems = []; }
+function npRef(){ return db.collection('agenda').doc('notas_personales'); }
+function npLocal(){ try{ localStorage.setItem('da_notas_pers', JSON.stringify(npItems)); }catch(e){} }
+function npHoy(){ return cxHoy(); }
+function npSumar(iso, d){ const x = new Date(iso + 'T12:00:00'); x.setDate(x.getDate() + d); return fechaAISO(x); }
+// Entiende "hoy", "mañana", "pasado mañana", "el lunes…", "el 15", "15 de enero"
+function npDetectarFecha(txt){
+    const t = normTxt(txt || ''), hoy = npHoy();
+    if(/\bpasado manana\b/.test(t)) return npSumar(hoy, 2);
+    if(/\bmanana\b/.test(t.replace(/\b(en|por|de|a) la manana\b/g, ''))) return npSumar(hoy, 1);   // "mañana", pero no "en la mañana"
+    if(/\bhoy\b/.test(t)) return hoy;
+    const dias = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+    for(let i = 0; i < 7; i++){ if(new RegExp('\\b(el |este |proximo |el proximo )?' + dias[i] + '\\b').test(t)){ const d = new Date(hoy + 'T12:00:00'); let k = (i - d.getDay() + 7) % 7; if(k === 0) k = 7; return npSumar(hoy, k); } }
+    const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    let m = t.match(/\b(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/);
+    if(m){ const d = new Date(hoy + 'T12:00:00'), y = d.getFullYear(), mo = meses.indexOf(m[2]); let f = new Date(y, mo, +m[1], 12); if(fechaAISO(f) < hoy) f = new Date(y + 1, mo, +m[1], 12); return fechaAISO(f); }
+    m = t.match(/\bel (\d{1,2})\b/);
+    if(m && +m[1] >= 1 && +m[1] <= 31){ const d = new Date(hoy + 'T12:00:00'); let f = new Date(d.getFullYear(), d.getMonth(), +m[1], 12); if(fechaAISO(f) < hoy) f = new Date(d.getFullYear(), d.getMonth() + 1, +m[1], 12); return fechaAISO(f); }
+    return '';
+}
+function npFechaTxt(f){ if(!f) return ''; const hoy = npHoy(); if(f === hoy) return 'Hoy'; if(f === npSumar(hoy, 1)) return 'Mañana'; if(f === npSumar(hoy, -1)) return 'Ayer';
+    try{ return new Date(f + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }); }catch(e){ return f; } }
+function npPendientes(){ return npItems.filter(x => x && !x.hecho); }
+function npUrgentes(){ const hoy = npHoy(); return npPendientes().filter(x => x.f && x.f <= hoy); }
+// Los cambios se aplican de inmediato en pantalla y se mandan a la nube uno por uno (en orden), para no perder ninguno
+let _npCola = Promise.resolve(), _npPend = 0;
+function npMod(fn){
+    fn(npItems); npLocal(); npRefrescar();
+    if(!(fbOK && db && authListo)) return Promise.resolve();
+    _npPend++;
+    _npCola = _npCola.then(async () => {
+        try{ let fin = null;
+            await db.runTransaction(async t => { const s = await t.get(npRef()); let L = (s.exists && Array.isArray((s.data() || {}).items)) ? s.data().items.slice() : [];
+                fn(L); const lim = Date.now() - 30 * 864e5; L = L.filter(x => x && !(x.hecho && (x.hT || 0) < lim)); t.set(npRef(), { items: L, t: Date.now() }); fin = L; });
+            if(fin && _npPend === 1){ npItems = fin; npLocal(); npRefrescar(); }
+        }catch(e){ console.warn('notas', e); }
+        finally{ _npPend--; }
+        try{ widgetPublicar(); }catch(e){}
+    });
+    return _npCola;
+}
+function npRefrescar(){
+    const b = document.getElementById('npBadge'); if(b){ const n = npUrgentes().length, tot = npPendientes().length; b.textContent = n ? ' ' + n : (tot ? ' ' + tot : ''); b.className = n ? 'np-badge urg' : 'np-badge'; }
+    if(document.getElementById('notasPersModal') && document.getElementById('notasPersModal').style.display === 'flex') npPintar();
+    try{ if(document.getElementById('hoyModal') && document.getElementById('hoyModal').style.display === 'flex') hoyRender(true); }catch(e){}
+}
+function npAbrir(){
+    let m = document.getElementById('notasPersModal');
+    if(!m){ m = document.createElement('div'); m.id = 'notasPersModal'; m.className = 'modal-overlay'; m.style.zIndex = '1100'; m.style.alignItems = 'flex-start'; document.body.appendChild(m);   // arriba: al crecer la lista no se mueve el botón
+        m.innerHTML = `<div class="modal" style="max-width:560px; margin-top:4vh;">
+            <div class="modal-header"><h2 style="margin:0;">📝 Mis notas y pendientes</h2><button class="close-btn" onclick="closeModal('notasPersModal')">X</button></div>
+            <div class="dict-fila"><textarea class="inset-3d" id="npTexto" rows="2" placeholder="Ej. mañana llamar al laboratorio por la guarda de Pérez" oninput="npDetectarVivo()"></textarea>${dictBtn('npTexto')}</div>
+            <div class="np-fechas" id="npFechas"></div>
+            <div style="position:relative; margin-top:6px;"><input class="inset-3d" id="npPac" placeholder="Paciente (opcional)" autocomplete="off" oninput="npPacSug()" style="width:100%; box-sizing:border-box;"><div id="npPacSug" class="pac-sug" style="display:none;"></div></div>
+            <button type="button" class="btn-3d pc-prim" style="width:100%; margin-top:10px;" onclick="npAgregar()">Agregar</button>
+            <div id="npLista" style="margin-top:14px;"></div>
+        </div>`; }
+    npFecha = null; m.style.display = 'flex'; npPintarFechas(); npPintar();
+    setTimeout(() => { const t = document.getElementById('npTexto'); if(t && !('ontouchstart' in window)) t.focus(); }, 100);
+}
+function npDetectarVivo(){ if(npFecha === null) npPintarFechas(); }
+function npPintarFechas(){
+    const box = document.getElementById('npFechas'); if(!box) return;
+    const det = npFecha === null ? npDetectarFecha((document.getElementById('npTexto') || {}).value) : null, sel = npFecha === null ? det : npFecha, hoy = npHoy();
+    const b = (v, t) => `<button type="button" class="${sel === v ? 'on' : ''}" onclick="npElegirFecha('${v}')">${t}</button>`;
+    const otra = sel && sel !== hoy && sel !== npSumar(hoy, 1) ? sel : '';
+    box.innerHTML = b('', 'Sin fecha') + b(hoy, 'Hoy') + b(npSumar(hoy, 1), 'Mañana')
+        + `<label class="${otra ? 'on' : ''}">📅 ${otra ? npFechaTxt(otra) : 'Otra'}<input type="date" value="${otra}" onchange="npElegirFecha(this.value)"></label>`
+        + (det && npFecha === null ? `<span class="np-det">entendí: ${npFechaTxt(det)}</span>` : '');
+}
+function npElegirFecha(v){ npFecha = v || ''; npPintarFechas(); }
+function npPacSug(){ const inp = document.getElementById('npPac'), box = document.getElementById('npPacSug'); const L = pacSugBuscar(inp.value);
+    if(!L.length || (L.length === 1 && L[0] === inp.value)){ box.style.display = 'none'; return; }
+    box.innerHTML = L.map(n => `<button type="button" onclick="document.getElementById('npPac').value = this.dataset.n; document.getElementById('npPacSug').style.display = 'none';" data-n="${escAttr(n)}"><b>${escHtml(n)}</b></button>`).join(''); box.style.display = 'block'; }
+function npAgregar(){
+    const ta = document.getElementById('npTexto'), t = (ta.value || '').trim(); if(!t){ alert('Escribe o dicta la nota.'); return; }
+    const pac = (document.getElementById('npPac').value || '').trim();
+    const f = npFecha === null ? npDetectarFecha(t) : npFecha;
+    const it = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t, f: f || '', c: Date.now() };
+    if(pac) it.pac = pac;
+    ta.value = ''; document.getElementById('npPac').value = ''; npFecha = null; npPintarFechas();
+    npMod(L => { L.push(it); });
+    daToast('Nota guardada' + (it.f ? ' · ' + npFechaTxt(it.f) : ''), 'ok');
+}
+function npToggle(id){ npMod(L => { const x = L.find(o => o.id === id); if(x){ x.hecho = !x.hecho; if(x.hecho) x.hT = Date.now(); else delete x.hT; } }); }
+function npQuitar(id){ if(!confirm('¿Borrar esta nota?')) return; npMod(L => { const i = L.findIndex(o => o.id === id); if(i >= 0) L.splice(i, 1); }); }
+function npCambiarFecha(id, v){ npMod(L => { const x = L.find(o => o.id === id); if(x) x.f = v || ''; }); }
+let _npVerHechas = false;
+function npPintar(){
+    const box = document.getElementById('npLista'); if(!box) return;
+    const hoy = npHoy(), P = npPendientes(), H = npItems.filter(x => x && x.hecho).sort((a, b) => (b.hT || 0) - (a.hT || 0));
+    const grupos = [
+        ['⚠️ Atrasadas', P.filter(x => x.f && x.f < hoy), 'urg'],
+        ['Hoy', P.filter(x => x.f === hoy), 'hoy'],
+        ['Próximas', P.filter(x => x.f && x.f > hoy).sort((a, b) => a.f.localeCompare(b.f)), ''],
+        ['Sin fecha', P.filter(x => !x.f).sort((a, b) => (b.c || 0) - (a.c || 0)), '']
+    ];
+    const fila = x => `<div class="np-it ${x.hecho ? 'h' : ''}"><button class="np-ck" onclick="npToggle('${x.id}')">${x.hecho ? '✓' : ''}</button>
+        <div style="flex:1; min-width:0;"><div class="np-t">${escHtml(x.t)}</div><div class="np-m">${x.f ? '📅 ' + escHtml(npFechaTxt(x.f)) : ''}${x.pac ? ` · <a onclick="closeModal('notasPersModal'); abrirEditorDirectorio(this.dataset.n)" data-n="${escAttr(x.pac)}">🦷 ${escHtml(x.pac)}</a>` : ''}</div></div>
+        ${x.hecho ? '' : `<label class="np-cal" title="Cambiar fecha">📅<input type="date" value="${x.f || ''}" onchange="npCambiarFecha('${x.id}', this.value)"></label>`}<button class="esc-mini" style="color:#e53e3e;" onclick="npQuitar('${x.id}')">✕</button></div>`;
+    box.innerHTML = (P.length ? grupos.filter(g => g[1].length).map(g => `<div class="np-g ${g[2]}">${g[0]} <small>${g[1].length}</small></div>${g[1].map(fila).join('')}`).join('') : '<div class="odo-sub" style="text-align:center; padding:12px;">Sin pendientes 🎉</div>')
+        + (H.length ? `<div class="np-g" style="cursor:pointer;" onclick="_npVerHechas = !_npVerHechas; npPintar();">${_npVerHechas ? '▾' : '▸'} Hechas <small>${H.length}</small></div>${_npVerHechas ? H.map(fila).join('') : ''}` : '');
+}
+// Pendientes del paciente en "Pacientes de hoy"
+function npBloquePac(c){
+    const L = npPendientes().filter(x => x.pac === c.paciente); if(!L.length) return '';
+    return `<div class="hoy-arcos"><span class="hoy-pill np-pill" onclick="npAbrir()" style="cursor:pointer;"><small>📝 Pendiente${L.length > 1 ? 's' : ''}</small>${L.map(x => `<span class="ph-l">${escHtml(x.t)}</span>`).join('')}</span></div>`;
+}
+(function npEscuchar(){
+    if(typeof authListo !== 'undefined' && authListo && fbOK && db){
+        if(_npEscucha) return; _npEscucha = true;
+        try{ npRef().onSnapshot(sn => { const L = sn.exists && Array.isArray((sn.data() || {}).items) ? sn.data().items : null; if(!L) return;
+            if(_npPend > 0 || JSON.stringify(L) === JSON.stringify(npItems)) return; npItems = L; npLocal(); npRefrescar(); try{ widgetPublicar(); }catch(e){} }, e => console.warn('notas', e)); }catch(e){}
+    } else setTimeout(npEscuchar, 2000);
+})();
+
+// ---------- 🤖 Nota de evolución automática (Historial → Notas de evolución) ----------
+const _botTimers = {};
+function botProgramar(c, ms){ if(!c || !cxEsDueno()) return; const k = String(c.id); clearTimeout(_botTimers[k]); _botTimers[k] = setTimeout(() => { delete _botTimers[k]; botNota(c.id); }, ms == null ? 800 : ms); }
+function botTexto(c){
+    const p = pacientes[c.paciente] || {}, L = [];
+    const hecho = String(c.realizado || '').trim() || String(c.motivo || '').trim();
+    if(hecho) L.push(hecho.replace(/\.$/, '') + '.');
+    if(c.brackets && !/\(.*\d\)/.test(hecho)) L.push('Brackets: ' + c.brackets + '.');
+    const ac = c.arcosCambio || {};
+    ['sup', 'inf'].forEach(a => { const x = ac[a]; if(!x || !x.a) return; const ar = a === 'sup' ? 'superior' : 'inferior';
+        L.push(x.de ? `Arco ${ar}: ${x.de} → ${x.a}.` : `Arco ${ar}: se coloca ${x.a}.`); });
+    if(!ac.sup && !ac.inf && p.ortodoncia && /ajuste/i.test(hecho)){ try{ const i = infoArcosPaciente(p); if(i.sup.actual || i.inf.actual) L.push('Arcos sin cambio (' + textoArcosCorto(p).replace(/^Arco: /, '') + ').'); }catch(e){} }
+    if(Array.isArray(c.recol) && c.recol.length && !/recementado/i.test(hecho)) L.push('Recementado: ' + txDientesTxt(c.recol) + '.');
+    if(Array.isArray(c.recolGarantia) && c.recolGarantia.length) L.push('En garantía de 48 h: ' + txDientesTxt(c.recolGarantia) + '.');
+    if(c.protesis && c.protesis.nota) L.push('Nota de prótesis: ' + c.protesis.nota.replace(/\.$/, '') + '.');
+    if(c.obs) L.push('Observaciones: ' + String(c.obs).trim().replace(/\.$/, '') + '.');
+    try{ const docs = (p.hc && p.hc.docs) || {}, hoy = c.fecha; const ix = Object.keys(docs).filter(k => /^ix_/.test(k) && docs[k] && fechaAISO(new Date(docs[k])) === hoy).map(k => (IX_TEXTO[k.slice(3)] || {}).corto || k.slice(3));
+        if(ix.length) L.push('Se dieron indicaciones: ' + ix.join(', ') + '.'); }catch(e){}
+    const sig = citas.filter(x => x && x.paciente === c.paciente && x.fecha > c.fecha && x.estado !== 'status-red').sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio))[0];
+    if(sig) L.push('Próxima cita: ' + npFechaTxt(sig.fecha).replace(/^Mañana$/, 'mañana') + (sig.horaInicio ? ', ' + formatearHoraAmPm(sig.horaInicio) : '') + (sig.motivo ? ' (' + sig.motivo + ')' : '') + '.');
+    return L.join('\n');
+}
+async function botNota(id){
+    const c = citas.find(x => String(x.id) === String(id)); if(!c || c.asistencia !== 'si' || !pacientes[c.paciente] || !cxEsDueno()) return;
+    const txt = botTexto(c); if(!txt) return;
+    const nid = 'auto_' + c.id;
+    try{ const d0 = await cxCargar(c.paciente); const ya = ((d0 && d0.notas) || []).find(o => o.id === nid); if(ya && (ya.editado || ya.txt === txt)) return; }catch(e){}
+    const d = await cxMod(c.paciente, x => { const i = x.notas.findIndex(o => o.id === nid);
+        if(i >= 0){ if(x.notas[i].editado) return; x.notas[i].txt = txt; x.notas[i].f = c.fecha; }
+        else x.notas.push({ id: nid, f: c.fecha, tipo: '🤖 Nota automática', txt, auto: true, cita: c.id }); });
+    try{ if(d && dirNombreActual === c.paciente) notasPintar(c.paciente, d); }catch(e){}
+}
+// ✏️ Editar una nota (las automáticas dejan de actualizarse solas al editarlas)
+function notaEditar(id){
+    const n = dirNombreActual; if(!n) return;
+    cxCargar(n).then(d => { const x = ((d && d.notas) || []).find(o => o.id === id); if(!x) return;
+        const ta = document.getElementById('notaNueva'); ta.value = x.txt || ''; ta.dataset.edit = id; ta.focus();
+        const b = document.getElementById('notaBtn'); if(b) b.textContent = 'Guardar cambios'; });
+}
+(function(){
+    // Botón en la barra de arriba
+    const hoyB = document.querySelector('.header-actions button[onclick="abrirHoy()"]');
+    if(hoyB && !document.getElementById('btnNotasPers')){ const b = document.createElement('button'); b.className = 'btn-3d btn-text-icon'; b.id = 'btnNotasPers'; b.onclick = npAbrir; b.innerHTML = '📝 Notas<span id="npBadge" class="np-badge"></span>'; hoyB.parentNode.insertBefore(b, hoyB.nextSibling); }
+    npRefrescar();
+    // 🎤 en Notas de evolución y modo edición
+    const ta = document.getElementById('notaNueva');
+    if(ta && !ta._dict){ ta._dict = 1; const w = document.createElement('div'); w.className = 'dict-fila'; ta.parentNode.insertBefore(w, ta); w.appendChild(ta); w.insertAdjacentHTML('beforeend', dictBtn('notaNueva'));
+        const btn = w.nextElementSibling; if(btn && btn.tagName === 'BUTTON') btn.id = 'notaBtn'; }
+    const na = window.notaAgregar;
+    if(typeof na === 'function') window.notaAgregar = async function(){
+        const ta = document.getElementById('notaNueva'), id = ta && ta.dataset.edit;
+        if(!id) return na.apply(this, arguments);
+        const n = dirNombreActual, t = (ta.value || '').trim(); if(!n || !t){ alert('Escribe la nota.'); return; }
+        const d = await cxMod(n, x => { const o = x.notas.find(z => z.id === id); if(o){ o.txt = t; o.editado = true; } });
+        delete ta.dataset.edit; ta.value = ''; const b = document.getElementById('notaBtn'); if(b) b.textContent = 'Agregar nota';
+        if(d){ notasPintar(n, d); daToast('Nota actualizada', 'ok'); }
+    };
+    // Widget: los pendientes de hoy (y atrasados) van primero en "Recordatorios"
+    const wr = window.wgResumen;
+    if(typeof wr === 'function') window.wgResumen = function(){ const r = wr.apply(this, arguments);
+        try{ const hoy = npHoy(), P = npPendientes(); const urg = P.filter(x => x.f && x.f <= hoy).sort((a, b) => a.f.localeCompare(b.f)), sinF = P.filter(x => !x.f);
+            const mios = urg.concat(sinF).map(x => '📝 ' + x.t); if(r && Array.isArray(r.rec)) r.rec = mios.concat(r.rec).slice(0, 4); }catch(e){} return r; };
+    // Pendientes del paciente en Pacientes de hoy
+    const hic = window.hoyInfoClinica;
+    if(typeof hic === 'function') window.hoyInfoClinica = function(c){ const base = hic.apply(this, arguments); return base + npBloquePac(c); };
+    // Al abrir el expediente: aviso de sus pendientes
+    const aed = window.abrirEditorDirectorio;
+    if(typeof aed === 'function') window.abrirEditorDirectorio = function(n){ const r = aed.apply(this, arguments);
+        try{ const L = npPendientes().filter(x => x.pac === n); if(L.length) daToast('📝 Pendiente: ' + L.map(x => x.t).join(' · '), 'warn'); }catch(e){} return r; };
+    // 🤖 Nota de evolución: al terminar, al marcar que acudió, al registrar arcos y al agendar la siguiente
+    const hf = window.hoyFinalizar;
+    if(typeof hf === 'function') window.hoyFinalizar = function(id){ const r = hf.apply(this, arguments); try{ botProgramar(hoyCita(id)); }catch(e){} return r; };
+    const ma = window.marcarAsistencia;
+    if(typeof ma === 'function') window.marcarAsistencia = function(id, v){ const r = ma.apply(this, arguments); if(v === 'si'){ try{ botProgramar(citas.find(x => String(x.id) === String(id))); }catch(e){} } return r; };
+    const ga = window.guardarArcosModal;
+    if(typeof ga === 'function') window.guardarArcosModal = function(){
+        const n = arcosCitaActual, p = n && pacientes[n]; let antes = null;
+        try{ if(p){ const i = infoArcosPaciente(p); antes = { sup: i.sup.actual, inf: i.inf.actual }; } }catch(e){}
+        const r = ga.apply(this, arguments);
+        try{ if(p && antes){ const i = infoArcosPaciente(p), c = (typeof phCitaHoy === 'function' && phCitaHoy(n)) || citas.filter(x => x.paciente === n && x.fecha <= npHoy()).sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+            if(c){ const ac = {}; ['sup', 'inf'].forEach(a => { if(i[a].actual && i[a].actual !== antes[a]) ac[a] = { de: antes[a] || '', a: i[a].actual }; });
+                if(Object.keys(ac).length){ c.arcosCambio = Object.assign({}, c.arcosCambio || {}, ac); guardarCambioCita(n); } botProgramar(c); } } }catch(e){ console.error(e); }
+        return r;
+    };
+    const gc = window.guardarCita;
+    if(typeof gc === 'function') window.guardarCita = function(){ const antes = new Set(citas.map(x => String(x.id))); const r = gc.apply(this, arguments);
+        try{ citas.filter(x => x && !antes.has(String(x.id))).forEach(nv => { const hoyC = citas.find(x => x.paciente === nv.paciente && x.fecha === npHoy() && x.asistencia === 'si'); if(hoyC) botProgramar(hoyC);
+            if(npPendientes().some(o => o.auto === 'cancel' && o.pac === nv.paciente)) npMod(L => L.forEach(o => { if(o.auto === 'cancel' && o.pac === nv.paciente && !o.hecho){ o.hecho = true; o.hT = Date.now(); } })); }); }catch(e){} return r; };
+})();
+
+// ---------- 🤖 Detalles para la nota: el bot pregunta lo clínico al terminar (anestesia, técnica, material…) ----------
+const BOT_ANEST = ['No', 'Lidocaína 2% c/epinefrina', 'Mepivacaína 3%', 'Articaína 4%'];
+const BOT_Q = {
+    pro: { t: 'Profilaxis', q: [{ k: 'tec', t: '¿Cómo se hizo?', multi: 1, op: ['Cavitrón', 'Manual', 'Cepillado profiláctico', 'Pasta profiláctica', 'Flúor'] }] },
+    res: { t: 'Obturación con resina', q: [{ k: 'ais', t: 'Aislamiento', op: ['Absoluto', 'Relativo'] }, { k: 'mat', t: 'Resina / color', texto: 1, ph: 'Ej. Z350 A2' }] },
+    exo: { t: 'Exodoncia', q: [{ k: 'tec', t: 'Técnica', op: ['Simple', 'Quirúrgica'] }, { k: 'sut', t: 'Sutura', op: ['No', 'Sí'] }] },
+    endo: { t: 'Endodoncia', q: [{ k: 'fase', t: 'Fase', op: ['Acceso y pulpectomía', 'Instrumentación', 'Obturación', 'Cambio de medicación'] }] },
+    aj: { t: 'Ajuste de ortodoncia', q: [{ k: 'cad', t: 'Cadena elástica', op: ['No', 'Superior', 'Inferior', 'Ambas'] }, { k: 'ela', t: 'Elásticos', op: ['No', 'Clase II', 'Clase III', 'Otros'] }] }
+};
+const BOT_CON_ANEST = ['res', 'exo', 'endo'];
+function botUlt(){ try{ return JSON.parse(localStorage.getItem('da_bot_ult') || '{}') || {}; }catch(e){ return {}; } }
+function botTemas(S){ const L = []; ['pro', 'res', 'exo', 'endo'].forEach(k => { if(S.gen[k]) L.push(k); }); if(S.ort.aj) L.push('aj'); return L; }
+function txSiguiente(id){
+    const S = hoyFin2; if(!S) return;
+    if(txFalta(S)) return;
+    const temas = botTemas(S);
+    if(!temas.length){ txConfirmar(id); return; }
+    // Lo de la última vez ya viene marcado (para ir rápido)
+    const u = botUlt(), conAnest = temas.some(k => BOT_CON_ANEST.includes(k));
+    if(!S.det) S.det = {};
+    if(conAnest && S.det.anest == null){ S.det.anest = u.anest || ''; S.det.cart = u.cart || ''; }
+    if(!conAnest){ delete S.det.anest; delete S.det.cart; }   // sin resina/exodoncia/endodoncia no se pregunta ni se anota anestesia
+    temas.forEach(k => { if(S.det[k]) return; S.det[k] = {}; BOT_Q[k].q.forEach(q => { const v = (u[k] || {})[q.k]; if(v != null) S.det[k][q.k] = Array.isArray(v) ? v.slice() : v; }); });
+    Object.keys(BOT_Q).forEach(k => { if(!temas.includes(k)) delete S.det[k]; });
+    S.paso = 'det'; txRender();
+}
+function botDetHtml(){
+    const S = hoyFin2, c = S && hoyCita(S._id); if(!S || !c) return '';
+    const e = hoyEsc, temas = botTemas(S), D = S.det || {}, id = e(String(c.id));
+    const chip = (on, fn, t) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${e(t)}</button>`;
+    let h = '';
+    if(temas.some(k => BOT_CON_ANEST.includes(k))){
+        const otra = D.anest && !BOT_ANEST.includes(D.anest);
+        h += `<div class="bot-sec"><div class="bot-t">💉 Anestesia</div><div class="hoy-fin-ops">${BOT_ANEST.map(a => chip(D.anest === a, `botSet('anest', null, '${a}')`, a)).join('')}${chip(otra, 'botOtraAnest()', otra ? D.anest : 'Otra…')}</div>
+            ${D.anest && D.anest !== 'No' ? `<div class="bot-q">Cartuchos</div><div class="hoy-fin-ops">${['1', '2', '3', '4'].map(n => chip(D.cart === n, `botSet('cart', null, '${n}')`, n)).join('')}</div>` : ''}</div>`;
+    }
+    temas.forEach(k => { const B = BOT_Q[k], d = D[k] || {};
+        h += `<div class="bot-sec"><div class="bot-t">${e(B.t)}</div>${B.q.map(q => `<div class="bot-q">${e(q.t)}${q.multi ? ' <small>(varios)</small>' : ''}</div>`
+            + (q.texto ? `<input class="tx-nota bot-in" value="${e(d[q.k] || '')}" placeholder="${e(q.ph || '')}" oninput="botSet('${q.k}', '${k}', this.value, 1)">`
+                : `<div class="hoy-fin-ops">${q.op.map(o => chip(q.multi ? (d[q.k] || []).includes(o) : d[q.k] === o, `botSet('${q.k}', '${k}', '${o}', 0, ${q.multi ? 1 : 0})`, o)).join('')}</div>`)).join('')}</div>`; });
+    return `<div class="hoy-fin-fondo" onclick="if(event.target === this) hoyFinCancelar()"><div class="hoy-fin-dlg">
+        <div class="hoy-fin-t">🤖 Detalles para la nota de evolución</div>
+        <div class="hoy-fin-n">${e(c.paciente)}</div>
+        <div class="hoy-fin-p" style="font-weight:normal;">Ya viene marcado lo de la última vez. Cambia solo lo diferente.</div>
+        <div class="tx-cuerpo">${h}</div>
+        <div class="hoy-fin-pie"><button onclick="hoyFin2.paso = ''; txRender();">← Atrás</button>
+            <button onclick="hoyFin2.detSaltar = 1; txConfirmar('${id}')">Saltar</button>
+            <button class="hoy-fin-ok" onclick="txConfirmar('${id}')">Guardar y terminar</button></div>
+    </div></div>`;
+}
+function botSet(campo, tema, v, sinRepintar, multi){
+    const S = hoyFin2; if(!S || !S.det) return;
+    const o = tema ? (S.det[tema] = S.det[tema] || {}) : S.det;
+    if(multi){ const L = Array.isArray(o[campo]) ? o[campo] : []; const i = L.indexOf(v); if(i >= 0) L.splice(i, 1); else L.push(v); o[campo] = L; }
+    else o[campo] = (!sinRepintar && o[campo] === v) ? '' : v;
+    if(campo === 'anest' && (o.anest === 'No' || !o.anest)) o.cart = '';
+    if(!sinRepintar) txRender();
+}
+function botOtraAnest(){ const t = prompt('¿Qué anestésico?', ''); if(t && t.trim()){ hoyFin2.det.anest = t.trim(); txRender(); } }
+// Texto de los detalles para la nota
+function botDetTexto(det){
+    if(!det) return [];
+    const L = [], j = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : (a[0] || '');
+    if(det.anest) L.push(det.anest === 'No' ? 'Sin anestesia.' : 'Anestesia: ' + det.anest + (det.cart ? ', ' + det.cart + (det.cart === '1' ? ' cartucho' : ' cartuchos') : '') + '.');
+    const p = det.pro || {}; if((p.tec || []).length) L.push('Profilaxis: ' + j(p.tec.map(x => x.toLowerCase())) + '.');
+    const r = det.res || {}; if(r.ais || r.mat) L.push('Resina: ' + [r.ais ? 'aislamiento ' + r.ais.toLowerCase() : '', r.mat || ''].filter(Boolean).join('; ') + '.');
+    const x = det.exo || {}; if(x.tec || x.sut) L.push('Exodoncia: ' + [x.tec ? x.tec.toLowerCase() : '', x.sut === 'Sí' ? 'con sutura' : x.sut === 'No' ? 'sin sutura' : ''].filter(Boolean).join(', ') + '.');
+    const n = det.endo || {}; if(n.fase) L.push('Endodoncia: ' + n.fase.toLowerCase() + '.');
+    const a = det.aj || {}; if(a.cad && a.cad !== 'No') L.push('Cadena elástica ' + (a.cad === 'Ambas' ? 'superior e inferior' : a.cad.toLowerCase()) + '.');
+    if(a.ela && a.ela !== 'No') L.push('Elásticos: ' + (a.ela === 'Otros' ? 'otros' : a.ela.toLowerCase()) + '.');
+    return L;
+}
+(function(){
+    const hfd = window.hoyFinDialogo;
+    if(typeof hfd === 'function') window.hoyFinDialogo = function(){
+        if(hoyFin2 && hoyFin2.paso === 'det') return botDetHtml();
+        return String(hfd.apply(this, arguments)).replace('onclick="txConfirmar(', 'onclick="txSiguiente(');
+    };
+    const tc = window.txConfirmar;
+    if(typeof tc === 'function') window.txConfirmar = function(id){
+        const S = hoyFin2, c = hoyCita(id);
+        try{ if(S && c && S.det && !S.detSaltar){ const det = JSON.parse(JSON.stringify(S.det)); c.detalles = det;
+                const u = botUlt(); if(det.anest) { u.anest = det.anest; u.cart = det.cart || ''; } botTemas(S).forEach(k => { if(det[k]) u[k] = det[k]; });
+                try{ localStorage.setItem('da_bot_ult', JSON.stringify(u)); }catch(e){} }
+            else if(c && S && S.detSaltar) delete c.detalles; }catch(e){}
+        return tc.apply(this, arguments);
+    };
+    const bt = window.botTexto;
+    if(typeof bt === 'function') window.botTexto = function(c){ const t = bt.apply(this, arguments); const L = botDetTexto(c && c.detalles); if(!L.length) return t;
+        const lin = String(t || '').split('\n'); lin.splice(Math.min(1, lin.length), 0, ...L); return lin.join('\n'); };
 })();
 </script>
 </body>
