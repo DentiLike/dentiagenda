@@ -619,6 +619,11 @@
         .rs-otro { position: relative; display: inline-flex; align-items: center; border: 1.5px dashed #9fb3c8; border-radius: 99px; padding: 9px 14px; font-size: .95rem; font-weight: 600; color: #124578; cursor: pointer; }
         .rs-otro select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
         #hoyModal.hoy-est-D .rs-orto { border-color: #2a3a4d; } #hoyModal.hoy-est-D .rs-otro { color: #e3eaf2; }
+        .mot-dts { max-width: 760px; width: 100%; box-sizing: border-box; } .mot-dts h2 { margin: 0 0 2px; color: var(--primary); font-size: 1.25rem; }
+        .mot-dts-sel { margin-top: 10px; font-size: .92rem; color: var(--primary); } .mot-dts-acc { display: flex; gap: 8px; margin-top: 14px; } .mot-dts-acc .btn-3d { flex: 1; } .mot-dts-acc .mot-dts-q { flex: 0 0 auto; color: #c53030; }
+        /* v165: los botones fijos de Nueva cita tapan hasta abajo (ya no se asoma el formulario debajo de Cancelar) */
+        #formularioOverlay .aj-guardar { bottom: -2rem; padding-bottom: 2rem; margin-bottom: -2rem; }
+        @media (max-width: 600px) { #formularioOverlay .aj-guardar { bottom: -1.3rem; padding-bottom: 1.3rem; margin-bottom: -1.3rem; } }
         .mot-chips { margin-top: 6px; } .mot-sel { width: 100%; box-sizing: border-box; font-size: .9rem; padding: 8px 12px; color: var(--primary); font-weight: bold; cursor: pointer; }
         .mot-chips > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .mot-chips span { width: 78px; font-size: .72rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); }
@@ -4022,7 +4027,7 @@ function perIniciar(user){ perTarjeta(); }
             return d <= 0 ? 'hoy' : (d === 1 ? 'ayer' : 'hace ' + d + ' d');
         }
         function usaSmile(nombre){ const u = usoSmile[nombre]; return !!(u && u.ts); }
-        const DA_VERSION = 'v164';
+        const DA_VERSION = 'v165';
         window.addEventListener('load', () => document.querySelectorAll('.da-ver-txt').forEach(e => e.textContent = 'DentiAgenda ' + DA_VERSION));
         // Texto del estado de SmileLike para un paciente (usa lo guardado; abajo se refresca solo ese paciente)
         function textoEstadoSmile(nombre){
@@ -14874,6 +14879,83 @@ function rsOrtoHtml(S, c){
     };
     const bs = window.botSet;
     if(typeof bs === 'function') window.botSet = function(campo, tema, v){ const r = bs.apply(this, arguments); try{ if(campo === 'cad' && (!hoyFin2.det.aj.cad || hoyFin2.det.aj.cad === 'No')){ delete hoyFin2.det.aj.cadL; txRender(); } }catch(e){} return r; };
+})();
+</script>
+<script>
+// ===== v165: al agendar Resina / Exodoncia / Endodoncia pregunta ¿qué diente(s)? =====
+// Se anota en el motivo ("Exodoncia 38 y 48") y llega ya marcado en Terminar consulta.
+function motGenDe(parte){ const t = normTxt(parte || '').trim(); return TX_GEN.find(g => g.d && (t === normTxt(g.n).trim() || t.indexOf(normTxt(g.n).trim() + ' ') === 0)) || null; }
+function motDientesDe(parte){ return String(parte || '').match(/\b([1-4][1-8]|[5-8][1-5])\b/g) || []; }
+let _motDts = null;
+function motDtsAbrir(g, sel, existe){
+    _motDts = { g: g, sel: sel.slice(), existe: !!existe };
+    let box = document.getElementById('motDtsOverlay');
+    if(!box){ box = document.createElement('div'); box.id = 'motDtsOverlay'; box.className = 'modal-overlay'; box.style.zIndex = '1195'; document.body.appendChild(box); }
+    motDtsPintar(); box.style.display = 'flex';
+}
+function motDtsPintar(){
+    const box = document.getElementById('motDtsOverlay'), S = _motDts; if(!box || !S) return;
+    const pac = (document.getElementById('paciente') || {}).value || '';
+    box.innerHTML = `<div class="modal mot-dts">
+        <h2>🦷 ${escHtml(S.g.n)}: ¿qué diente?</h2>
+        <div class="odo-sub">${pac ? escHtml(pac) + ' · ' : ''}Toca uno o varios. Llega ya marcado al Terminar consulta.</div>
+        ${txPicker(S.sel, 'motDtsToggle')}
+        <div class="mot-dts-sel">${S.sel.length ? 'Diente' + (S.sel.length > 1 ? 's' : '') + ': <b>' + escHtml(txDientesTxt(S.sel)) + '</b>' : 'Ninguno marcado'}</div>
+        <div class="mot-dts-acc">
+            ${S.existe ? `<button type="button" class="btn-3d mot-dts-q" onclick="motDtsCerrar('quitar')">Quitar</button>` : ''}
+            <button type="button" class="btn-3d" onclick="motDtsCerrar('${S.existe ? 'cancelar' : 'ok'}')">${S.existe ? 'Cancelar' : 'Sin diente por ahora'}</button>
+            <button type="button" class="btn-3d pc-prim" onclick="motDtsCerrar('ok')">Listo</button>
+        </div>
+    </div>`;
+}
+function motDtsToggle(d){
+    const S = _motDts; if(!S) return; d = String(d);
+    const i = S.sel.indexOf(d); if(i >= 0) S.sel.splice(i, 1); else S.sel.push(d);
+    S.sel.sort((a, b) => a - b); motDtsPintar();
+}
+function motDtsCerrar(acc){
+    const S = _motDts, box = document.getElementById('motDtsOverlay'); if(box) box.style.display = 'none'; _motDts = null;
+    if(!S || acc === 'cancelar') return;
+    const inp = document.getElementById('motivo'); if(!inp) return;
+    const L = motPartes(), i = L.findIndex(x => motGenDe(x) === S.g);
+    if(acc === 'quitar'){ if(i >= 0) L.splice(i, 1); }
+    else { const t = S.g.n + (S.sel.length ? ' ' + txDientesTxt(S.sel) : ''); if(i >= 0) L[i] = t; else L.push(t); }
+    inp.value = L.join(' + ');
+    try{ ajustarDuracionPorMotivo(); }catch(e){}
+    motChipsPintar();
+}
+// En la lista del catálogo: ✓ con los dientes ya elegidos
+function motMarcarDts(){
+    const box = document.getElementById('motivoChips'); if(!box) return; const L = motPartes();
+    box.querySelectorAll('option').forEach(op => { const g = TX_GEN.find(x => x.d && x.n === op.value); if(!g) return;
+        const p = L.find(x => motGenDe(x) === g); if(!p) return; const d = motDientesDe(p);
+        op.textContent = '✓ ' + g.n + (d.length ? ' · ' + txDientesTxt(d) : ''); });
+}
+(function(){
+    const mt = window.motToggle;
+    if(typeof mt === 'function') window.motToggle = function(nombre){
+        const g = TX_GEN.find(x => x.d && x.n === nombre);
+        if(!g) return mt.apply(this, arguments);
+        const p = motPartes().find(x => motGenDe(x) === g);
+        motDtsAbrir(g, p ? motDientesDe(p) : [], !!p);
+        motChipsPintar();   // regresa la lista a "＋ Agregar del catálogo…"
+    };
+    const mcp = window.motChipsPintar;
+    if(typeof mcp === 'function') window.motChipsPintar = function(){ const r = mcp.apply(this, arguments); try{ motMarcarDts(); }catch(e){} return r; };
+    const inp = document.getElementById('motivo'); if(inp) inp.addEventListener('input', () => { try{ motMarcarDts(); }catch(e){} });
+    const pc = document.getElementById('paciente'); if(pc){ pc.addEventListener('change', () => { try{ motMarcarDts(); }catch(e){} }); pc.addEventListener('input', () => { try{ motMarcarDts(); }catch(e){} }); }
+    // Terminar consulta: los dientes del motivo ya vienen marcados
+    const tne = window.txNuevoEstado;
+    if(typeof tne === 'function') window.txNuevoEstado = function(c){
+        const S = tne.apply(this, arguments);
+        try{
+            let hubo = false;
+            String((c && c.motivo) || '').split(' + ').forEach(pt => { const g = motGenDe(pt); if(!g) return; const d = motDientesDe(pt); if(!d.length) return;
+                S.gen[g.k] = S.gen[g.k] || []; d.forEach(x => { if(S.gen[g.k].indexOf(x) < 0){ S.gen[g.k].push(x); hubo = true; } }); });
+            if(hubo){ S.planSnap = rsCopia({ gen: S.gen, otro: S.otro, pro: S.pro, ort: S.ort }); S.paso = txTexto(S) ? 'res' : ''; }
+        }catch(e){ console.warn('dientes del motivo', e); }
+        return S;
+    };
 })();
 </script>
 </body>
